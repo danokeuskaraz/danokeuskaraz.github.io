@@ -639,3 +639,4 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .sign.sm.s-sale { transform: none; }
 .sign-ic.svg { display: inline-flex; }
 .sign-ic.svg svg:not(.art) { width: 1.6em; height: 1.6em; display: block; }
+.sign-stage { align-items: center; gap: 14px; flex-wrap: wrap; }

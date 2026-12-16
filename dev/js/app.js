@@ -820,7 +820,7 @@
       const { item, dir } = ex;
       const optLang = dir === "eu2es" ? "es" : "eu";
       const title = ex.sign ? t("streetQ") : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
-      const prompt = ex.sign ? `<div class="sign-stage">${signHtml(ex.sign)}</div>` : dir === "eu2es"
+      const prompt = ex.sign ? `<div class="sign-stage">${signHtml(ex.sign)}${speakerBtn(item.eu[0], "round")}</div>` : dir === "eu2es"
         ? `<div class="prompt-row">${speakerBtn(item.eu[0], "round")}<div class="prompt-word">${hinted(item.eu[0])}</div></div>
            ${ex.isNew ? `<p class="new-tip"><span class="badge">${t("newWord")}</span> ${t("tapWord")}</p>` : ""}`
         : (item.hint ? `<p class="muted center">${esc(item.hint)}</p>` : "");
