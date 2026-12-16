@@ -42,6 +42,11 @@
     .round svg { width: 24px; height: 24px; }
     .round:disabled { opacity: .35; cursor: default; }
     .linkish { border: 0; background: none; color: var(--primary, #c2410c); font: inherit; font-weight: 700; padding: 0 4px; cursor: pointer; }
+    .muted-s { color: var(--muted); font-size: .88rem; margin: 6px 0 10px; }
+    .rev-list li { display: flex; align-items: center; gap: 8px; }
+    .rev-list li.playing { outline: 2px solid var(--primary); border-radius: 10px; }
+    .rev-list .t { flex: 1; min-width: 0; }
+    .rev-list .mini { border: 0; background: none; font-size: 1.1rem; cursor: pointer; padding: 6px; }
     .hint { color: var(--muted); font-size: .85rem; margin-top: 12px; min-height: 1.3em; }
     .list { list-style: none; padding: 0; margin: 0 0 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
     .list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); cursor: pointer; }
@@ -107,6 +112,13 @@
 
     <div class="tools" style="margin-bottom:12px">
       <button class="btn primary" id="zip">Enviar</button>
+    </div>
+    <div class="card hidden" id="review">
+      <b>Antes de enviar, ¿las escuchas?</b>
+      <p class="muted-s">Así compruebas que ninguna está cortada, con ruido o con otra frase. Puedes borrar o regrabar las que no te convenzan.</p>
+      <div class="tools"><button class="btn" id="playAll">▶ Escuchar todas seguidas</button></div>
+      <ul class="list rev-list" id="revList"></ul>
+      <div class="tools" style="margin-top:12px"><button class="btn primary" id="sendNow">Enviar ahora</button><button class="btn" id="revBack">Volver</button></div>
     </div>
     <ul class="list" id="list"></ul>
   </main>
@@ -264,9 +276,50 @@
       e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, offset, true);
       return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
     }
-    $("zip").addEventListener("click", async () => {
+    /* ── Repaso antes de enviar ── */
+    const bySlug = Object.fromEntries(texts.map((t) => [t.slug, t]));
+    let queue = [];
+    function renderReview() {
+      const slugs = texts.map((t) => t.slug).filter((sl) => recs[sl]);
+      $("revList").innerHTML = slugs.map((sl) => `<li data-s="${sl}"><span class="t"><b>${esc(bySlug[sl].text)}</b><span>${esc(bySlug[sl].es)}</span></span><button class="mini" data-play="${sl}" aria-label="Escuchar">▶</button><button class="mini" data-redo="${sl}" aria-label="Regrabar">🎙️</button><button class="mini" data-rm="${sl}" aria-label="Borrar">🗑</button></li>`).join("") || `<li>No queda ninguna grabación.</li>`;
+      $("sendNow").disabled = !slugs.length;
+    }
+    function mark(sl) { document.querySelectorAll("#revList li").forEach((li) => li.classList.toggle("playing", li.dataset.s === sl)); }
+    function stopAll() { queue = []; try { if (player) player.pause(); } catch (e) {} mark(null); $("playAll").textContent = "▶ Escuchar todas seguidas"; }
+    function playNext() {
+      const sl = queue.shift();
+      if (!sl) return stopAll();
+      mark(sl);
+      document.querySelector(`#revList li[data-s="${sl}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      playBlob(recs[sl]);
+      player.onended = () => setTimeout(playNext, 350);
+    }
+    $("playAll").addEventListener("click", () => {
+      if (queue.length) return stopAll();
+      queue = texts.map((t) => t.slug).filter((sl) => recs[sl]);
+      $("playAll").textContent = "⏸ Parar";
+      playNext();
+    });
+    $("revList").addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.play) { stopAll(); mark(b.dataset.play); playBlob(recs[b.dataset.play]); player.onended = () => mark(null); }
+      if (b.dataset.rm) { stopAll(); delete recs[b.dataset.rm]; await del(b.dataset.rm); renderReview(); render(); }
+      if (b.dataset.redo) {
+        stopAll(); const t = bySlug[b.dataset.redo];
+        $("unit").value = String(t.unit); computeView(); idx = Math.max(0, view.findIndex((x) => x.slug === t.slug));
+        $("review").classList.add("hidden"); render(); $("focus").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    $("revBack").addEventListener("click", () => { stopAll(); $("review").classList.add("hidden"); });
+    $("zip").addEventListener("click", () => {
+      if (!Object.keys(recs).length) { $("hint").textContent = "Todavía no hay grabaciones."; return; }
+      if (!$("consent").checked) { $("hint").innerHTML = `<span class="err">Marca la casilla de arriba para poder enviar.</span>`; $("consent").focus(); return; }
+      renderReview(); $("review").classList.remove("hidden"); $("review").scrollIntoView({ behavior: "smooth" });
+    });
+    $("sendNow").addEventListener("click", async () => {
+      stopAll();
       const slugs = Object.keys(recs);
-      if (!slugs.length) { $("hint").textContent = "Todavía no hay grabaciones."; return; }
+      if (!slugs.length) return;
       if (!$("consent").checked) { $("hint").innerHTML = `<span class="err">Marca la casilla de arriba para poder enviar.</span>`; $("consent").focus(); return; }
       const who = $("who").value.trim().slice(0, 40);
       const files = [];
