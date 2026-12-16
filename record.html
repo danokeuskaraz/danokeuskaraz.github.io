@@ -52,6 +52,7 @@
     .list .t span { color: var(--muted); font-size: .85rem; }
     .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; color: #fff; font-size: .75rem; font-weight: 900; }
     .dot.done { background: var(--primary); border-color: var(--primary); }
+    .dot.human { border-color: var(--primary); background: none; font-size: .8rem; }
     .hidden { display: none !important; }
     label.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: .9rem; }
     label.check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--primary); }
@@ -111,6 +112,7 @@
   </main>
 
   <script src="js/course.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
   <script>document.getElementById("logo").outerHTML = DanokArt.logo(28);</script>
@@ -120,6 +122,9 @@
     const { audioTexts, escapeHtml: esc } = window.Danok;
     const texts = audioTexts(window.COURSE);
     const $ = (id) => document.getElementById(id);
+    // Frases que ya tienen voz humana publicada: se pueden regrabar, pero no cuentan como pendientes.
+    const humanSrc = (slug) => { const a = (window.DANOK_AUDIO || {})[slug]; return a && a.kind === "human" ? a.src : ""; };
+    const covered = (t) => !!(recs[t.slug] || humanSrc(t.slug));
 
     /* ── Almacén de grabaciones (IndexedDB) ── */
     const dbp = new Promise((res, rej) => {
@@ -143,24 +148,25 @@
       const u = $("unit").value;
       view = texts.filter((t) => u === "" || t.unit === +u);
       // Empieza por la primera frase sin grabar.
-      const first = view.findIndex((t) => !recs[t.slug]);
+      const first = view.findIndex((t) => !covered(t));
       idx = first < 0 ? 0 : first;
     }
     function render() {
       // El contador cuenta solo la unidad elegida: 24 frases animan más que 697.
-      const done = view.filter((t) => recs[t.slug]).length;
+      const done = view.filter(covered).length;
       const left = view.length - done;
       $("count").textContent = left ? `Faltan ${left} de ${view.length}` : `¡${view.length} de ${view.length}! 🎉`;
       $("bar").style.width = `${view.length ? (done / view.length) * 100 : 0}%`;
       const cur = view[idx];
       $("focus").classList.toggle("hidden", !cur);
       if (cur) {
-        $("fn").textContent = `${idx + 1} de ${view.length}${recs[cur.slug] ? " · ✓ grabada (puedes repetirla)" : ""}`;
+        const hs = humanSrc(cur.slug);
+        $("fn").innerHTML = `${idx + 1} de ${view.length}${recs[cur.slug] ? " · ✓ grabada (puedes repetirla)" : hs ? ` · 🗣️ ya tiene voz humana <button class="linkish" id="playHuman">▶ escuchar</button> (puedes regrabarla si quieres)` : ""}`;
         $("feu").textContent = cur.text;
         $("fes").textContent = cur.es;
         $("play").disabled = $("del").disabled = !recs[cur.slug];
       }
-      $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : ""}">${recs[t.slug] ? "✓" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
+      $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : humanSrc(t.slug) ? "human" : ""}">${recs[t.slug] ? "✓" : humanSrc(t.slug) ? "🗣️" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}${!recs[t.slug] && humanSrc(t.slug) ? " · ya tiene voz humana" : ""}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
     }
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("");
     try { $("unit").value = localStorage.getItem("danok:rec:unit") ?? "0"; $("consent").checked = localStorage.getItem("danok:rec:consent") === "1"; } catch (e) {}
@@ -213,7 +219,7 @@
         $("hint").innerHTML = `Guardado: «${esc(cur.text)}» <button class="linkish" id="playLast">▶ Escúchala</button>`;
         // Pasa a la siguiente sin grabar; las grabadas siguen en la lista para repetirlas.
         const at = view.indexOf(cur);
-        if (at === idx) { const nx = view.findIndex((t, i) => i > at && !recs[t.slug]); idx = nx < 0 ? Math.min(view.length - 1, at + 1) : nx; }
+        if (at === idx) { const nx = view.findIndex((t, i) => i > at && !covered(t)); idx = nx < 0 ? Math.min(view.length - 1, at + 1) : nx; }
         render();
       };
       const t0 = Date.now();
@@ -232,6 +238,7 @@
     $("rec").addEventListener("click", () => stopping ? null : recording() ? stop() : start());
     $("play").addEventListener("click", () => playBlob(recs[view[idx].slug]));
     $("hint").addEventListener("click", (e) => { if (e.target.id === "playLast") playBlob(recs[lastSlug]); });
+    $("fn").addEventListener("click", (e) => { if (e.target.id !== "playHuman") return; const src = humanSrc(view[idx].slug); if (src) { try { if (player) player.pause(); } catch (x) {} player = new Audio(src); player.play().catch(() => {}); } });
     $("del").addEventListener("click", async () => { const cur = view[idx]; delete recs[cur.slug]; await del(cur.slug); render(); });
     document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); $("rec").click(); } if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
 
