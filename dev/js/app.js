@@ -10,6 +10,7 @@
   if (!BETA) COURSE.units = COURSE.units.filter((u) => !u.beta);
   const AUDIO = window.DANOK_AUDIO || {};
   const STREET = window.DANOK_STREET || [];
+  const ESAERAK = window.DANOK_ESAERAK || [];
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
 
@@ -177,6 +178,7 @@
 
   const ICON = {
     flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c.7 3.3-1.2 5.2-2.8 7C7.7 11.2 6.5 12.9 6.5 15.3a5.5 5.5 0 0 0 11 0c0-1.9-.7-3.4-1.7-4.6-.1 1.4-.8 2.4-1.7 2.9.2-4-.6-8.1-2.1-11.1z"/></svg>',
+    extra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h10l4 4v14H5zm9 1.5V8h3.5zM8 11h8v1.6H8zm0 3.2h8v1.6H8zm0 3.2h5v1.6H8z"/></svg>',
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.4 1.2 4.3 2.5.9-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
     share: '<svg class="inline-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',
@@ -1144,7 +1146,7 @@
   function nav(active) {
     const due = dueItems().length;
     const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}</button>`;
-    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
+    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${BETA ? b("extra", ICON.extra, t("navExtra")) : ""}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
   /* Primera vez: elegir el idioma desde el que se aprende. */
@@ -1512,7 +1514,7 @@
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
           </div>
-          ${streetCard()}
+          ${BETA ? "" : streetCard()}
           ${recapUnits.length ? `
           <div class="card">
             <h3>${esc(UI.recap)} <span class="muted">· ${t("recapCard")}</span></h3>
@@ -1647,6 +1649,66 @@
   }
   function hideSheet() { document.querySelectorAll(".sheet-wrap").forEach((w) => w.remove()); }
 
+  /* ───────────────────────── Material extra (beta) ───────────────────────── */
+
+  const LI = Math.max(0, ["es", "en", "fr", "it", "de", "ar"].indexOf(LANG));
+  const inLang = (arr) => (arr && (arr[LI] != null ? arr[LI] : null));
+
+  function renderExtra() {
+    const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <div class="card hero">
+            <h2>${t("extraTitle")}</h2>
+            <p>${t("extraText")}</p>
+          </div>
+          ${streetCard()}
+          ${ESAERAK.length ? `
+          <div class="card esaera-card">
+            <h3>📜 Esaera zaharrak <span class="muted">· ${t("esaerakSub")}</span></h3>
+            ${sample ? `<p class="esaera-sample" dir="ltr" lang="eu">«${esc(sample.eu)}»</p>` : ""}
+            <p class="small">${t("esaerakText")}</p>
+            <button class="btn primary big" data-go="esaerak">${t("esaerakGo")}</button>
+            <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
+          </div>` : ""}
+          <div class="card soon-card">
+            <h3>🎶 Kantak <span class="muted">· ${t("kantakSub")}</span></h3>
+            <p class="small muted">${t("kantakSoon")}</p>
+          </div>
+        </main>
+        ${nav("extra")}
+      </div>`;
+  }
+
+  function renderEsaerak() {
+    const L = (arr) => inLang(arr);
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <button class="link-btn back-link" data-go="extra">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
+          <div class="card hero">
+            <h2>📜 Esaera zaharrak</h2>
+            <p>${t("esaerakIntro")}</p>
+          </div>
+          ${ESAERAK.map((e) => {
+            const eq = L(e.eq);
+            return `
+          <div class="card esaera">
+            <div class="esaera-head" dir="ltr">${speakerBtn(e.eu)}<b lang="eu">${esc(e.eu)}</b></div>
+            <p class="kicker">${t("wordByWord")}</p>
+            <div class="gloss" dir="ltr">${e.gl.map(([eu, tr]) => `<span class="gl"><b lang="eu">${esc(eu)}</b><small>${esc(L(tr) || tr[0])}</small></span>`).join("")}</div>
+            ${eq ? `<p class="esaera-eq"><span class="kicker">${t("equivalent")}</span> ${esc(eq)}</p>` : ""}
+            <p class="esaera-sense small muted">${eq ? "" : `<span class="kicker">${t("meaningIs")}</span> `}${esc(L(e.sense) || e.sense[0])}</p>
+          </div>`; }).join("")}
+          <p class="small muted center">${t("esaerakSource")}</p>
+        </main>
+        ${nav("extra")}
+      </div>`;
+  }
+
   /* ───────────────────────── Navegación y eventos ───────────────────────── */
 
   // La vista actual se guarda en una variable; la URL (#/...) solo se actualiza
@@ -1663,6 +1725,8 @@
     if (h === "sesion" && S) return renderSession();
     S = null;
     if (h === "repaso") renderReview();
+    else if (BETA && h === "extra") renderExtra();
+    else if (BETA && h === "esaerak") renderEsaerak();
     else if (h === "perfil") renderProfile();
     else renderHome();
     window.scrollTo(0, 0);

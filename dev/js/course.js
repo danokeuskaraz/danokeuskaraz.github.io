@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.17c",
+  version: "2026.12.17d",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -2050,7 +2050,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
         },
         {
           id: "u18l3", title: "Gaur ezin dut", es: "Hoy no puedo",
-          fact: "*Agian* y *beharbada* significan «quizás». *Agian* también sirve para desear algo: *Agian etorriko da!*, «¡ojalá venga!».",
+          fact: "*Agian* y *beharbada* significan «quizás». En Iparralde *agian* también expresa deseo: *Agian!*, «¡ojalá!».",
           words: [
             ["ezin dut", "no puedo"],
             ["beste egun batean", "otro día"],
@@ -2134,7 +2134,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
         },
         {
           id: "u19l2", title: "Ados nago", es: "Estoy de acuerdo",
-          fact: "*Ados* viene de *adostu*, «ponerse de acuerdo». De ahí *adostasuna*: acuerdo, consenso.",
+          fact: "De *ados* salen *adostu* (ponerse de acuerdo) y *adostasuna* (acuerdo, consenso).",
           words: [
             ["ados nago", "estoy de acuerdo"],
             ["ez nago ados", "no estoy de acuerdo"],
@@ -2738,14 +2738,14 @@ Si lo que hay que hacer es plural, *ditut*: *ontziak garbitu behar **ditut*** (t
           fact: "Las sociedades gastronómicas (*txokoak*) son clubes donde los socios cocinan y comen juntos. La más antigua de Donostia es de 1870.",
           words: [
             ["sukaldea", "cocina|la cocina"],
-            ["sukaldatu", "cocinar"],
+            ["kozinatu", "cocinar|guisar"],
             ["janaria prestatu", "preparar la comida|hacer la comida"],
             ["hozkailua", "nevera|frigorífico|la nevera"],
             ["labea", "horno|el horno"],
             ["zartagina", "sartén|la sartén"]
           ],
           sentences: [
-            ["Gaur nik sukaldatuko dut.", "Hoy cocinaré yo.|Hoy voy a cocinar yo."],
+            ["Gaur nik kozinatuko dut.", "Hoy cocinaré yo.|Hoy voy a cocinar yo."],
             ["Esnea hozkailuan dago.", "La leche está en la nevera.|La leche está en el frigorífico."],
             ["Oilaskoa labean dago.", "El pollo está en el horno."],
             ["Janaria prestatu behar dugu.", "Tenemos que preparar la comida.|Tenemos que hacer la comida."],
@@ -3052,7 +3052,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
         },
         {
           id: "u28l3", title: "Sare sozialak", es: "Redes sociales",
-          fact: "Danok también está en las redes: búscanos como *danok.euskaraz* y comparte lo que aprendes.",
+          fact: "*Sare* es «red»: la de pescar, la de internet y la de las redes sociales.",
           words: [
             ["sare sozialak", "redes sociales|las redes sociales"],
             ["jarraitu", "seguir"],
@@ -3062,7 +3062,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["atsegin dut", "me gusta", "en redes"]
           ],
           sentences: [
-            ["Danok sare sozialetan jarraitzen duzu?", "¿Sigues a Danok en las redes sociales?"],
+            ["Sare sozialak erabiltzen dituzu?", "¿Usas redes sociales?|¿Utilizas las redes sociales?"],
             ["Bideo hau partekatuko dut.", "Compartiré este vídeo.|Voy a compartir este vídeo."],
             ["Iruzkin polita idatzi duzu.", "Has escrito un comentario bonito."],
             ["Argazki hau asko gustatzen zait.", "Esta foto me gusta mucho."],
@@ -3097,7 +3097,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
 - **Hegoaldea** (sur): Bizkaia, Gipuzkoa, Araba y Nafarroa.
 - **Iparraldea** (norte): Lapurdi, Nafarroa Beherea y Zuberoa.
 
-**De dónde:** *-ko* / *-ko*: *Gipuzkoa**ko**a naiz* (soy de Gipuzkoa), *Arabako hiriburua* (la capital de Araba).
+**De dónde:** *-ko* (+ *-a*): *Gipuzkoa**ko**a naiz* (soy de Gipuzkoa), *Arabako hiriburua* (la capital de Araba).
 
 **Puntos cardinales:** *iparraldean* (norte), *hegoaldean* (sur), *ekialdean* (este), *mendebaldean* (oeste).
 
@@ -3147,7 +3147,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Gasteiz Arabako hiriburua da.", "Vitoria es la capital de Álava.|Gasteiz es la capital de Araba.|Vitoria-Gasteiz es la capital de Álava."],
             ["Iruñea Nafarroako hiriburua da.", "Pamplona es la capital de Navarra.|Iruñea es la capital de Nafarroa."],
-            ["Baiona Lapurdiko hiriburua da.", "Bayona es la capital de Lapurdi.|Bayona es la capital de Labort."],
+            ["Maule Zuberoako hiriburua da.", "Mauleón es la capital de Zuberoa.|Maule es la capital de Zuberoa.|Mauleón es la capital de Sola."],
             ["Bilbo hiririk handiena da.", "Bilbao es la ciudad más grande."],
             ["Donostia itsasoaren ondoan dago.", "Donostia está junto al mar.|San Sebastián está junto al mar."]
           ]
@@ -3480,7 +3480,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["bisitatu", "visitar"],
             ["gida", "guía|el guía|la guía"],
             ["museoa", "museo|el museo"],
-            ["erdi arokoa", "medieval"],
+            ["Erdi Arokoa", "medieval"],
             ["harresia", "muralla|la muralla"]
           ],
           sentences: [
@@ -3488,7 +3488,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["Gernika bisitatu nahi dut.", "Quiero visitar Gernika."],
             ["Hondarribiak harresi zaharra du.", "Hondarribia tiene una muralla antigua."],
             ["Museoa astelehenetan itxita dago.", "El museo está cerrado los lunes."],
-            ["Herri hau erdi arokoa da.", "Este pueblo es medieval."]
+            ["Herri hau Erdi Arokoa da.", "Este pueblo es medieval."]
           ]
         }
       ]
@@ -3529,7 +3529,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Non dago turismo bulegoa?", "¿Dónde está la oficina de turismo?"],
             ["Hiriko mapa bat nahi nuke.", "Querría un mapa de la ciudad.|Quisiera un plano de la ciudad.|Querría un plano de la ciudad."],
-            ["Liburuxka hauek doan dira.", "Estos folletos son gratis.|Estos folletos son gratuitos."],
+            ["Liburuxka hauek doakoak dira.", "Estos folletos son gratis.|Estos folletos son gratuitos."],
             ["Museoa irekita dago gaur?", "¿Está abierto el museo hoy?|¿El museo está abierto hoy?"],
             ["Igandeetan itxita dago.", "Los domingos está cerrado.|Los domingos está cerrada."]
           ]
@@ -3605,7 +3605,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
 **Se celebra:** *ospatzen da*: *Sanferminak uztailean ospatzen dira*.`,
       recap: {
         points: [
-          ["Sanferminak uztailaren zazpian hasten dira.", "Fechas: mes + *-ren* + día + *-(e)an*."],
+          ["Sanferminak uztailaren seian hasten dira.", "Fechas: mes + *-ren* + día + *-(e)an*."],
           ["Jai zoriontsuak!", "¡Felices fiestas!"],
           ["Olentzerok opariak ekartzen ditu.", "Olentzero trae los regalos en Navidad."],
           ["Eguberri on eta urte berri on!", "¡Feliz Navidad y feliz año nuevo!"],
@@ -3627,7 +3627,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["kalejira", "pasacalles|el pasacalles"]
           ],
           sentences: [
-            ["Sanferminak uztailaren zazpian hasten dira.", "Los Sanfermines empiezan el siete de julio."],
+            ["Sanferminak uztailaren seian hasten dira.", "Los Sanfermines empiezan el seis de julio."],
             ["Jaiak txupinazoarekin hasten dira.", "Las fiestas empiezan con el chupinazo."],
             ["Txosnetan afalduko dugu.", "Cenaremos en las txosnas.|Vamos a cenar en las txosnas."],
             ["Kalejira plazan amaitzen da.", "El pasacalles termina en la plaza."],
@@ -3667,7 +3667,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Olentzerok opariak ekartzen ditu.", "Olentzero trae los regalos.|Olentzero trae regalos."],
             ["Olentzero ikazkina da.", "Olentzero es carbonero.|Olentzero es un carbonero."],
-            ["Gabon gauean mendian behera dator.", "En Nochebuena baja del monte."],
+            ["Gabon gauean menditik jaisten da.", "En Nochebuena baja del monte."],
             ["Haurrek Olentzeroren kantak abesten dituzte.", "Los niños cantan canciones de Olentzero.|Los niños cantan las canciones de Olentzero."],
             ["Eguberri on eta urte berri on!", "¡Feliz Navidad y feliz año nuevo!|¡Feliz Navidad y próspero año nuevo!"]
           ]
@@ -3747,7 +3747,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Bakailaoa pil-pilean egiten da.", "El bacalao se hace al pil-pil."],
-            ["Txipiroiak bere tintan.", "Chipirones en su tinta."],
+            ["Txipiroiak beren tintan.", "Chipirones en su tinta."],
             ["Tolosako babarrunak oso famatuak dira.", "Las alubias de Tolosa son muy famosas."],
             ["Gaur marmitakoa egingo dut.", "Hoy haré marmitako.|Hoy voy a hacer marmitako."],
             ["Gernikako piperrak frijituta.", "Pimientos de Gernika fritos."]
@@ -3905,9 +3905,9 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
         points: [
           ["Behin batean…", "Érase una vez…"],
           ["Mari Anbotoko kobazuloan bizi zen.", "*Bizi zen*: vivía."],
-          ["Lamiek urrezko orrazia zuten.", "*Zuten*: tenían. *Urrezko*: de oro."],
+          ["Laminek urrezko orrazia zuten.", "*Zuten*: tenían. *Urrezko*: de oro."],
           ["Mari ekaitzekin etortzen omen da.", "*Omen*: dicen que, al parecer."],
-          ["Eguzkilorea atean jartzen da.", "La flor del sol protege la casa."]
+          ["Eguzki-lorea atean jartzen da.", "La flor del sol protege la casa."]
         ],
         words: ["u37l1:w1", "u37l1:w2", "u37l2:w1", "u37l2:w2", "u37l3:w1", "u37l3:w2", "u37l4:w1", "u37l4:w2"],
         phrases: ["u37l1:s1", "u37l2:s1", "u37l3:s1", "u37l4:s1", "u37l1:s2"]
@@ -3933,11 +3933,11 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ]
         },
         {
-          id: "u37l2", title: "Basajauna eta lamiak", es: "Basajaun y las lamias",
-          fact: "Las *lamiak* tienen patas de pato o de cabra y se peinan junto a los ríos con un peine de oro. ¡Ay de quien se lo robe!",
+          id: "u37l2", title: "Basajauna eta laminak", es: "Basajaun y las lamias",
+          fact: "Las *laminak* (lamias) tienen patas de pato o de cabra y se peinan junto a los ríos con un peine de oro. ¡Ay de quien se lo robe!",
           words: [
             ["basajauna", "basajaun|señor del bosque"],
-            ["lamia", "lamia|la lamia"],
+            ["lamina", "lamia|la lamia|lamina"],
             ["orrazia", "peine|el peine"],
             ["urrezkoa", "de oro"],
             ["artzaina", "pastor|pastora"],
@@ -3946,9 +3946,9 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Basajauna basoko jauna da.", "Basajaun es el señor del bosque."],
             ["Basajaunak artzainak babesten zituen.", "Basajaun protegía a los pastores."],
-            ["Lamiak ibaiaren ondoan bizi ziren.", "Las lamias vivían junto al río."],
-            ["Lamiek urrezko orrazia zuten.", "Las lamias tenían un peine de oro."],
-            ["Ez ukitu lamiaren orrazia!", "¡No toques el peine de la lamia!"]
+            ["Laminak ibaiaren ondoan bizi ziren.", "Las lamias vivían junto al río."],
+            ["Laminek urrezko orrazia zuten.", "Las lamias tenían un peine de oro."],
+            ["Ez ukitu laminaren orrazia!", "¡No toques el peine de la lamia!"]
           ]
         },
         {
@@ -3959,15 +3959,15 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["akelarrea", "aquelarre|el aquelarre"],
             ["gaua", "noche|la noche"],
             ["ilargia", "luna|la luna"],
-            ["eguzkilorea", "eguzkilore|flor del sol"],
+            ["eguzki-lorea", "eguzki-lore|flor del sol"],
             ["atea", "puerta|la puerta"]
           ],
           sentences: [
             ["Sorginak gauez biltzen ziren.", "Las brujas se reunían de noche."],
             ["Zugarramurdiko kobazuloa oso ezaguna da.", "La cueva de Zugarramurdi es muy conocida."],
             ["Ilargi betea dago gaur.", "Hoy hay luna llena."],
-            ["Eguzkilorea atean jartzen da.", "El eguzkilore se pone en la puerta."],
-            ["Eguzkiloreak etxea babesten du.", "El eguzkilore protege la casa."]
+            ["Eguzki-lorea atean jartzen da.", "El eguzki-lore se pone en la puerta."],
+            ["Eguzki-loreak etxea babesten du.", "El eguzki-lore protege la casa."]
           ]
         },
         {
@@ -4037,7 +4037,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "La *txalaparta* se toca entre dos personas con palos sobre tablas de madera: un ritmo que dialoga, de un lado a otro.",
           words: [
             ["txalaparta", "txalaparta|la txalaparta"],
-            ["trikitixa", "trikitixa|acordeón diatónico"],
+            ["trikitia", "trikiti|trikitixa|acordeón diatónico"],
             ["txistua", "txistu|el txistu"],
             ["alboka", "alboka|la alboka"],
             ["panderoa", "pandero|pandereta|el pandero"],
@@ -4046,7 +4046,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Txalaparta bi lagunek jotzen dute.", "La txalaparta la tocan dos personas.|La txalaparta se toca entre dos."],
             ["Txistulariak txistua jotzen du.", "El txistulari toca el txistu."],
-            ["Trikitixa eta panderoa beti elkarrekin.", "La trikitixa y el pandero, siempre juntos."],
+            ["Trikitia eta panderoa beti elkarrekin.", "La trikitixa y el pandero, siempre juntos."],
             ["Albokak soinu berezia du.", "La alboka tiene un sonido especial."],
             ["Zer musika tresna jotzen duzu?", "¿Qué instrumento tocas?"]
           ]
@@ -4078,14 +4078,14 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["dantzatu", "bailar"],
             ["dantzaria", "bailarín|bailarina|dantzari"],
             ["aurreskua", "aurresku|el aurresku"],
-            ["ezpatadantza", "danza de espadas|ezpatadantza"],
+            ["ezpata-dantza", "danza de espadas|ezpata-dantza"],
             ["plaza", "plaza|la plaza"]
           ],
           sentences: [
             ["Dantzatzea gustatzen zait.", "Me gusta bailar."],
             ["Aurreskua ohorezko dantza da.", "El aurresku es la danza de honor.|El aurresku es una danza de honor."],
             ["Dantzariak plazan daude.", "Los dantzaris están en la plaza.|Los bailarines están en la plaza."],
-            ["Ezpatadantzan ezpatak erabiltzen dira.", "En la ezpatadantza se usan espadas."],
+            ["Ezpata-dantzan ezpatak erabiltzen dira.", "En la ezpata-dantza se usan espadas."],
             ["Dantzatuko duzu nirekin?", "¿Bailarás conmigo?|¿Bailas conmigo?"]
           ]
         }
@@ -4182,7 +4182,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["literatura", "literatura|la literatura"]
           ],
           sentences: [
-            ["Etxepare lehen idazlea izan zen.", "Etxepare fue el primer escritor."],
+            ["Etxeparek idatzi zuen euskarazko lehen liburua.", "Etxepare escribió el primer libro en euskera."],
             ["Liburua 1545ean argitaratu zen.", "El libro se publicó en 1545."],
             ["Euskara, jalgi hadi plazara!", "¡Euskera, sal a la plaza!"],
             ["Olerki hau oso ederra da.", "Este poema es precioso.|Este poema es muy bonito."],
@@ -4194,7 +4194,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
     // ───────────────────────────────────────────── 40
     {
       id: "u40", title: "Natura eta animaliak", subtitle: "Naturaleza y animales", color: "#3f6212", beta: true,
-      tip: `**Animales** con *-a* final de palabra: *txakurra* (el perro), *katua* (el gato). Plural: *txakurrak*.
+      tip: `**Animales:** *txakurra* (el perro), *katua* (el gato). Plural: *txakurrak*, *katuak*.
 
 **Tener mascota:** *Txakur bat dut* (tengo un perro). *Ez dut animaliarik* (no tengo animales): en negativo, *-rik*.
 
@@ -4234,7 +4234,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
         },
         {
           id: "u40l2", title: "Basoko animaliak", es: "Animales salvajes",
-          fact: "*Otsoa* (el lobo) aparece en muchos apellidos y topónimos vascos: *Otsoa*, *Otxoa*, *Otsagabia*…",
+          fact: "*Otsoa* (el lobo) aparece en muchos apellidos y topónimos vascos: *Otsoa*, *Otxoa*, *Otxotorena*…",
           words: [
             ["otsoa", "lobo|el lobo"],
             ["hartza", "oso|el oso"],
@@ -4315,7 +4315,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
       lessons: [
         {
           id: "u41l1", title: "Ordenagailua", es: "El ordenador",
-          fact: "Al ratón del ordenador se le llama *sagua*, igual que al animal. ¡Y *sagua klikatu* es hacer clic!",
+          fact: "Al ratón del ordenador se le llama *sagua*, igual que al animal. ¡Y hacer clic es *klik egin*!",
           words: [
             ["pantaila", "pantalla|la pantalla"],
             ["teklatua", "teclado|el teclado"],
