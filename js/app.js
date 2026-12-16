@@ -68,9 +68,15 @@
     s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
+    if (typeof r.name === "string") s.name = cleanName(r.name);
+    if (r.nameAsked === true) s.nameAsked = true;
     s.seenLessons = r.v >= 2 ? (Number.isFinite(+r.seenLessons) ? Math.floor(+r.seenLessons) : 0) : (Object.keys(s.done).length ? -1 : 0);
     return s;
   }
+  /** Nombre con el que Betizu saluda: corto y sin marcas. */
+  function cleanName(x) { return String(x || "").replace(/[<>"&{}\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 20); }
+  /** «, Jon» si hay nombre: para añadir antes del signo de exclamación. */
+  const withName = (txt) => state.name ? String(txt).replace(/!?\s*$/, `, ${state.name}!`) : txt;
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
 
   const dayStr = (d = new Date()) =>
@@ -569,7 +575,7 @@
         <div class="result-body">
           <div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
           <div class="big-mascot">${ART.betizu("wow", 132)}</div>
-          <h1>${esc(title)}</h1>
+          <h1>${esc(withName(title))}</h1>
           <p class="muted">${sub}</p>
           <div class="result-stats">
             <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
@@ -864,6 +870,25 @@
       </div>`;
   }
 
+  /* Primera vez (tras el idioma): preguntar el nombre para hablarle a cada cual. */
+  function renderNamePicker() {
+    app.innerHTML = `
+      <div class="screen">
+        <main class="page lang-page">
+          <div class="hello-row">
+            <div class="hello-mascot">${ART.betizu("happy", 96)}</div>
+            <div class="bubble-say"><b>Nola duzu izena?</b><span dir="auto">${t("nameAsk")}</span></div>
+          </div>
+          <form class="name-form" data-nameform="first" autocomplete="off">
+            <input class="name-input" name="name" maxlength="20" placeholder="${esc(t("namePlaceholder"))}" aria-label="${esc(t("namePlaceholder"))}" autocapitalize="words" enterkeyhint="done" required>
+            <button class="btn primary big" type="submit">${esc(UI.keepGoing || "Aurrera!")}</button>
+            <button class="btn ghost" type="button" data-act="name-skip">${t("nameSkip")}</button>
+          </form>
+        </main>
+      </div>`;
+    setTimeout(() => app.querySelector(".name-input")?.focus(), 50);
+  }
+
   function setLang(code) {
     if (!LANGS.includes(code)) return;
     const changed = code !== LANG;
@@ -876,6 +901,7 @@
 
   function renderHome() {
     if (!state.lang) return renderLangPicker();
+    if (!state.nameAsked) return renderNamePicker();
     const next = nextLesson();
     const doneCount = lessons.filter(isDone).length;
     app.innerHTML = `
@@ -888,7 +914,7 @@
             <div class="hello">
               <div class="hello-row">
                 <div class="hello-mascot">${ART.betizu("happy", 96)}</div>
-                <div class="bubble-say"><b>${esc(UI.betizuHello)}</b><span>${esc(UI.betizuHelp)}</span></div>
+                <div class="bubble-say"><b>${esc(state.name ? `Kaixo, ${state.name}! Betizu naiz.` : UI.betizuHello)}</b><span>${esc(UI.betizuHelp)}</span></div>
               </div>
               <p>${t("intro", { n: lessons.length, tagline: `<i>${esc(COURSE.tagline)}</i>` })}</p>
             </div>` : ""}
@@ -910,7 +936,7 @@
                   const x = NODE_X[i % NODE_X.length];
                   return `
                     <div class="node-wrap" style="--x:${x}px">
-                      ${st === "current" ? `<div class="peek ${x > 0 ? "left" : "right"}">${ART.betizu("neutral", 58)}<span class="peek-say">${esc(doneCount ? UI.continue : UI.start)}</span></div>` : ""}
+                      ${st === "current" ? `<div class="peek ${x > 0 ? "left" : "right"}">${ART.betizu("neutral", 58)}<span class="peek-say">${esc(doneCount ? withName(UI.continue) : withName(UI.start))}</span></div>` : ""}
                       <button class="node ${st}" data-lesson="${l.id}" aria-label="${t("lesson", { n: l.index + 1 })}: ${esc(l.title)}">${icon}</button>
                       <div class="node-label">${esc(l.title)}${l.summit ? `<small>${st === "done" ? "▲ " : ""}${esc(l.summit.name)} · ${fmtM(l.summit.m)}</small>` : ""}</div>
                     </div>`;
@@ -1059,6 +1085,14 @@
       <div class="screen">
         ${topbar()}
         <main class="page">
+          <form class="card name-card" data-nameform="profile" autocomplete="off">
+            <label for="pname"><b>${t("nameLabel")}</b></label>
+            <div class="name-row">
+              <input id="pname" class="name-input" name="name" maxlength="20" value="${esc(state.name || "")}" placeholder="${esc(t("namePlaceholder"))}" autocapitalize="words" enterkeyhint="done">
+              <button class="btn primary" type="submit">${t("nameSave")}</button>
+            </div>
+            <p class="small muted">${t("nameHint")}</p>
+          </form>
           <div class="grid4">
             <div class="card stat-card"><span class="ic streak">${ICON.flame}</span><b>${streakNow()}</b><span>${t("streakDaysLabel")}</span></div>
             <div class="card stat-card"><span class="ic xp">${ICON.bolt}</span><b>${state.xp}</b><span>${t("xpTotal")}</span></div>
@@ -1224,6 +1258,7 @@
               <button class="btn primary big danger-fill" data-act="reset-yes">${t("resetYes")}</button>
             </div>
           </div>`, { modal: true });
+      case "name-skip": state.nameAsked = true; save(); return go("");
       case "news-ok": newLessons = 0; return act.closest(".news").remove();
       case "backup": return backupSheet();
       case "copy-code": {
@@ -1243,13 +1278,26 @@
       case "restore-yes": return restoreFrom(document.getElementById("code").value);
       case "reset-yes":
         {
-          const keep = { lang: state.lang, seenLessons: lessons.length };
+          const keep = { lang: state.lang, seenLessons: lessons.length, name: state.name, nameAsked: state.nameAsked };
           for (const k of Object.keys(state)) delete state[k];
           Object.assign(state, defaults(), keep);
           save();
           go("");
         }
     }
+  });
+
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest && e.target.closest("[data-nameform]");
+    if (!f) return;
+    e.preventDefault();
+    state.name = cleanName(f.elements.name.value);
+    state.nameAsked = true;
+    save();
+    if (f.dataset.nameform === "first") return go("");
+    f.elements.name.value = state.name;
+    f.elements.name.blur();
+    toast(state.name ? withName(t("nameSaved")) : t("nameSaved"));
   });
 
   document.addEventListener("change", (e) => {

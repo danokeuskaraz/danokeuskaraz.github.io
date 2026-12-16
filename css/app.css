@@ -550,3 +550,10 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: .8
 .jump[hidden] { display: none; }
 .jump svg { width: 18px; height: 18px; flex: none; }
 .jump.up svg { transform: rotate(180deg); }
+.name-form { display: grid; gap: 12px; margin-top: 18px; }
+.name-input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.1rem; }
+.name-input:focus { outline: none; border-color: var(--primary); }
+.name-card { display: grid; gap: 8px; margin-bottom: 14px; }
+.name-row { display: flex; gap: 8px; }
+.name-row .name-input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 1rem; }
+.name-card p { margin: 0; }

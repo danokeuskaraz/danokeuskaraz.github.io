@@ -135,6 +135,13 @@
   "lockedOrder": "Lecciones bloqueadas por orden",
   "language": "Idioma",
   "chooseLang": "¿Desde qué idioma quieres aprender euskera?",
+  "nameAsk": "¿Cómo te llamas? Así te hablaré por tu nombre.",
+  "namePlaceholder": "Tu nombre",
+  "nameSkip": "Ahora no",
+  "nameLabel": "Tu nombre",
+  "nameSave": "Guardar",
+  "nameSaved": "¡Guardado!",
+  "nameHint": "Betizu te llamará así. Solo se guarda en este dispositivo.",
   "langBeta": "Esta traducción es nueva y la estamos revisando. Si ves algún error, avísanos."
  },
  "en": {
@@ -265,6 +272,13 @@
   "lockedOrder": "Lessons unlocked in order",
   "language": "Language",
   "chooseLang": "Which language do you want to learn Basque from?",
+  "nameAsk": "What's your name? That way I can call you by it.",
+  "namePlaceholder": "Your name",
+  "nameSkip": "Not now",
+  "nameLabel": "Your name",
+  "nameSave": "Save",
+  "nameSaved": "Saved!",
+  "nameHint": "Betizu will call you this. It's only stored on this device.",
   "langBeta": "This translation is new and we're still reviewing it. If you spot a mistake, let us know."
  },
  "fr": {
@@ -395,6 +409,13 @@
   "lockedOrder": "Leçons débloquées dans l'ordre",
   "language": "Langue",
   "chooseLang": "À partir de quelle langue voulez-vous apprendre le basque ?",
+  "nameAsk": "Comment tu t'appelles ? Comme ça, je t'appellerai par ton prénom.",
+  "namePlaceholder": "Ton prénom",
+  "nameSkip": "Pas maintenant",
+  "nameLabel": "Ton prénom",
+  "nameSave": "Enregistrer",
+  "nameSaved": "Enregistré !",
+  "nameHint": "Betizu t'appellera ainsi. C'est enregistré uniquement sur cet appareil.",
   "langBeta": "Cette traduction est nouvelle et nous la relisons encore. Si vous voyez une erreur, dites-le-nous."
  },
  "it": {
@@ -525,6 +546,13 @@
   "lockedOrder": "Lezioni sbloccate in ordine",
   "language": "Lingua",
   "chooseLang": "Da quale lingua vuoi imparare il basco?",
+  "nameAsk": "Come ti chiami? Così ti chiamerò per nome.",
+  "namePlaceholder": "Il tuo nome",
+  "nameSkip": "Non ora",
+  "nameLabel": "Il tuo nome",
+  "nameSave": "Salva",
+  "nameSaved": "Salvato!",
+  "nameHint": "Betizu ti chiamerà così. Si salva solo su questo dispositivo.",
   "langBeta": "Questa traduzione è nuova e la stiamo ancora rivedendo. Se trovi un errore, faccelo sapere."
  },
  "de": {
@@ -655,6 +683,13 @@
   "lockedOrder": "Lektionen der Reihe nach freigeschaltet",
   "language": "Sprache",
   "chooseLang": "Von welcher Sprache aus möchtest du Baskisch lernen?",
+  "nameAsk": "Wie heißt du? Dann spreche ich dich mit deinem Namen an.",
+  "namePlaceholder": "Dein Name",
+  "nameSkip": "Jetzt nicht",
+  "nameLabel": "Dein Name",
+  "nameSave": "Speichern",
+  "nameSaved": "Gespeichert!",
+  "nameHint": "So nennt dich Betizu. Er wird nur auf diesem Gerät gespeichert.",
   "langBeta": "Diese Übersetzung ist neu und wird noch überprüft. Wenn du einen Fehler findest, sag uns Bescheid."
  },
  "ar": {
@@ -785,6 +820,13 @@
   "lockedOrder": "الدروس تُفتح بالترتيب",
   "language": "اللغة",
   "chooseLang": "من أي لغة تريد أن تتعلّم الباسكية؟",
+  "nameAsk": "ما اسمك؟ هكذا سأناديك باسمك.",
+  "namePlaceholder": "اسمك",
+  "nameSkip": "ليس الآن",
+  "nameLabel": "اسمك",
+  "nameSave": "حفظ",
+  "nameSaved": "تم الحفظ!",
+  "nameHint": "سيناديك بيتيزو بهذا الاسم. يُحفظ على هذا الجهاز فقط.",
   "langBeta": "هذه الترجمة جديدة وما زلنا نراجعها. إذا رأيت خطأً، أخبرنا."
  }
 };
