@@ -142,6 +142,15 @@
   "nameSave": "Guardar",
   "nameSaved": "¡Guardado!",
   "nameHint": "Betizu te llamará así. Solo se guarda en este dispositivo.",
+  "profiles": "Perfiles",
+  "profilesText": "Cada persona con su propio progreso, en el mismo dispositivo.",
+  "switchProfile": "Cambiar de perfil",
+  "profileN": "Perfil {n}",
+  "profileActive": "en uso",
+  "profileNew": "Nuevo perfil",
+  "profileDelete": "Borrar perfil",
+  "profileDeleteTitle": "¿Borrar el perfil de {name}?",
+  "profileDeleteText": "Se perderá todo su progreso en este dispositivo. No se puede deshacer.",
   "langBeta": "Esta traducción es nueva y la estamos revisando. Si ves algún error, avísanos."
  },
  "en": {
@@ -279,6 +288,15 @@
   "nameSave": "Save",
   "nameSaved": "Saved!",
   "nameHint": "Betizu will call you this. It's only stored on this device.",
+  "profiles": "Profiles",
+  "profilesText": "Each person with their own progress, on the same device.",
+  "switchProfile": "Switch profile",
+  "profileN": "Profile {n}",
+  "profileActive": "in use",
+  "profileNew": "New profile",
+  "profileDelete": "Delete profile",
+  "profileDeleteTitle": "Delete {name}'s profile?",
+  "profileDeleteText": "All its progress on this device will be lost. This can't be undone.",
   "langBeta": "This translation is new and we're still reviewing it. If you spot a mistake, let us know."
  },
  "fr": {
@@ -416,6 +434,15 @@
   "nameSave": "Enregistrer",
   "nameSaved": "Enregistré !",
   "nameHint": "Betizu t'appellera ainsi. C'est enregistré uniquement sur cet appareil.",
+  "profiles": "Profils",
+  "profilesText": "Chacun avec sa propre progression, sur le même appareil.",
+  "switchProfile": "Changer de profil",
+  "profileN": "Profil {n}",
+  "profileActive": "actif",
+  "profileNew": "Nouveau profil",
+  "profileDelete": "Supprimer le profil",
+  "profileDeleteTitle": "Supprimer le profil de {name} ?",
+  "profileDeleteText": "Toute sa progression sur cet appareil sera perdue. Impossible d'annuler.",
   "langBeta": "Cette traduction est nouvelle et nous la relisons encore. Si vous voyez une erreur, dites-le-nous."
  },
  "it": {
@@ -553,6 +580,15 @@
   "nameSave": "Salva",
   "nameSaved": "Salvato!",
   "nameHint": "Betizu ti chiamerà così. Si salva solo su questo dispositivo.",
+  "profiles": "Profili",
+  "profilesText": "Ognuno con i propri progressi, sullo stesso dispositivo.",
+  "switchProfile": "Cambia profilo",
+  "profileN": "Profilo {n}",
+  "profileActive": "in uso",
+  "profileNew": "Nuovo profilo",
+  "profileDelete": "Elimina profilo",
+  "profileDeleteTitle": "Eliminare il profilo di {name}?",
+  "profileDeleteText": "Tutti i suoi progressi su questo dispositivo andranno persi. Non si può annullare.",
   "langBeta": "Questa traduzione è nuova e la stiamo ancora rivedendo. Se trovi un errore, faccelo sapere."
  },
  "de": {
@@ -690,6 +726,15 @@
   "nameSave": "Speichern",
   "nameSaved": "Gespeichert!",
   "nameHint": "So nennt dich Betizu. Er wird nur auf diesem Gerät gespeichert.",
+  "profiles": "Profile",
+  "profilesText": "Jede Person mit eigenem Fortschritt, auf demselben Gerät.",
+  "switchProfile": "Profil wechseln",
+  "profileN": "Profil {n}",
+  "profileActive": "aktiv",
+  "profileNew": "Neues Profil",
+  "profileDelete": "Profil löschen",
+  "profileDeleteTitle": "Das Profil von {name} löschen?",
+  "profileDeleteText": "Der gesamte Fortschritt auf diesem Gerät geht verloren. Das lässt sich nicht rückgängig machen.",
   "langBeta": "Diese Übersetzung ist neu und wird noch überprüft. Wenn du einen Fehler findest, sag uns Bescheid."
  },
  "ar": {
@@ -827,6 +872,15 @@
   "nameSave": "حفظ",
   "nameSaved": "تم الحفظ!",
   "nameHint": "سيناديك بيتيزو بهذا الاسم. يُحفظ على هذا الجهاز فقط.",
+  "profiles": "الملفات الشخصية",
+  "profilesText": "لكل شخص تقدّمه الخاص، على الجهاز نفسه.",
+  "switchProfile": "تبديل الملف الشخصي",
+  "profileN": "الملف {n}",
+  "profileActive": "قيد الاستخدام",
+  "profileNew": "ملف شخصي جديد",
+  "profileDelete": "حذف الملف الشخصي",
+  "profileDeleteTitle": "حذف ملف {name}؟",
+  "profileDeleteText": "سيُفقد كل تقدّمه على هذا الجهاز. لا يمكن التراجع عن ذلك.",
   "langBeta": "هذه الترجمة جديدة وما زلنا نراجعها. إذا رأيت خطأً، أخبرنا."
  }
 };

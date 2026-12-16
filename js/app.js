@@ -15,7 +15,24 @@
   // Si el navegador no deja guardar datos (visores incrustados), el idioma elegido
   // se recuerda en window.name, que sobrevive a la recarga de la página.
   const nameLang = (() => { try { const m = /(?:^|;)danok-lang:([a-z]{2})(?:;|$)/.exec(window.name || ""); return m && m[1]; } catch (e) { return null; } })();
-  const savedLang = (() => { try { return (JSON.parse(localStorage.getItem("danok:v1") || "{}") || {}).lang; } catch (e) { return null; } })() || nameLang;
+  /*
+   * Perfiles: varias personas en el mismo dispositivo, cada una con su progreso.
+   * El primer perfil ("0") usa la clave de siempre (danok:v1), así el progreso
+   * anterior sigue intacto; los demás, danok:v1:<id>.
+   */
+  const PROFILES_KEY = "danok:profiles";
+  const storeOf = (id) => (id === "0" ? "danok:v1" : `danok:v1:${id}`);
+  const readProfiles = () => {
+    try {
+      const r = JSON.parse(localStorage.getItem(PROFILES_KEY) || "null");
+      const ids = r && Array.isArray(r.ids) ? r.ids.filter((x) => typeof x === "string" && /^[a-z0-9]{1,12}$/.test(x)) : [];
+      if (!ids.includes("0")) ids.unshift("0");
+      return { ids, active: r && ids.includes(r.active) ? r.active : "0" };
+    } catch (e) { return { ids: ["0"], active: "0" }; }
+  };
+  const PROFILES = readProfiles();
+  const writeProfiles = () => { try { localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES)); } catch (e) { /* */ } };
+  const savedLang = (() => { try { return (JSON.parse(localStorage.getItem(storeOf(PROFILES.active)) || "{}") || {}).lang; } catch (e) { return null; } })() || nameLang;
   const LANG = LANGS.includes(savedLang) ? savedLang : "es";
   if (LANG !== "es") localize(COURSE, window.DANOK_LANGS[LANG]);
   const STR = Object.assign({}, UI_ALL.es || {}, UI_ALL[LANG] || {});
@@ -32,7 +49,7 @@
 
   /* ───────────────────────── Estado guardado en el navegador ───────────────────────── */
 
-  const STORE = "danok:v1";
+  const STORE = storeOf(PROFILES.active);
   /*
    * El progreso se guarda en el propio móvil (localStorage) y se identifica por
    * los ids estables de lecciones ("u3l2") y elementos ("u3l2:w4"). Por eso las
@@ -777,6 +794,55 @@
     } catch (e) { return null; }
   }
 
+  /* ───────────────────────── Perfiles ───────────────────────── */
+
+  function profileInfo(id) {
+    if (id === PROFILES.active) return { id, name: state.name || "", xp: state.xp, active: true };
+    try { const r = JSON.parse(localStorage.getItem(storeOf(id)) || "{}") || {}; return { id, name: cleanName(r.name), xp: Math.max(0, Math.floor(+r.xp) || 0) }; }
+    catch (e) { return { id, name: "", xp: 0 }; }
+  }
+  function profilesSheet() {
+    const list = PROFILES.ids.map(profileInfo);
+    showSheet(`
+      <h2>${t("profiles")}</h2>
+      <p class="small muted">${t("profilesText")}</p>
+      <div class="profile-list">
+        ${list.map((p, i) => `
+          <div class="profile-row ${p.active ? "on" : ""}">
+            <button class="profile-pick" data-profile="${p.id}" ${p.active ? 'aria-current="true"' : ""}>
+              <span class="avatar">${esc((p.name || String(i + 1)).slice(0, 1).toUpperCase())}</span>
+              <span class="pname"><b>${esc(p.name || t("profileN", { n: i + 1 }))}</b><small>${ICON.bolt} ${p.xp} XP${p.active ? " · " + t("profileActive") : ""}</small></span>
+            </button>
+            ${p.active ? "" : `<button class="icon-btn" data-delprofile="${p.id}" aria-label="${esc(t("profileDelete"))}">×</button>`}
+          </div>`).join("")}
+      </div>
+      <div class="stack"><button class="btn primary big" data-act="new-profile">＋ ${t("profileNew")}</button></div>`);
+  }
+  function switchProfile(id) {
+    if (!PROFILES.ids.includes(id)) return;
+    save();
+    PROFILES.active = id; writeProfiles();
+    try { window.name = ""; } catch (e) { /* */ }
+    location.hash = ""; location.reload();
+  }
+  function newProfile() {
+    let id; do { id = Math.random().toString(36).slice(2, 8); } while (PROFILES.ids.includes(id));
+    PROFILES.ids.push(id); writeProfiles();
+    switchProfile(id);
+  }
+  function deleteProfileSheet(id) {
+    const p = profileInfo(id);
+    showSheet(`
+      <div class="center">
+        <h2>${t("profileDeleteTitle", { name: esc(p.name || t("profileN", { n: PROFILES.ids.indexOf(id) + 1 })) })}</h2>
+        <p class="muted">${t("profileDeleteText")}</p>
+        <div class="stack">
+          <button class="btn ghost" data-act="profiles">${t("cancel")}</button>
+          <button class="btn primary big danger-fill" data-delyes="${id}">${t("profileDelete")}</button>
+        </div>
+      </div>`, { modal: true });
+  }
+
   function backupSheet() {
     showSheet(`
       <h2>${t("backup")}</h2>
@@ -834,6 +900,7 @@
       <header class="topbar">
         <div class="brand">${ART.logo(34)}<span class="wordmark">${esc(COURSE.title)}</span></div>
         <div class="stats">
+          ${state.name || PROFILES.ids.length > 1 ? `<button class="stat who" data-act="profiles" aria-label="${esc(t("profiles"))}">${esc((state.name || "?").slice(0, 1).toUpperCase())}</button>` : ""}
           <span class="stat streak ${streakNow() ? "" : "off"}" title="${t("streakTitle")}">${ICON.flame}<b>${streakNow()}</b></span>
           <span class="stat xp" title="${t("xpTitle")}">${ICON.bolt}<b>${state.xp}</b></span>
         </div>
@@ -1092,6 +1159,7 @@
               <button class="btn primary" type="submit">${t("nameSave")}</button>
             </div>
             <p class="small muted">${t("nameHint")}</p>
+            <button class="btn ghost" type="button" data-act="profiles">👥 ${t("switchProfile")}</button>
           </form>
           <div class="grid4">
             <div class="card stat-card"><span class="ic streak">${ICON.flame}</span><b>${streakNow()}</b><span>${t("streakDaysLabel")}</span></div>
@@ -1231,6 +1299,21 @@
     }
     const node = tg.closest("[data-lesson]");
     if (node) return lessonSheet(lessons.find((l) => l.id === node.dataset.lesson));
+    const pf = tg.closest("[data-profile]");
+    if (pf) { if (pf.dataset.profile === PROFILES.active) return hideSheet(); return switchProfile(pf.dataset.profile); }
+    const dp = tg.closest("[data-delprofile]");
+    if (dp) return deleteProfileSheet(dp.dataset.delprofile);
+    const dy = tg.closest("[data-delyes]");
+    if (dy) {
+      const id = dy.dataset.delyes;
+      if (id !== PROFILES.active && id !== "0" || (id === "0" && PROFILES.active !== "0")) {
+        try { localStorage.removeItem(storeOf(id)); } catch (e) { /* */ }
+        PROFILES.ids = PROFILES.ids.filter((x) => x !== id);
+        if (id === "0") PROFILES.ids.unshift("0"); // la ranura 0 queda vacía y se reutiliza
+        writeProfiles();
+      }
+      return profilesSheet();
+    }
     const lb = tg.closest("[data-lang]");
     if (lb) return setLang(lb.dataset.lang);
     const g = tg.closest("[data-guide]");
@@ -1258,6 +1341,8 @@
               <button class="btn primary big danger-fill" data-act="reset-yes">${t("resetYes")}</button>
             </div>
           </div>`, { modal: true });
+      case "profiles": return profilesSheet();
+      case "new-profile": return newProfile();
       case "name-skip": state.nameAsked = true; save(); return go("");
       case "news-ok": newLessons = 0; return act.closest(".news").remove();
       case "backup": return backupSheet();

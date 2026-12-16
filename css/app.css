@@ -557,3 +557,13 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: .8
 .name-row { display: flex; gap: 8px; }
 .name-row .name-input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 1rem; }
 .name-card p { margin: 0; }
+.stat.who { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 1rem; border: 0; cursor: pointer; }
+.profile-list { display: grid; gap: 8px; margin: 12px 0 16px; }
+.profile-row { display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 16px; padding: 4px 6px 4px 4px; background: var(--surface); }
+.profile-row.on { border-color: var(--primary); background: var(--primary-soft); }
+.profile-pick { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px; background: none; border: 0; text-align: start; color: var(--ink); font: inherit; cursor: pointer; min-width: 0; }
+.profile-pick .avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 800; font-size: 1.1rem; }
+.profile-pick .pname { display: grid; min-width: 0; }
+.profile-pick .pname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-pick small { color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.name-card .btn.ghost { margin-top: 4px; }
