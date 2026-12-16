@@ -921,6 +921,8 @@
     const bumped = bumpStreak();
     const weekBonus = weekAfterSession(s.kind);
     save();
+    count(s.kind === "lesson" ? `${firstTime ? "leccion" : "repite"}/${s.lesson.id}` : `sesion/${s.kind}`, true);
+    countMilestones();
     if (weekBonus) setTimeout(() => toast(`🏆 ${t("wkDone", { n: weekBonus })}`), 600);
     persist();
     sfx("done");
@@ -1406,14 +1408,45 @@
   // iPhone no avisa) y aperturas de la app instalada (una por día y dispositivo, iPhone incluido).
   // Solo en la web pública, nunca en local, en el artefacto ni en pruebas.
   function count(path, event) {
+    try { if (localStorage.getItem("danok:gc-test")) (window.__gcLog = window.__gcLog || []).push(path); } catch (e) { /* */ } // pruebas: qué se enviaría
     if (location.hostname !== "danokeuskaraz.github.io" || location.pathname.startsWith("/dev/") || /[?&]debug\b/.test(location.search)) return;
     try {
       const q = new URLSearchParams({ p: path, t: event ? path : document.title, e: event ? "true" : "false",
         s: `${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd: Math.random().toString(36).slice(2) });
-      new Image().src = `https://danok.goatcounter.com/count?${q}`;
+      // GoatCounter acepta unas 4 por segundo: los avisos seguidos salen escalonados.
+      gcQueue.push(`https://danok.goatcounter.com/count?${q}`);
+      if (gcQueue.length === 1) gcSend();
     } catch (e) { /* sin contador no pasa nada */ }
   }
+  const gcQueue = [];
+  function gcSend() {
+    if (!gcQueue.length) return;
+    new Image().src = gcQueue[0];
+    setTimeout(() => { gcQueue.shift(); gcSend(); }, 400);
+  }
   count("/", false);
+  /* Uso, siempre agregado: qué lecciones se terminan o se dejan, qué secciones se abren
+     (una vez al día por dispositivo) y hasta dónde llega cada perfil (hitos que se envían
+     una sola vez). Sin identificadores: el panel suma, nunca sabe quién es quién. */
+  const GC_KEY = `${STORE}:gc`;
+  const gc = (() => { try { return JSON.parse(localStorage.getItem(GC_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+  const gcSave = () => { try { localStorage.setItem(GC_KEY, JSON.stringify(gc)); } catch (e) { /* */ } };
+  const MILESTONES = [1, 3, 5, 10, 20, 30, 50, 75, 100, 150, 200];
+  const STREAKS = [3, 7, 14, 30, 60, 100, 365];
+  function countOncePerDay(path) {
+    const day = new Date().toISOString().slice(0, 10);
+    gc.day = gc.day || {};
+    if (gc.day[path] === day) return;
+    gc.day[path] = day; gcSave(); count(path, true);
+  }
+  function countMilestones() {
+    const n = Object.keys(state.done).length;
+    for (const m of MILESTONES) if (n >= m && (gc.m || 0) < m) { gc.m = m; count(`hito/lecciones-${m}`, true); }
+    for (const m of STREAKS) if (state.streak >= m && (gc.r || 0) < m) { gc.r = m; count(`hito/racha-${m}`, true); }
+    if (state.lang && gc.lang !== state.lang) { gc.lang = state.lang; count(`idioma/${state.lang}`, true); }
+    gcSave();
+  }
+  countMilestones();
   if (isStandalone()) {
     const day = new Date().toISOString().slice(0, 10);
     try { if (localStorage.getItem("danok:opened-day") !== day) { localStorage.setItem("danok:opened-day", day); count("abierta-instalada", true); } } catch (e) { /* */ }
@@ -1915,6 +1948,7 @@
     const h = view;
     if (h === "sesion" && S) return renderSession();
     S = null;
+    if (["repaso", "extra", "esaerak", "perfil"].includes(h)) countOncePerDay(`seccion/${h}`);
     if (h === "repaso") renderReview();
     else if (h === "extra") renderExtra();
     else if (h === "esaerak") renderEsaerak();
@@ -1989,7 +2023,7 @@
       case "close-sheet": return hideSheet();
       case "jump": return app.querySelector(".node.current")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       case "quit": return quitSession();
-      case "home": hideSheet(); S = null; if (window.__danokReloadIfPending) window.__danokReloadIfPending(); return go("");
+      case "home": if (S && S.kind) count(S.kind === "lesson" ? `abandona/${S.lesson.id}` : `abandona/${S.kind}`, true); hideSheet(); S = null; if (window.__danokReloadIfPending) window.__danokReloadIfPending(); return go("");
       case "retry": { const s = S; hideSheet(); return startSession(s.kind, s.lesson); }
       case "practice": return startSession("practice");
       case "street": return startSession("street");
@@ -2048,7 +2082,7 @@
       case "name-skip": state.nameAsked = true; save(); return go("");
       case "news-ok": newLessons = 0; return act.closest(".news").remove();
       case "backup": return backupSheet();
-      case "audio-download": return downloadAudio();
+      case "audio-download": count("audio-descargado", true); return downloadAudio();
       case "audio-delete": return deleteAudio();
       case "copy-code": {
         const ta = document.getElementById("code");
