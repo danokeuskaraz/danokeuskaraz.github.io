@@ -87,13 +87,6 @@
       <label class="field">Unidad
         <select id="unit"><option value="">Todas</option></select>
       </label>
-      <label class="field">Mostrar
-        <select id="filter">
-          <option value="pending">Pendientes de grabar</option>
-          <option value="all">Todo</option>
-          <option value="done">Ya grabados</option>
-        </select>
-      </label>
     </div>
 
     <div class="focus" id="focus">
@@ -146,19 +139,22 @@
     $("who").addEventListener("input", () => { try { localStorage.setItem("danok:rec:who", $("who").value.trim()); } catch (e) {} });
 
     function computeView() {
-      const f = $("filter").value;
       const u = $("unit").value;
-      view = texts.filter((t) => (u === "" || t.unit === +u) && (f === "all" || (f === "done" ? recs[t.slug] : !recs[t.slug])));
-      if (idx >= view.length) idx = Math.max(0, view.length - 1);
+      view = texts.filter((t) => u === "" || t.unit === +u);
+      // Empieza por la primera frase sin grabar.
+      const first = view.findIndex((t) => !recs[t.slug]);
+      idx = first < 0 ? 0 : first;
     }
     function render() {
-      const done = texts.filter((t) => recs[t.slug]).length;
-      $("count").textContent = `${done}/${texts.length} grabados`;
-      $("bar").style.width = `${(done / texts.length) * 100}%`;
+      // El contador cuenta solo la unidad elegida: 24 frases animan más que 697.
+      const done = view.filter((t) => recs[t.slug]).length;
+      const left = view.length - done;
+      $("count").textContent = left ? `Faltan ${left} de ${view.length}` : `¡${view.length} de ${view.length}! 🎉`;
+      $("bar").style.width = `${view.length ? (done / view.length) * 100 : 0}%`;
       const cur = view[idx];
       $("focus").classList.toggle("hidden", !cur);
       if (cur) {
-        $("fn").textContent = `${texts.indexOf(cur) + 1} de ${texts.length}`;
+        $("fn").textContent = `${idx + 1} de ${view.length}${recs[cur.slug] ? " · ✓ grabada (puedes repetirla)" : ""}`;
         $("feu").textContent = cur.text;
         $("fes").textContent = cur.es;
         $("play").disabled = $("del").disabled = !recs[cur.slug];
@@ -166,12 +162,11 @@
       $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : ""}">${recs[t.slug] ? "✓" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
     }
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("");
-    try { $("unit").value = localStorage.getItem("danok:rec:unit") || ""; $("consent").checked = localStorage.getItem("danok:rec:consent") === "1"; } catch (e) {}
-    $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok:rec:unit", $("unit").value); } catch (e) {} idx = 0; computeView(); render(); });
+    try { $("unit").value = localStorage.getItem("danok:rec:unit") ?? "0"; $("consent").checked = localStorage.getItem("danok:rec:consent") === "1"; } catch (e) {}
+    $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok:rec:unit", $("unit").value); } catch (e) {} computeView(); render(); });
     $("consent").addEventListener("change", () => { try { localStorage.setItem("danok:rec:consent", $("consent").checked ? "1" : ""); } catch (e) {} });
     const group = ((window.COURSE.contact || {}).groups || {}).audio;
     if (group) $("group").href = group; else $("group").removeAttribute("href");
-    $("filter").addEventListener("change", () => { if (busy()) return; idx = 0; computeView(); render(); });
     $("list").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (!li || busy()) return; idx = +li.dataset.i; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     const busy = () => { if (mr && mr.state === "recording") { $("hint").textContent = "Para la grabación antes de cambiar de frase."; return true; } return false; };
     $("prev").addEventListener("click", () => { if (busy()) return; idx = Math.max(0, idx - 1); render(); });
@@ -203,8 +198,9 @@
         recs[cur.slug] = blob;
         await put(cur.slug, blob);
         $("hint").textContent = `Guardado: «${cur.text}»`;
-        const f = $("filter").value;
-        if (f === "pending") computeView(); else if (view[idx] === cur) idx = Math.min(view.length - 1, idx + 1);
+        // Pasa a la siguiente sin grabar; las grabadas siguen en la lista para repetirlas.
+        const at = view.indexOf(cur);
+        if (at === idx) { const nx = view.findIndex((t, i) => i > at && !recs[t.slug]); idx = nx < 0 ? Math.min(view.length - 1, at + 1) : nx; }
         render();
       };
       rec.start();
