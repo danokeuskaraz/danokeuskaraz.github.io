@@ -5,6 +5,7 @@
   const { normalize, audioSlug, flatten, miniMarkdown, escapeHtml: esc, levenshtein, localize } = window.Danok;
   const COURSE = window.COURSE;
   const AUDIO = window.DANOK_AUDIO || {};
+  const STREET = window.DANOK_STREET || [];
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
 
@@ -64,7 +65,7 @@
      En producción se siguen guardando sus datos para que estén listos al activarlas. */
   const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const defaults = () => ({
-    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0,
+    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0, week: null,
     unlockAll: false, sound: true, autoplay: true
   });
   const state = (() => {
@@ -92,6 +93,7 @@
     for (const [k, v] of Object.entries(obj(r.recapSeen))) if (key(k) && v === true) s.recapSeen[k] = true;
     for (const [k, v] of Object.entries(obj(r.srs))) { const o = obj(v); if (key(k) && day(o.due)) s.srs[k] = { b: Math.min(SRS_DAYS.length - 1, num(o.b)), due: o.due }; }
     s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
+    { const w = obj(r.week); if (day(w.w)) s.week = { w: w.w, l: num(w.l), r: num(w.r), done: w.done === true }; }
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
     if (typeof r.name === "string") s.name = cleanName(r.name);
@@ -361,6 +363,8 @@
   }
 
   const typeEx = (item) => (item ? { type: "type", item, dir: "es2eu", answers: item.eu } : null);
+  /** Dictado: oír (con audio grabado, no la voz del móvil) y escribir lo que se oye. */
+  const dictEx = (item) => (BETA && item && audioFor(item.eu[0]) && item.eu[0].length <= 40 ? { type: "dict", item, dir: "es2eu", answers: item.eu } : null);
 
   /**
    * Pista para «Escribe en euskera»: las palabras de la respuesta, desordenadas, para ordenarlas
@@ -384,9 +388,10 @@
       const r = Math.random();
       if (r < 0.35) return mcEx(item, "eu2es", false, wordPool);
       if (r < 0.7) return mcEx(item, "es2eu", false, wordPool);
-      return typeEx(item);
+      return (r < 0.8 && dictEx(item)) || typeEx(item);
     }
     const r = Math.random();
+    if (r > 0.85 && dictEx(item)) return dictEx(item);
     if (r < 0.25 && canSpeak(item.eu[0])) return buildEx(item, "es2eu", allPool, true);
     return buildEx(item, r < 0.6 ? "es2eu" : "eu2es", allPool);
   }
@@ -406,10 +411,12 @@
     const rev = sample(W, 2).map((w) => mcEx(w, "es2eu", false, wordPool));
     const typed = typeEx(pick(W.filter((w) => w.eu[0].length <= 18)) || W[0]);
     const [back1, back2] = interleaved(lesson);
+    // Un dictado al final, cuando ya se han visto las palabras: una frase corta si la hay.
+    const dict = dictEx(pick(S.filter((x) => x.eu[0].length <= 30 && audioFor(x.eu[0]))) || pick(W.filter((x) => audioFor(x.eu[0]))));
 
     return [
       intro[0], intro[1], sent[0], intro[2], intro[3], match, sent[1],
-      ...intro.slice(4), sent[2], rev[0], back1, sent[3], typed, rev[1], ...sent.slice(4), back2
+      ...intro.slice(4), sent[2], rev[0], back1, sent[3], typed, rev[1], ...sent.slice(4), dict, back2
     ].filter(Boolean);
   }
 
@@ -432,6 +439,91 @@
     if (ok && cur.due > today) return;
     const b = ok ? Math.min(SRS_DAYS.length - 1, cur.b + 1) : 1;
     state.srs[key] = { b, due: addDays(today, SRS_DAYS[b]) };
+  }
+
+  /* ── Reto semanal («Asteko erronka») y palabra del día («Eguneko hitza») ── */
+  const WEEK_BONUS = 30;
+  const mondayOf = (d = new Date()) => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dayStr(x); };
+  const GOALS = [
+    { id: "days", n: 5, txt: "wkDays" }, { id: "xp", n: 120, txt: "wkXp" },
+    { id: "lessons", n: 4, txt: "wkLessons" }, { id: "review", n: 3, txt: "wkReview" }
+  ];
+  function weekState() {
+    const w = mondayOf();
+    if (!state.week || state.week.w !== w) state.week = { w, l: 0, r: 0, done: false };
+    return state.week;
+  }
+  function weekGoal() {
+    const wk = weekState();
+    const g = GOALS[Math.round(Date.parse(wk.w + "T12:00:00") / 6048e5) % GOALS.length];
+    const days = Object.keys(state.history).filter((d) => d >= wk.w && state.history[d] > 0);
+    const have = g.id === "days" ? days.length : g.id === "xp" ? days.reduce((a, d) => a + state.history[d], 0) : g.id === "lessons" ? wk.l : wk.r;
+    const left = 7 - Math.round((Date.parse(dayStr() + "T12:00:00") - Date.parse(wk.w + "T12:00:00")) / 864e5);
+    return { ...g, have: Math.min(have, g.n), left, done: wk.done };
+  }
+  /** Tras cada sesión: cuenta y, si se acaba de superar el reto, da el premio. */
+  function weekAfterSession(kind) {
+    if (!BETA) return 0;
+    const wk = weekState();
+    if (kind === "lesson") wk.l++; else wk.r++;
+    const g = weekGoal();
+    if (wk.done || g.have < g.n) return 0;
+    wk.done = true;
+    state.xp += WEEK_BONUS;
+    state.history[dayStr()] = (state.history[dayStr()] || 0) + WEEK_BONUS;
+    return WEEK_BONUS;
+  }
+  function wordOfDay() {
+    const nl = nextLesson();
+    let pool = items.filter((i) => i.kind === "word" && (isDone(i.lesson) || i.lesson === nl));
+    if (!pool.length) pool = items.filter((i) => i.kind === "word").slice(0, 20);
+    let h = 0; for (const c of dayStr()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length];
+  }
+  function weekCard() {
+    if (!BETA || !lessons.some(isDone)) return "";
+    const g = weekGoal(), w = wordOfDay();
+    return `
+      <div class="card week-card">
+        <div class="wk">
+          <div class="kicker">🏆 Asteko erronka</div>
+          ${g.done ? `<b>${t("wkDone", { n: WEEK_BONUS })}</b>` : `<b>${t(g.txt, { n: g.n })}</b>
+          <div class="wk-bar"><i style="width:${(g.have / g.n) * 100}%"></i></div>
+          <small class="muted">${g.have} / ${g.n} · ${g.left <= 1 ? t("wkLast") : t("wkLeft", { n: g.left })} · +${WEEK_BONUS} XP</small>`}
+        </div>
+        ${w ? `<div class="wod">
+          <div class="kicker">💬 Eguneko hitza</div>
+          <div class="wod-row">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.slice(0, 2).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></div>
+        </div>` : ""}
+      </div>`;
+  }
+
+  /* ── Kaleko euskara: carteles de la calle ── */
+  const signHtml = (sg, small) => `<div class="sign s-${sg.k}${small ? " sm" : ""}" lang="eu">${sg.i ? `<span class="sign-ic" aria-hidden="true">${esc(sg.i)}</span>` : ""}<span class="sign-tx">${esc(sg.eu)}</span></div>`;
+  const signItem = (sg) => ({ key: "st:" + sg.id, eu: [sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase()], es: [sg.t[LANG] || sg.t.es], lesson: null, sign: sg });
+  function streetExercises() {
+    if (!STREET.length) return null;
+    const all = STREET.map(signItem);
+    const bag = all.map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) * (state.seen[i.key] ? 1 : 2) }));
+    bag.sort((a, b) => b.w - a.w);
+    return bag.slice(0, 8).map(({ i }) => {
+      const accepted = normalize(i.es[0]);
+      const distractors = shuffle(all.filter((o) => o !== i && normalize(o.es[0]) !== accepted)).slice(0, 3);
+      return { type: "mc", item: i, dir: "eu2es", sign: i.sign, options: shuffle([i, ...distractors]) };
+    });
+  }
+  function streetCard() {
+    if (!BETA || !STREET.length) return "";
+    const seen = STREET.filter((sg) => state.seen["st:" + sg.id]).length;
+    const show = ["irteera", "erretzea-debekatuta", "itxita"].map((id) => STREET.find((sg) => sg.id === id)).filter(Boolean);
+    return `
+      <div class="card street-card">
+        <h3>🪧 Kaleko euskara <span class="muted">· ${t("streetSub")}</span></h3>
+        <div class="sign-row">${show.map((sg) => signHtml(sg, true)).join("")}</div>
+        <p class="small">${t("streetText")}</p>
+        <button class="btn primary big" data-act="street">${t("streetGo")} <span class="pill">+8 XP</span></button>
+        <p class="small muted">${t("streetSeen", { n: seen, m: STREET.length })}</p>
+      </div>`;
   }
 
   /** Días desde la última vez que se vio un elemento (o se hizo su lección). */
@@ -509,7 +601,7 @@
   let S = null;
 
   function startSession(kind, lesson) {
-    const ex = kind === "lesson" ? lessonExercises(lesson) : practiceExercises();
+    const ex = kind === "lesson" ? lessonExercises(lesson) : kind === "street" ? streetExercises() : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
     S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: MAX_HEARTS, firstTry: 0, wrong: 0, ctrl: null, answered: false };
@@ -581,8 +673,8 @@
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
       S.solved++;
       if (!ex.failed) S.firstTry++;
-      if (key && (S.kind === "practice" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
-      if (key && (S.kind === "practice" || ex.review) && state.mistakes[key]) {
+      if (key && (S.kind !== "lesson" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
+      if (key && (S.kind !== "lesson" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
         if (!state.mistakes[key]) delete state.mistakes[key];
       }
@@ -599,7 +691,7 @@
       document.querySelector(".hearts b").textContent = S.hearts;
       document.querySelector(".hearts").classList.add("hit");
       if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
-      if (key && isDone(ex.item.lesson)) srsAnswer(key, false);
+      if (key && ex.item.lesson && isDone(ex.item.lesson)) srsAnswer(key, false);
       save();
       const again = regenerate(ex);
       again.failed = true;
@@ -673,7 +765,9 @@
       state.done[s.lesson.id] = { count: prev.count + 1, best: Math.max(prev.best, acc), last: day };
     }
     const bumped = bumpStreak();
+    const weekBonus = weekAfterSession(s.kind);
     save();
+    if (weekBonus) setTimeout(() => toast(`🏆 ${t("wkDone", { n: weekBonus })}`), 600);
     persist();
     sfx("done");
     S = null;
@@ -719,8 +813,8 @@
     mc(ex, body) {
       const { item, dir } = ex;
       const optLang = dir === "eu2es" ? "es" : "eu";
-      const title = dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
-      const prompt = dir === "eu2es"
+      const title = ex.sign ? t("streetQ") : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
+      const prompt = ex.sign ? `<div class="sign-stage">${signHtml(ex.sign)}</div>` : dir === "eu2es"
         ? `<div class="prompt-row">${speakerBtn(item.eu[0], "round")}<div class="prompt-word">${hinted(item.eu[0])}</div></div>
            ${ex.isNew ? `<p class="new-tip"><span class="badge">${t("newWord")}</span> ${t("tapWord")}</p>` : ""}`
         : (item.hint ? `<p class="muted center">${esc(item.hint)}</p>` : "");
@@ -838,6 +932,35 @@
           ta.disabled = true;
           const r = judge(ta.value, ex.answers, "eu");
           return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], say: item.eu[0] };
+        }
+      };
+    },
+
+    dict(ex, body) {
+      const { item } = ex;
+      body.innerHTML = `
+        <h2 class="ex-title">${t("dictTitle")}</h2>
+        <div class="listen-row">
+          <button class="speaker xl" data-say="${esc(item.eu[0])}" aria-label="${t("listen")}">${ICON.speaker}</button>
+          <button class="speaker slow" data-say-slow="${esc(item.eu[0])}" aria-label="${t("listenSlow")}">${ICON.turtle}</button>
+        </div>
+        <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("dictHere")}"></textarea>
+        <button class="link-btn" data-act="type-hint">${t("tooHard")}</button>
+        <button class="link-btn" data-act="cant-listen">${t("cantListen")}</button>`;
+      const ta = body.querySelector("textarea");
+      ta.addEventListener("input", updateCheck);
+      ta.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onCheck(); } });
+      body.querySelector("[data-act=cant-listen]").addEventListener("click", () => {
+        S.queue[0] = Object.assign(typeEx(item), { failed: ex.failed, listenBack: ex });
+        renderSession();
+      });
+      { const s = S; setTimeout(() => { if (S === s && S.queue[0] === ex) speak(item.eu[0]); }, 300); }
+      return {
+        ready: () => ta.value.trim().length > 0,
+        check: () => {
+          ta.disabled = true;
+          const r = judge(ta.value, ex.answers, "eu");
+          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], meaning: item.es[0], say: item.eu[0] };
         }
       };
     },
@@ -1189,6 +1312,7 @@
         ${topbar()}
         <main class="path">
           ${installBanner()}
+          ${weekCard()}
           ${newLessons && doneCount ? `
             <div class="news">${ART.betizu("wow", 52)}<div><b>Berriak! ${newLessons === 1 ? t("newLesson1") : t("newLessons", { n: newLessons })}</b><span>${t("newKeep")}</span></div><button class="icon-btn" data-act="news-ok" aria-label="${t("close")}">×</button></div>` : ""}
           ${doneCount === 0 ? `
@@ -1364,7 +1488,7 @@
 
   function renderReview() {
     const learned = learnedWords();
-    const pending = Object.keys(state.mistakes).filter((k) => state.mistakes[k] > 0).length;
+    const pending = Object.keys(state.mistakes).filter((k) => state.mistakes[k] > 0 && ITEM.has(k)).length;
     const due = dueItems().length;
     const recapUnits = COURSE.units.filter((u) => u.recap && unitDone(u));
     app.innerHTML = `
@@ -1379,6 +1503,7 @@
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
           </div>
+          ${streetCard()}
           ${recapUnits.length ? `
           <div class="card">
             <h3>${esc(UI.recap)} <span class="muted">· ${t("recapCard")}</span></h3>
@@ -1603,6 +1728,7 @@
       case "home": hideSheet(); S = null; if (window.__danokReloadIfPending) window.__danokReloadIfPending(); return go("");
       case "retry": { const s = S; hideSheet(); return startSession(s.kind, s.lesson); }
       case "practice": return startSession("practice");
+      case "street": return startSession("street");
       case "reset":
         return showSheet(`
           <div class="center">
@@ -1621,7 +1747,7 @@
       }
       case "type-hint": {
         const cur = S && S.queue[0];
-        if (!cur || cur.type !== "type" || S.answered) return;
+        if (!cur || (cur.type !== "type" && cur.type !== "dict") || S.answered) return;
         S.queue[0] = hintEx(cur);
         return renderSession();
       }
@@ -1738,7 +1864,7 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer };
+    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
   }
 
   view = hashView();

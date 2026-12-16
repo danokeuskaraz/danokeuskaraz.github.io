@@ -611,3 +611,29 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #e11d48; color: #fff; font: 800 11px/18px system-ui, sans-serif; font-style: normal; text-align: center; }
 .due-line { font-weight: 700; margin: 4px 0 10px; }
 .due-line.ok { font-weight: 400; color: var(--muted); }
+.week-card { display: grid; gap: 12px; margin: 0 0 14px; }
+.week-card .kicker { margin-bottom: 4px; }
+.wk-bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+.wk-bar i { display: block; height: 100%; background: var(--amber, #f59e0b); border-radius: 99px; }
+.wod { border-top: 1px dashed var(--line); padding-top: 10px; }
+.wod-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wod-row b { font-size: 1.15rem; }
+.wod-row span { color: var(--muted); }
+/* Kaleko euskara */
+.sign-stage { display: flex; justify-content: center; margin: 8px 0 18px; }
+.sign-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.sign { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 10px; font: 900 1.35rem/1.1 system-ui, sans-serif; letter-spacing: .04em; box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.12); text-align: center; max-width: 100%; }
+.sign.sm { padding: 7px 10px; font-size: .78rem; gap: 6px; border-radius: 7px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.sign-ic { font-size: 1.3em; line-height: 1; }
+.s-exit { background: #15803d; color: #fff; }
+.s-info { background: #1d4ed8; color: #fff; }
+.s-place { background: #7c4a1e; color: #fff8ec; border: 3px solid #fff8ec; outline: 2px solid #7c4a1e; }
+.s-street { background: #fff; color: #1e3a8a; border: 4px solid #1e3a8a; border-radius: 4px; font-family: Georgia, serif; }
+.s-warn { background: #facc15; color: #111; border: 4px solid #111; }
+.s-ban { background: #fff; color: #b91c1c; border: 5px solid #dc2626; }
+.s-open { background: #111; color: #4ade80; border-radius: 99px; font-family: ui-monospace, monospace; text-shadow: 0 0 8px #22c55e; }
+.s-closed { background: #111; color: #f87171; border-radius: 99px; font-family: ui-monospace, monospace; text-shadow: 0 0 8px #ef4444; }
+.s-door { background: linear-gradient(#e5e7eb, #9ca3af); color: #1f2937; border-radius: 6px; font-size: 1.1rem; }
+.s-shop { background: #fdf6e3; color: #3f2a14; border: 2px solid #3f2a14; font-family: Georgia, serif; }
+.s-sale { background: #dc2626; color: #fff; transform: rotate(-3deg); }
+.sign.sm.s-sale { transform: none; }
