@@ -101,7 +101,17 @@
       background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
     .sendbar .btn { display: flex; width: 100%; max-width: 528px; margin: 0 auto; justify-content: center; align-items: center; gap: 8px; padding: 14px; font-size: 1.02rem; }
     body.reviewing .sendbar { display: none; }
-    body.reviewing { padding-bottom: 24px; }
+    /* Al enviar, los pasos y el botón quedan fijos abajo: no hay que buscarlos bajando. */
+    .sendpanel { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 62vh; overflow-y: auto;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 2px solid var(--ok);
+      box-shadow: 0 -8px 24px rgba(0,0,0,.12); border-radius: 18px 18px 0 0; }
+    .sendpanel > * { max-width: 528px; margin-left: auto; margin-right: auto; }
+    body.reviewing .sendpanel { display: block; }
+    body.reviewing { padding-bottom: 300px; }
+    .sendpanel .where { margin: 0 auto 10px; padding: 10px 12px; }
+    .sendpanel .where ol { gap: 8px; }
+    .send-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .send-tools #sendNow { padding: 14px; font-size: 1.02rem; }
     .sendbar .btn .num { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.25); font-size: .9rem; }
 
     /* Listas */
@@ -191,22 +201,24 @@
       <p class="muted-s">Así compruebas que ninguna está cortada, con ruido o con otra frase. Puedes borrar o regrabar las que no te convenzan.</p>
       <div class="tools"><button class="btn" id="playAll">▶ Escuchar todas seguidas</button></div>
       <ul class="list rev-list" id="revList"></ul>
-      <div class="where">
-        <h3>¿A dónde se envía?</h3>
-        <ol>
-          <li><span><b>Entra en el grupo de WhatsApp 🎙️ Audioak.</b> Si ya estás dentro, sáltate este paso.</span>
-            <a class="btn join" id="joinGroup" target="_blank" rel="noopener" href="#">Unirme al grupo</a></li>
-          <li><span>Pulsa <b>Enviar ahora</b>: se abrirá el menú de compartir del móvil.</span></li>
-          <li><span>Elige <b>WhatsApp</b> y luego el grupo <b>🎙️ Audioak</b>.</span></li>
-        </ol>
-      </div>
-      <div class="tools"><button class="btn primary" id="sendNow">Enviar ahora</button><button class="btn" id="revBack">Volver</button></div>
-      <div class="rev-hint" id="revHint"></div>
     </div>
     <div class="list-title" id="listTitle">Frases</div>
     <ul class="list" id="list"></ul>
   </main>
   <div class="sendbar"><button class="btn primary" id="zip">Enviar</button></div>
+  <div class="sendpanel" id="sendPanel" role="region" aria-label="Enviar las grabaciones">
+    <div class="where">
+      <h3>¿A dónde se envía?</h3>
+      <ol>
+        <li><span><b>Entra en el grupo de WhatsApp 🎙️ Audioak.</b> Si ya estás dentro, sáltate este paso.</span>
+          <a class="btn join" id="joinGroup" target="_blank" rel="noopener" href="#">Unirme al grupo</a></li>
+        <li><span>Pulsa <b>Enviar ahora</b>: se abrirá el menú de compartir del móvil.</span></li>
+        <li><span>Elige <b>WhatsApp</b> y luego el grupo <b>🎙️ Audioak</b>.</span></li>
+      </ol>
+    </div>
+    <div class="tools send-tools"><button class="btn primary" id="sendNow">Enviar ahora</button><button class="btn" id="revBack">Volver</button></div>
+    <div class="rev-hint" id="revHint"></div>
+  </div>
   <script src="js/course.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/street.js"></script>
