@@ -61,8 +61,8 @@
   /* Repaso espaciado: cada elemento está en una «caja»; acertar lo sube y lo espacia más
      (días hasta el próximo repaso), fallar lo devuelve a la caja 1 (mañana). */
   const SRS_DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
-  /* Novedades en pruebas: solo activas en la web de pruebas (/dev/), en local o con ?beta.
-     En producción se siguen guardando sus datos para que estén listos al activarlas. */
+  /* Novedades en pruebas: condicionar con BETA lo que solo deba verse en la web de pruebas
+     (/dev/), en local o con ?beta. (Ahora mismo no hay ninguna.) */
   const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const defaults = () => ({
     v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0, week: null,
@@ -364,7 +364,7 @@
 
   const typeEx = (item) => (item ? { type: "type", item, dir: "es2eu", answers: item.eu } : null);
   /** Dictado: oír (con audio grabado, no la voz del móvil) y escribir lo que se oye. */
-  const dictEx = (item) => (BETA && item && audioFor(item.eu[0]) && item.eu[0].length <= 40 ? { type: "dict", item, dir: "es2eu", answers: item.eu } : null);
+  const dictEx = (item) => (item && audioFor(item.eu[0]) && item.eu[0].length <= 40 ? { type: "dict", item, dir: "es2eu", answers: item.eu } : null);
 
   /**
    * Pista para «Escribe en euskera»: las palabras de la respuesta, desordenadas, para ordenarlas
@@ -429,7 +429,7 @@
     const last = (state.done[i.lesson.id] || {}).last;
     return { b: 1, due: last ? addDays(last, 1) : dayStr() };
   }
-  const isDue = (i) => BETA && isDone(i.lesson) && srsOf(i).due <= dayStr();
+  const isDue = (i) => isDone(i.lesson) && srsOf(i).due <= dayStr();
   const dueItems = () => items.filter(isDue).sort((a, b) => srsOf(a).due.localeCompare(srsOf(b).due) || srsOf(a).b - srsOf(b).b);
   function srsAnswer(key, ok) {
     const i = ITEM.get(key);
@@ -463,7 +463,6 @@
   }
   /** Tras cada sesión: cuenta y, si se acaba de superar el reto, da el premio. */
   function weekAfterSession(kind) {
-    if (!BETA) return 0;
     const wk = weekState();
     if (kind === "lesson") wk.l++; else wk.r++;
     const g = weekGoal();
@@ -481,7 +480,7 @@
     return pool[h % pool.length];
   }
   function weekCard() {
-    if (!BETA || !lessons.some(isDone)) return "";
+    if (!lessons.some(isDone)) return "";
     const g = weekGoal(), w = wordOfDay();
     return `
       <div class="card week-card">
@@ -519,7 +518,7 @@
     });
   }
   function streetCard() {
-    if (!BETA || !STREET.length) return "";
+    if (!STREET.length) return "";
     const seen = STREET.filter((sg) => state.seen["st:" + sg.id]).length;
     const show = ["irteera", "erretzea-debekatuta", "itxita"].map((id) => STREET.find((sg) => sg.id === id)).filter(Boolean);
     return `
@@ -1504,7 +1503,7 @@
           <div class="card hero">
             <h2>${esc(UI.review)}</h2>
             <p>${t("reviewText")}</p>
-            ${learned.length && BETA ? `<p class="due-line ${due ? "" : "ok"}">${due ? `🔁 ${due === 1 ? t("dueToday1") : t("dueToday", { n: `<b>${due}</b>` })}` : `✨ ${t("dueNone")}`}</p>` : ""}
+            ${learned.length ? `<p class="due-line ${due ? "" : "ok"}">${due ? `🔁 ${due === 1 ? t("dueToday1") : t("dueToday", { n: `<b>${due}</b>` })}` : `✨ ${t("dueNone")}`}</p>` : ""}
             ${pending ? `<p class="small">${pending === 1 ? t("toReinforce1") : t("toReinforce", { n: `<b>${pending}</b>` })}</p>` : ""}
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
