@@ -194,7 +194,8 @@
       rec.onstop = async () => {
         document.body.classList.remove("recording");
         const blob = new Blob(parts, { type: rec.mimeType || mime || "audio/webm" });
-        if (blob.size < 1500) { $("hint").textContent = "Grabación demasiado corta, inténtalo otra vez."; return; }
+        // Solo se descartan los toques accidentales: los monosílabos («bai», «ez») son válidos.
+        if (!blob.size || Date.now() - t0 < 350) { $("hint").textContent = "No se ha grabado nada. Pulsa, di la frase y vuelve a pulsar."; return; }
         recs[cur.slug] = blob;
         await put(cur.slug, blob);
         $("hint").textContent = `Guardado: «${cur.text}»`;
@@ -203,13 +204,20 @@
         if (at === idx) { const nx = view.findIndex((t, i) => i > at && !recs[t.slug]); idx = nx < 0 ? Math.min(view.length - 1, at + 1) : nx; }
         render();
       };
+      const t0 = Date.now();
       rec.start();
       document.body.classList.add("recording");
       $("rec").classList.add("on");
       $("hint").textContent = "Grabando… pulsa otra vez para parar";
     }
-    function stop() { if (recording()) { mr.stop(); $("rec").classList.remove("on"); } }
-    $("rec").addEventListener("click", () => recording() ? stop() : start());
+    // Sigue grabando un poco tras pulsar para no cortar el final de la palabra.
+    let stopping = false;
+    function stop() {
+      if (!recording() || stopping) return;
+      stopping = true; $("rec").classList.remove("on");
+      const r = mr; setTimeout(() => { stopping = false; if (r.state === "recording") r.stop(); }, 300);
+    }
+    $("rec").addEventListener("click", () => stopping ? null : recording() ? stop() : start());
     $("play").addEventListener("click", () => { const b = recs[view[idx].slug]; if (b) new Audio(URL.createObjectURL(b)).play(); });
     $("del").addEventListener("click", async () => { const cur = view[idx]; delete recs[cur.slug]; await del(cur.slug); render(); });
     document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); $("rec").click(); } if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
