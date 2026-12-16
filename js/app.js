@@ -983,6 +983,11 @@
   const INSTALL_KEY = "danok:install-dismissed";
   const isStandalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // Cómo se instala depende del navegador: Safari, Chrome, Firefox o Edge en iPhone,
+  // o el navegador interno de Instagram/Facebook, desde el que no se puede instalar.
+  const UA = navigator.userAgent || "";
+  const inApp = /Instagram/i.test(UA) ? "Instagram" : /FBAN|FBAV|FB_IAB/i.test(UA) ? "Facebook" : /\bLine\//i.test(UA) ? "LINE" : /TikTok|BytedanceWebview/i.test(UA) ? "TikTok" : "";
+  const iosBrowser = /CriOS/i.test(UA) ? "chrome" : /FxiOS/i.test(UA) ? "firefox" : /EdgiOS/i.test(UA) ? "edge" : "safari";
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault(); installEvent = e;
@@ -992,11 +997,14 @@
   function installBanner() {
     if (SINGLE || isStandalone()) return "";
     try { const d = +localStorage.getItem(INSTALL_KEY) || 0; if (Date.now() - d < 14 * 864e5) return ""; } catch (e) { /* */ }
-    if (!installEvent && !isIos) return "";
+    if (!installEvent && !isIos && !inApp) return "";
+    const how = installEvent ? t("installText")
+      : inApp ? t("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
+      : t({ chrome: "installIosChrome", firefox: "installIosFirefox", edge: "installIosEdge" }[iosBrowser] || "installIos", { share: ICON.share });
     return `
       <div class="news install">${ART.betizu("happy", 52)}<div>
         <b>Instalatu Danok!</b>
-        <span>${installEvent ? t("installText") : t("installIos", { share: ICON.share })}</span>
+        <span>${how}</span>
         ${installEvent ? `<button class="btn primary" data-act="install">${t("installBtn")}</button>` : ""}
       </div><button class="icon-btn" data-act="install-later" aria-label="${t("close")}">×</button></div>`;
   }
