@@ -1060,7 +1060,7 @@
   // iPhone no avisa) y aperturas de la app instalada (una por día y dispositivo, iPhone incluido).
   // Solo en la web pública, nunca en local, en el artefacto ni en pruebas.
   function count(path, event) {
-    if (location.hostname !== "danokeuskaraz.github.io" || /[?&]debug\b/.test(location.search)) return;
+    if (location.hostname !== "danokeuskaraz.github.io" || location.pathname.startsWith("/dev/") || /[?&]debug\b/.test(location.search)) return;
     try {
       const q = new URLSearchParams({ p: path, t: event ? path : document.title, e: event ? "true" : "false",
         s: `${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd: Math.random().toString(36).slice(2) });
