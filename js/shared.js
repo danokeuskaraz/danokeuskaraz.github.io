@@ -73,7 +73,7 @@
     for (const it of items) {
       const text = it.eu[0];
       const slug = audioSlug(text);
-      if (slug && !seen.has(slug)) seen.set(slug, { slug, text, es: it.es[0], key: it.key });
+      if (slug && !seen.has(slug)) seen.set(slug, { slug, text, es: it.es[0], key: it.key, unit: it.lesson.unit.index });
     }
     return [...seen.values()];
   }

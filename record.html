@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#C2541F">
+  <title>Danok · Grabar audios</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg:#FAF6EF; --surface:#fff; --ink:#2B2420; --muted:#756A61; --line:#ECE3D7; --primary:#C2541F; --primary-soft:#FBE9DF; --red:#dc2626; --blue:#2563eb;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; color: inherit; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+    header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 0 8px; }
+    h1 { font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .logo { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary); color: #fff; font-size: .9rem; }
+    .count { color: var(--muted); font-size: .82rem; font-weight: 600; text-align: right; }
+    .progress { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 0 0 10px; }
+    .progress i { display: block; height: 100%; background: var(--primary); width: 0; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 16px 0; }
+    .card p { margin: 6px 0; }
+    .card ul { margin: 6px 0; padding-left: 20px; }
+    label.field { display: grid; gap: 4px; font-weight: 700; font-size: .9rem; margin-top: 10px; }
+    input[type=text], select { border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; background: var(--surface); width: 100%; }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 14px; font-weight: 800; cursor: pointer; }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .focus { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 18px; margin: 16px 0; text-align: center; }
+    .focus .n { color: var(--muted); font-size: .85rem; font-weight: 700; }
+    .focus .eu { font-size: 1.9rem; font-weight: 800; margin: 8px 0 2px; line-height: 1.2; }
+    .focus .es { color: var(--muted); }
+    .rec-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; }
+    .rec { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--red); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 5px 0 #a51d1d; }
+    .rec svg { width: 34px; height: 34px; }
+    .rec.on { animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, .18), 0 5px 0 #a51d1d; } }
+    .round { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+    .round svg { width: 24px; height: 24px; }
+    .round:disabled { opacity: .35; cursor: default; }
+    .hint { color: var(--muted); font-size: .85rem; margin-top: 12px; min-height: 1.3em; }
+    .list { list-style: none; padding: 0; margin: 0 0 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+    .list li:first-child { border-top: 0; }
+    .list li.cur { background: #eef4ff; }
+    .list .t { flex: 1; min-width: 0; }
+    .list .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list .t span { color: var(--muted); font-size: .85rem; }
+    .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; color: #fff; font-size: .75rem; font-weight: 900; }
+    .dot.done { background: var(--primary); border-color: var(--primary); }
+    .hidden { display: none !important; }
+    label.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: .9rem; }
+    label.check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--primary); }
+    .err { color: var(--red); font-weight: 700; }
+    .logo-mark { display: inline-grid; place-items: center; border-radius: 30%; background: #2F7D4F; overflow: hidden; vertical-align: middle; margin-right: 8px; }
+    .logo-mark svg { width: 88%; height: 88%; margin-top: 10%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="head-row">
+        <h1><span class="logo" id="logo"></span>Grabar audios</h1>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="card" id="intro">
+      <p><a href="./">← Volver a Danok</a></p>
+      <p><b>Eskerrik asko por ayudar!</b> Tu voz sustituirá a la voz sintética en la app.</p>
+      <ul>
+        <li>Busca un sitio tranquilo y habla con naturalidad, ni muy rápido ni muy lento.</li>
+        <li>Pulsa el botón rojo, di la frase y vuelve a pulsarlo para parar. Pasa sola a la siguiente.</li>
+        <li>Se guarda en este navegador: puedes hacerlo en varios ratos.</li>
+        <li>No hace falta grabarlo todo: elige una unidad y graba lo que quieras.</li>
+        <li>Al terminar, pulsa <b>Enviar</b> y mándalo al grupo de WhatsApp <a id="group" target="_blank" rel="noopener" href="#">🎙️ Audioak</a>.</li>
+      </ul>
+      <label class="field">Cómo quieres aparecer en los créditos (opcional)
+        <input type="text" id="who" placeholder="Un nombre, un alias… o déjalo vacío" autocomplete="off" maxlength="40">
+      </label>
+      <label class="check"><input type="checkbox" id="consent"> <span>Acepto que mis grabaciones se publiquen en Danok, libres y gratis para todo el mundo. Si pongo nombre, aparecerá en los créditos de la app.</span></label>
+      <label class="field">Unidad
+        <select id="unit"><option value="">Todas</option></select>
+      </label>
+      <label class="field">Mostrar
+        <select id="filter">
+          <option value="pending">Pendientes de grabar</option>
+          <option value="all">Todo</option>
+          <option value="done">Ya grabados</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="focus" id="focus">
+      <div class="n" id="fn"></div>
+      <div class="eu" id="feu"></div>
+      <div class="es" id="fes"></div>
+      <div class="rec-row">
+        <button class="round" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="round" id="play" aria-label="Escuchar mi grabación" disabled><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
+        <button class="rec" id="rec" aria-label="Grabar"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5h-1.8a4.2 4.2 0 0 1-8.4 0H6a6 6 0 0 0 5 5.9V20h2v-2.6a6 6 0 0 0 5-5.9z"/></svg></button>
+        <button class="round" id="del" aria-label="Borrar grabación" disabled><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 5h12l-1 13H7z"/></svg></button>
+        <button class="round" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+
+    <div class="tools" style="margin-bottom:12px">
+      <button class="btn primary" id="zip">Enviar</button>
+    </div>
+    <ul class="list" id="list"></ul>
+  </main>
+
+  <script src="js/course.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/art.js"></script>
+  <script>document.getElementById("logo").outerHTML = DanokArt.logo(28);</script>
+  <script>
+  (function () {
+    "use strict";
+    const { audioTexts, escapeHtml: esc } = window.Danok;
+    const texts = audioTexts(window.COURSE);
+    const $ = (id) => document.getElementById(id);
+
+    /* ── Almacén de grabaciones (IndexedDB) ── */
+    const dbp = new Promise((res, rej) => {
+      const r = indexedDB.open("danok-rec", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("rec");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const tx = async (mode, fn) => { const db = await dbp; return new Promise((res, rej) => { const t = db.transaction("rec", mode); const st = t.objectStore("rec"); const out = fn(st); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }); };
+    const put = (k, v) => tx("readwrite", (s) => s.put(v, k));
+    const del = (k) => tx("readwrite", (s) => s.delete(k));
+    const getAll = async () => { const db = await dbp; return new Promise((res) => { const out = {}; const t = db.transaction("rec"); t.objectStore("rec").openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; }); };
+
+    let recs = {};
+    let idx = 0;
+    let view = [];
+    try { $("who").value = localStorage.getItem("danok:rec:who") || ""; } catch (e) {}
+    $("who").addEventListener("input", () => { try { localStorage.setItem("danok:rec:who", $("who").value.trim()); } catch (e) {} });
+
+    function computeView() {
+      const f = $("filter").value;
+      const u = $("unit").value;
+      view = texts.filter((t) => (u === "" || t.unit === +u) && (f === "all" || (f === "done" ? recs[t.slug] : !recs[t.slug])));
+      if (idx >= view.length) idx = Math.max(0, view.length - 1);
+    }
+    function render() {
+      const done = texts.filter((t) => recs[t.slug]).length;
+      $("count").textContent = `${done}/${texts.length} grabados`;
+      $("bar").style.width = `${(done / texts.length) * 100}%`;
+      const cur = view[idx];
+      $("focus").classList.toggle("hidden", !cur);
+      if (cur) {
+        $("fn").textContent = `${texts.indexOf(cur) + 1} de ${texts.length}`;
+        $("feu").textContent = cur.text;
+        $("fes").textContent = cur.es;
+        $("play").disabled = $("del").disabled = !recs[cur.slug];
+      }
+      $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : ""}">${recs[t.slug] ? "✓" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
+    }
+    $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("");
+    try { $("unit").value = localStorage.getItem("danok:rec:unit") || ""; $("consent").checked = localStorage.getItem("danok:rec:consent") === "1"; } catch (e) {}
+    $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok:rec:unit", $("unit").value); } catch (e) {} idx = 0; computeView(); render(); });
+    $("consent").addEventListener("change", () => { try { localStorage.setItem("danok:rec:consent", $("consent").checked ? "1" : ""); } catch (e) {} });
+    const group = ((window.COURSE.contact || {}).groups || {}).audio;
+    if (group) $("group").href = group; else $("group").removeAttribute("href");
+    $("filter").addEventListener("change", () => { if (busy()) return; idx = 0; computeView(); render(); });
+    $("list").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (!li || busy()) return; idx = +li.dataset.i; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    const busy = () => { if (mr && mr.state === "recording") { $("hint").textContent = "Para la grabación antes de cambiar de frase."; return true; } return false; };
+    $("prev").addEventListener("click", () => { if (busy()) return; idx = Math.max(0, idx - 1); render(); });
+    $("next").addEventListener("click", () => { if (busy()) return; idx = Math.min(view.length - 1, idx + 1); render(); });
+
+    /* ── Grabación ── */
+    let stream = null, mr = null;
+    const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+    const ext = (type) => type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+    const recording = () => !!(mr && mr.state === "recording");
+
+    async function start() {
+      if (recording()) return;
+      try {
+        stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) { $("hint").innerHTML = `<span class="err">No se puede usar el micrófono. Revisa los permisos del navegador.</span>`; return; }
+      // Cada grabación guarda su propio texto y sus trozos: si se cambia de frase
+      // mientras graba, el audio sigue yendo a la frase con la que empezó.
+      const cur = view[idx];
+      if (!cur) return;
+      const parts = [];
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      mr = rec;
+      rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+      rec.onstop = async () => {
+        document.body.classList.remove("recording");
+        const blob = new Blob(parts, { type: rec.mimeType || mime || "audio/webm" });
+        if (blob.size < 1500) { $("hint").textContent = "Grabación demasiado corta, inténtalo otra vez."; return; }
+        recs[cur.slug] = blob;
+        await put(cur.slug, blob);
+        $("hint").textContent = `Guardado: «${cur.text}»`;
+        const f = $("filter").value;
+        if (f === "pending") computeView(); else if (view[idx] === cur) idx = Math.min(view.length - 1, idx + 1);
+        render();
+      };
+      rec.start();
+      document.body.classList.add("recording");
+      $("rec").classList.add("on");
+      $("hint").textContent = "Grabando… pulsa otra vez para parar";
+    }
+    function stop() { if (recording()) { mr.stop(); $("rec").classList.remove("on"); } }
+    $("rec").addEventListener("click", () => recording() ? stop() : start());
+    $("play").addEventListener("click", () => { const b = recs[view[idx].slug]; if (b) new Audio(URL.createObjectURL(b)).play(); });
+    $("del").addEventListener("click", async () => { const cur = view[idx]; delete recs[cur.slug]; await del(cur.slug); render(); });
+    document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); $("rec").click(); } if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
+
+    /* ── Zip sin compresión (los audios ya están comprimidos) ── */
+    const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    function zip(files) {
+      const enc = new TextEncoder(); const parts = []; const central = []; let offset = 0;
+      for (const f of files) {
+        const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+        const h = new DataView(new ArrayBuffer(30));
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true);
+        h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+        parts.push(new Uint8Array(h.buffer), name, data);
+        const c = new DataView(new ArrayBuffer(46));
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+        c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+        central.push(new Uint8Array(c.buffer), name);
+        offset += 30 + name.length + data.length;
+      }
+      const csize = central.reduce((a, b) => a + b.length, 0);
+      const e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+    }
+    $("zip").addEventListener("click", async () => {
+      const slugs = Object.keys(recs);
+      if (!slugs.length) { $("hint").textContent = "Todavía no hay grabaciones."; return; }
+      if (!$("consent").checked) { $("hint").innerHTML = `<span class="err">Marca la casilla de arriba para poder enviar.</span>`; $("consent").focus(); return; }
+      const who = $("who").value.trim().slice(0, 40);
+      const files = [];
+      for (const s of slugs) files.push({ name: `${s}.${ext(recs[s].type)}`, data: new Uint8Array(await recs[s].arrayBuffer()) });
+      files.push({ name: "info.json", data: new TextEncoder().encode(JSON.stringify({ app: "danok", by: who, consent: true, date: new Date().toISOString(), count: slugs.length }, null, 2)) });
+      const tag = who.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "anonimo";
+      const name = `danok-audios-${tag}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.zip`;
+      const blob = zip(files);
+      // En el móvil, el menú de compartir lleva el zip directo a WhatsApp o al correo.
+      const file = new File([blob], name, { type: "application/zip" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: "Danok · audios" }); $("hint").textContent = "¡Eskerrik asko! Si no lo has mandado al grupo 🎙️ Audioak, vuelve a pulsar Enviar."; return; }
+        catch (e) { if (e.name === "AbortError") return; }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      $("hint").innerHTML = `Descargado <b>${esc(name)}</b>. Ahora adjúntalo como <b>documento</b> en el grupo <a target="_blank" rel="noopener" href="${esc(group || "#")}">🎙️ Audioak</a>.`;
+    });
+
+    getAll().then((r) => { recs = r; computeView(); render(); });
+    if (!window.MediaRecorder) $("hint").innerHTML = `<span class="err">Este navegador no permite grabar audio. Prueba con Chrome o Safari actualizados.</span>`;
+  })();
+  </script>
+</body>
+</html>

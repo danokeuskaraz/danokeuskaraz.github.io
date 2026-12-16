@@ -1271,7 +1271,8 @@
               const ok = (u) => /^https:\/\/chat\.whatsapp\.com\//.test(u || "");
               const rows = [["audio", "🎙️", "recordAudio"], ["errors", "🐞", "reviewTexts"], ["ideas", "💡", "newTopics"], ["dev", "💻", "devHelp"]]
                 .filter(([k]) => ok(g[k]))
-                .map(([k, icon, key]) => `<a class="row-link" href="${esc(g[k])}" target="_blank" rel="noopener">${icon} ${t(key)}</a>`).join("");
+                // Grabar audios: la página de grabación (en la web; en el fichero único, el grupo).
+                .map(([k, icon, key]) => `<a class="row-link" href="${k === "audio" && !SINGLE ? "record.html" : esc(g[k])}" ${k === "audio" && !SINGLE ? "" : `target="_blank" rel="noopener"`}>${icon} ${t(key)}</a>`).join("");
               return rows ? `<p class="small muted">${t("helpGroups")}</p>${rows}` : "";
             })()}
             ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
