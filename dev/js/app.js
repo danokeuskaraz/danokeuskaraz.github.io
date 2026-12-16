@@ -224,7 +224,7 @@
       playing = el;
       const fallback = () => { if (playing === el) { playing = null; if (euVoice) speakTts(text, slow); } };
       el.onerror = fallback;
-      el.play().catch((e) => { if (!e || e.name !== "NotAllowedError") fallback(); });
+      el.play().then(() => keepAudio(a.src)).catch((e) => { if (!e || e.name !== "NotAllowedError") fallback(); });
     } else if (euVoice) speakTts(text, slow);
   }
   function speakTts(text, slow) {
@@ -234,6 +234,126 @@
       speechSynthesis.speak(u);
     }
   }
+  /* ── Audios sin conexión (beta) ──
+     Caché propia ("danok-dev:audio") que el service worker no borra al actualizar. Se puede
+     descargar todo de una vez o ir guardando cada audio la primera vez que suena. */
+  const AUDIO_CACHE = "danok-dev:audio";
+  const AUDIO_ASKED = "danok-dev:audio-asked";
+  const OFFLINE_AUDIO = BETA && !SINGLE && "caches" in window && location.protocol.startsWith("http");
+  const absUrl = (src) => new URL(src, location.href).href;
+  /** Los audios que puede necesitar esta persona: los de lo que ve (según su idioma), más la calle y los refranes. */
+  let wantedCache = null;
+  function wantedAudio() {
+    if (wantedCache) return wantedCache;
+    const seen = new WeakSet(), found = new Map();
+    const walk = (x) => {
+      if (typeof x === "string") { const a = AUDIO[audioSlug(x)]; if (a && !found.has(a.src)) found.set(a.src, a); return; }
+      if (!x || typeof x !== "object" || seen.has(x)) return;
+      seen.add(x);
+      for (const v of Array.isArray(x) ? x : Object.values(x)) walk(v);
+    };
+    walk(COURSE.units); walk(STREET); walk(ESAERAK);
+    return (wantedCache = [...found.values()]);
+  }
+  const fmtMB = (bytes) => new Intl.NumberFormat(LANG, { maximumFractionDigits: bytes < 1e7 ? 1 : 0 }).format(bytes > 0 ? Math.max(0.1, bytes / 1e6) : 0);
+  /** Cuántos audios hay ya guardados: { n, total, have, need } (bytes guardados y por descargar). */
+  async function audioStats() {
+    const want = wantedAudio();
+    const c = await caches.open(AUDIO_CACHE);
+    const got = new Set((await c.keys()).map((r) => r.url));
+    let n = 0, have = 0, need = 0;
+    for (const a of want) { if (got.has(absUrl(a.src))) { n++; have += a.b || 0; } else need += a.b || 0; }
+    return { n, total: want.length, have, need };
+  }
+  async function cacheAudio(src) {
+    const c = await caches.open(AUDIO_CACHE), url = absUrl(src);
+    if (await c.match(url)) return true;
+    const res = await fetch(url, { cache: "no-cache" });
+    if (!res.ok) throw new Error(String(res.status));
+    await c.put(url, res);
+    return true;
+  }
+  /** Descarga en curso (una sola a la vez); la interfaz se pinta desde aquí con paintAudio(). */
+  const DL = { running: false, done: 0, total: 0, failed: false };
+  async function downloadAudio() {
+    if (DL.running || !OFFLINE_AUDIO) return;
+    persist();
+    const c = await caches.open(AUDIO_CACHE);
+    const got = new Set((await c.keys()).map((r) => r.url));
+    const want = wantedAudio();
+    const todo = want.filter((a) => !got.has(absUrl(a.src)));
+    Object.assign(DL, { running: true, done: want.length - todo.length, total: want.length, failed: false });
+    paintAudio();
+    let i = 0;
+    const worker = async () => {
+      while (i < todo.length && !DL.failed) {
+        const a = todo[i++];
+        try { await cacheAudio(a.src); DL.done++; } catch (e) { if (!navigator.onLine) DL.failed = true; }
+        if (DL.done % 10 === 0) paintAudio();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    DL.running = false;
+    paintAudio();
+    if (DL.failed) toast(t("audioDlFailed", { n: DL.done, total: DL.total }));
+    else if (DL.done >= DL.total) toast(t("audioDlDone"));
+  }
+  /** Al sonar un audio, se guarda para la próxima vez (sin esperar ni avisar). */
+  const keepAudio = (src) => { if (OFFLINE_AUDIO) cacheAudio(src).catch(() => {}); };
+  async function deleteAudio() {
+    if (DL.running) return;
+    await caches.delete(AUDIO_CACHE);
+    toast(t("audioDeleted"));
+    paintAudio();
+  }
+  /** Pinta el estado de los audios donde se muestre (Perfil y la hoja de descarga). */
+  async function paintAudio() {
+    const boxes = document.querySelectorAll("[data-audio-box]");
+    if (!boxes.length) return;
+    let s;
+    try { s = await audioStats(); } catch (e) { return; }
+    if (DL.running) s.n = Math.max(s.n, DL.done);
+    const pct = s.total ? Math.round((s.n / s.total) * 100) : 0;
+    const all = s.n >= s.total;
+    for (const box of boxes) {
+      const sheet = box.dataset.audioBox === "sheet";
+      box.innerHTML = `
+        <div class="alt-bar audio-bar"><i style="width:${pct}%"></i></div>
+        <p class="small muted">${DL.running ? t("audioDownloading", { n: s.n, total: s.total })
+          : all ? t("audioAllDone", { mb: fmtMB(s.have) }) : t("audioHave", { n: s.n, total: s.total, mb: fmtMB(s.have) })}</p>
+        <div class="stack">
+          ${DL.running ? (sheet ? `<button class="btn primary big" data-act="close-sheet">${t("audioBackground")}</button>` : "")
+            : all ? (sheet ? `<button class="btn primary big" data-act="close-sheet">${t("installedOk")}</button>` : "")
+            : `<button class="btn ${sheet ? "primary big" : "ghost"}" data-act="audio-download">⬇️ ${t("audioGet", { mb: fmtMB(s.need) })}</button>`}
+          ${!sheet && !DL.running && s.n ? `<button class="btn danger-ghost" data-act="audio-delete">${t("audioDelete")}</button>` : ""}
+        </div>`;
+    }
+  }
+  /** La primera vez que se abre la app instalada: ¿descargar ya todos los audios o ir guardándolos? */
+  async function maybeAudioSheet() {
+    if (!OFFLINE_AUDIO || !isStandalone() || document.querySelector(".sheet-wrap")) return;
+    try { if (localStorage.getItem(AUDIO_ASKED)) return; } catch (e) { return; }
+    audioSheet();
+  }
+  async function audioSheet() {
+    let s;
+    try { s = await audioStats(); } catch (e) { return; }
+    try { localStorage.setItem(AUDIO_ASKED, "1"); } catch (e) { /* */ }
+    if (s.n >= s.total) return;
+    showSheet(`
+      <div class="install-sheet audio-sheet">
+        <div class="big-mascot">${ART.betizu("happy", 76)}</div>
+        <h2>${t("audioAskTitle")}</h2>
+        <p class="lead">${t("audioAskText", { mb: fmtMB(s.need) })}</p>
+        <div data-audio-box="sheet">
+          <div class="stack">
+            <button class="btn primary big" data-act="audio-download">⬇️ ${t("audioAskNow")}</button>
+            <button class="btn ghost" data-act="close-sheet">${t("audioAskLater")}</button>
+          </div>
+        </div>
+      </div>`, { modal: true });
+  }
+
   const speakerBtn = (text, cls = "") => canSpeak(text)
     ? `<button class="speaker ${cls}" data-say="${esc(text)}" aria-label="${t("listen")}">${ICON.speaker}</button>` : "";
 
@@ -1390,7 +1510,7 @@
                 <div class="hello-mascot">${ART.betizu("happy", 96)}</div>
                 <div class="bubble-say"><b>${esc(state.name ? `Kaixo, ${state.name}! Betizu naiz.` : UI.betizuHello)}</b><span>${esc(UI.betizuHelp)}</span></div>
               </div>
-              <p>${t("intro", { n: lessons.length, tagline: `<i>${esc(COURSE.tagline)}</i>` })}</p>
+              <p>${t("intro", { n: lessons.length, m: Math.ceil(lessons.length / 30), tagline: `<i>${esc(COURSE.tagline)}</i>` })}</p>
             </div>` : ""}
           ${COURSE.units.map((u) => `
             <section class="unit" style="--c:${u.color}">
@@ -1429,6 +1549,7 @@
       </div>`;
     drawTrails();
     setTimeout(maybeInstallSheet, 600);
+    setTimeout(maybeAudioSheet, 700);
     const cur = app.querySelector(".node.current");
     if (cur && doneCount) cur.scrollIntoView({ block: "center" });
     watchJump();
@@ -1659,6 +1780,12 @@
               ${t("audioStatus", { h: human, s: tts })} ${euVoice ? t("deviceVoice") : t("noDeviceVoice")}
             </p>
           </div>
+          ${OFFLINE_AUDIO ? `
+          <div class="card audio-card">
+            <h3>${t("audioOffline")}</h3>
+            <p class="small muted">${t("audioOfflineSub")}</p>
+            <div data-audio-box="profile"></div>
+          </div>` : ""}
           <div class="card">
             <h3>${t("help")}</h3>
             ${(() => {
@@ -1687,6 +1814,7 @@
         </main>
         ${nav("perfil")}
       </div>`;
+    paintAudio();
   }
 
   function toggle(key, label, sub) {
@@ -1920,6 +2048,8 @@
       case "name-skip": state.nameAsked = true; save(); return go("");
       case "news-ok": newLessons = 0; return act.closest(".news").remove();
       case "backup": return backupSheet();
+      case "audio-download": return downloadAudio();
+      case "audio-delete": return deleteAudio();
       case "copy-code": {
         const ta = document.getElementById("code");
         const manual = () => {
@@ -2007,7 +2137,7 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
+    window.__danok = { renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, audioSheet, audioStats, downloadAudio, wantedAudio, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
   }
 
   view = hashView();
