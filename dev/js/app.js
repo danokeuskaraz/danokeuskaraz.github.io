@@ -7,7 +7,6 @@
   /* Novedades en pruebas: lo marcado con BETA (o las unidades con beta: true) solo se ve
      en la web de pruebas (/dev/), en local o con ?beta. */
   const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
-  if (!BETA) COURSE.units = COURSE.units.filter((u) => !u.beta);
   const AUDIO = window.DANOK_AUDIO || {};
   const STREET = window.DANOK_STREET || [];
   const ESAERAK = window.DANOK_ESAERAK || [];
@@ -41,6 +40,8 @@
   const savedLang = (() => { try { return (JSON.parse(localStorage.getItem(storeOf(PROFILES.active)) || "{}") || {}).lang; } catch (e) { return null; } })() || nameLang;
   const LANG = LANGS.includes(savedLang) ? savedLang : "es";
   if (LANG !== "es") localize(COURSE, window.DANOK_LANGS[LANG]);
+  // Unidades nuevas (beta: true): en producción solo se ven en castellano o cuando su idioma ya las tiene traducidas.
+  if (!BETA) COURSE.units = COURSE.units.filter((u) => !u.beta || LANG === "es" || (((window.DANOK_LANGS[LANG] || {}).units || {})[u.id]));
   const STR = Object.assign({}, UI_ALL.es || {}, UI_ALL[LANG] || {});
   /** Texto de la interfaz en el idioma elegido. t("unit", { n: 3 }) → "Unidad 3". */
   const t = (key, vars) => String(STR[key] != null ? STR[key] : key).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
@@ -612,9 +613,9 @@
 
   const MAX_HEARTS = 5;
   /** Exigencia (beta): suave = sin vidas; normal = 5 y se recupera una cada 4 aciertos seguidos; exigente = 3. */
-  const LEVEL = () => (BETA ? state.level : "classic");
+  const LEVEL = () => state.level;
   const heartsMax = () => ({ soft: Infinity, hard: 3 })[LEVEL()] || MAX_HEARTS;
-  const pillOf = (lesson) => (BETA ? (state.part[lesson.id] ? 2 : 1) : 0);
+  const pillOf = (lesson) => (state.part[lesson.id] ? 2 : 1);
   let S = null;
 
   function startSession(kind, lesson) {
@@ -1203,7 +1204,7 @@
   function nav(active) {
     const due = dueItems().length;
     const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}</button>`;
-    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${BETA ? b("extra", ICON.extra, t("navExtra")) : ""}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
+    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
   /* Primera vez: elegir el idioma desde el que se aprende. */
@@ -1405,7 +1406,7 @@
               <div class="nodes">
                 ${u.lessons.map((l, i) => {
                   const st = isDone(l) ? "done" : l === next && isUnlocked(l) ? "current" : isUnlocked(l) ? "open" : "locked";
-                  const half = BETA && st !== "done" && state.part[l.id] ? " half" : "";
+                  const half = st !== "done" && state.part[l.id] ? " half" : "";
                   const icon = st === "done" ? ICON.check : st === "locked" ? ICON.lock : `<span class="num">${l.indexInUnit + 1}</span>`;
                   const x = NODE_X[i % NODE_X.length];
                   return `
@@ -1494,8 +1495,8 @@
           ${l.wordItems.map((w) => `<span class="chip" title="${esc(w.es[0])}"><b>${esc(w.eu[0])}</b> ${esc(w.es[0])}</span>`).join("")}
         </div>
         ${d ? `<p class="muted small">${d.count === 1 ? t("doneOnce") : t("doneTimes", { n: d.count })} · ${t("best", { n: d.best })}</p>` : ""}
-        ${BETA ? `<p class="pill-step"><b>${t("pillOf", { n: pillOf(l) })}</b> · ${t(pillOf(l) === 1 ? "pillWords" : "pillSentences")} · ${t("pillMin")}</p>` : ""}
-        <button class="btn primary big" data-start="${l.id}">${BETA && pillOf(l) === 2 ? t("pillNext") : d ? t("repeatLesson") : t("start")} <span class="pill">+${BETA && pillOf(l) === 1 ? 5 : d ? 10 : 15} XP</span></button>
+        <p class="pill-step"><b>${t("pillOf", { n: pillOf(l) })}</b> · ${t(pillOf(l) === 1 ? "pillWords" : "pillSentences")} · ${t("pillMin")}</p>
+        <button class="btn primary big" data-start="${l.id}">${pillOf(l) === 2 ? t("pillNext") : d ? t("repeatLesson") : t("start")} <span class="pill">+${pillOf(l) === 1 ? 5 : d ? 10 : 15} XP</span></button>
       </div>`);
   }
 
@@ -1573,7 +1574,6 @@
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
           </div>
-          ${BETA ? "" : streetCard()}
           ${recapUnits.length ? `
           <div class="card">
             <h3>${esc(UI.recap)} <span class="muted">· ${t("recapCard")}</span></h3>
@@ -1648,11 +1648,10 @@
               <select data-setlang>${LANGS.map((c) => `<option value="${c}" ${c === LANG ? "selected" : ""}>${esc(LANG_INFO[c][0])}</option>`).join("")}</select>
             </label>
             ${LANG !== "es" ? `<p class="small muted">${t("langBeta")}</p>` : ""}` : ""}
-            ${BETA ? `
             <label class="lang-row"><span>${t("level")}</span>
               <select data-setlevel>${["soft", "normal", "hard"].map((v) => `<option value="${v}" ${state.level === v ? "selected" : ""}>${esc(t("level_" + v))}</option>`).join("")}</select>
             </label>
-            <p class="small muted level-sub">${t("levelSub_" + state.level)}</p>` : ""}
+            <p class="small muted level-sub">${t("levelSub_" + state.level)}</p>
             ${toggle("sound", t("sound"))}
             ${toggle("autoplay", t("autoplay"))}
             ${toggle("unlockAll", t("unlockAll"), t("unlockAllSub"))}
@@ -1789,8 +1788,8 @@
     if (h === "sesion" && S) return renderSession();
     S = null;
     if (h === "repaso") renderReview();
-    else if (BETA && h === "extra") renderExtra();
-    else if (BETA && h === "esaerak") renderEsaerak();
+    else if (h === "extra") renderExtra();
+    else if (h === "esaerak") renderEsaerak();
     else if (h === "perfil") renderProfile();
     else renderHome();
     window.scrollTo(0, 0);

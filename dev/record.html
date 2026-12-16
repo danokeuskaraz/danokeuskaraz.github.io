@@ -134,8 +134,6 @@
   <script>
   (function () {
     "use strict";
-    // Las unidades en pruebas (beta) solo se graban desde la web de pruebas.
-    if (!/^\/dev\//.test(location.pathname) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.COURSE.units = window.COURSE.units.filter((u) => !u.beta);
     const { audioTexts, escapeHtml: esc } = window.Danok;
     const texts = audioTexts(window.COURSE);
     // Carteles de «Kaleko euskara»: mismo texto (y nombre de audio) que usa la voz sintética.
