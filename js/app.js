@@ -1419,11 +1419,15 @@
     } catch (e) { /* sin contador no pasa nada */ }
   }
   const gcQueue = [];
+  // keepalive: el envío sobrevive aunque la página se cierre o se recargue (al actualizarse).
+  const gcHit = (url) => { try { fetch(url, { mode: "no-cors", keepalive: true, credentials: "omit" }).catch(() => {}); } catch (e) { new Image().src = url; } };
   function gcSend() {
     if (!gcQueue.length) return;
-    new Image().src = gcQueue[0];
+    gcHit(gcQueue[0]);
     setTimeout(() => { gcQueue.shift(); gcSend(); }, 400);
   }
+  // Si se cierra o recarga con avisos en cola, salen todos ya (el primero ya salió).
+  window.addEventListener("pagehide", () => { gcQueue.slice(1).forEach(gcHit); gcQueue.length = 0; });
   count("/", false);
   /* Uso, siempre agregado: qué lecciones se terminan o se dejan, qué secciones se abren
      (una vez al día por dispositivo) y hasta dónde llega cada perfil (hitos que se envían
