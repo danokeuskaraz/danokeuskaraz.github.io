@@ -7,129 +7,224 @@
   <title>Danok · Grabar audios</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
-    :root { --bg:#FAF6EF; --surface:#fff; --ink:#2B2420; --muted:#756A61; --line:#ECE3D7; --primary:#C2541F; --primary-soft:#FBE9DF; --red:#dc2626; --blue:#2563eb;
-      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    :root { --bg:#FAF6EF; --surface:#fff; --ink:#2B2420; --muted:#756A61; --line:#ECE3D7; --line-strong:#DCCFBF;
+      --primary:#C2541F; --primary-dark:#9A3F14; --primary-soft:#FBE9DF; --ok:#2F7D4F; --ok-soft:#E4F2E8;
+      --red:#D23B3B; --red-dark:#A82C2C; --red-soft:#FBE8E6; --amber:#F4C27A;
+      --shadow: 0 1px 2px rgba(20,30,25,.06), 0 4px 16px rgba(20,30,25,.05);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: light; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#1A1613; --surface:#24201C; --ink:#F1EAE2; --muted:#A99C90; --line:#36302A; --line-strong:#463E36;
+        --primary:#E07040; --primary-dark:#B5532A; --primary-soft:#3A2419; --ok:#4CB07A; --ok-soft:#1A3326;
+        --red:#f05252; --red-dark:#b91c1c; --red-soft:#3a1717; --shadow:none; color-scheme: dark; }
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     button, input, select { font: inherit; color: inherit; }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
-    header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 0 8px; }
-    h1 { font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-    .logo { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary); color: #fff; font-size: .9rem; }
-    .count { color: var(--muted); font-size: .82rem; font-weight: 600; text-align: right; }
-    .progress { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 0 0 10px; }
-    .progress i { display: block; height: 100%; background: var(--primary); width: 0; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 16px 0; }
-    .card p { margin: 6px 0; }
-    .card ul { margin: 6px 0; padding-left: 20px; }
-    label.field { display: grid; gap: 4px; font-weight: 700; font-size: .9rem; margin-top: 10px; }
-    input[type=text], select { border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; background: var(--surface); width: 100%; }
+    button { cursor: pointer; }
+    a { color: var(--primary); font-weight: 700; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+    .hidden { display: none !important; }
+
+    /* Cabecera */
+    header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .head-row { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 0 8px; }
+    .back { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); text-decoration: none; flex: none; }
+    .back svg { width: 22px; height: 22px; }
+    h1 { font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; white-space: nowrap; }
+    .logo-mark { flex: none; display: inline-grid; place-items: center; border-radius: 30%; background: #2F7D4F; overflow: hidden; vertical-align: middle; }
+    .logo-mark svg { width: 88%; height: 88%; margin-top: 10%; }
+    .count { flex: none; font-size: .8rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+    .progress { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 0 0 8px; }
+    .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), #E08A4E); border-radius: 99px; width: 0; transition: width .4s; }
+
+    /* Tarjetas */
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 14px 0; box-shadow: var(--shadow); }
+    .card h2 { font-size: 1.05rem; margin: 0 0 4px; }
+    .muted { color: var(--muted); }
+    .muted-s { color: var(--muted); font-size: .88rem; margin: 4px 0 12px; }
+    .hero { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; background: linear-gradient(160deg, #2F7D4F, #3B8E5E); color: #FAF6EF; border: 0; }
+    .hero .art { grid-row: span 2; width: 78px; height: 78px; }
+    .hero h2 { font-size: 1.3rem; margin: 0; align-self: end; }
+    .hero p { margin: 0; font-size: .92rem; opacity: .92; align-self: start; }
+    .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
+    .tip { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+    .tip i { font-style: normal; font-size: 1.4rem; line-height: 1.2; }
+    .tip b { font-size: .9rem; line-height: 1.2; }
+    .tip span { font-size: .78rem; color: var(--muted); line-height: 1.25; }
+    .how { font-size: .88rem; color: var(--muted); margin: 10px 2px 0; }
+    label.field { display: grid; gap: 6px; font-weight: 800; font-size: .85rem; margin-top: 14px; }
+    label.field:first-of-type { margin-top: 4px; }
+    input[type=text], select { border: 2px solid var(--line); border-radius: 12px; padding: 11px 12px; background: var(--surface); width: 100%; font-weight: 600; }
+    input[type=text]:focus, select:focus { outline: none; border-color: var(--primary); }
+    label.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: .88rem; padding: 12px; border-radius: 14px; background: var(--ok-soft); }
+    label.check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--ok); }
+
+    /* Frase en foco */
+    .focus { position: relative; background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: 18px 16px 16px; margin: 14px 0; text-align: center; box-shadow: var(--shadow); transition: border-color .2s, background .2s; }
+    body.recording .focus { border-color: var(--red); background: color-mix(in srgb, var(--red-soft) 55%, var(--surface)); }
+    .focus .n { color: var(--muted); font-size: .8rem; font-weight: 800; letter-spacing: .02em; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+    .focus .n .st { padding: 3px 9px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); }
+    .focus .n .st.h { background: var(--primary-soft); color: var(--primary); }
+    .focus .eu { font-size: 2rem; font-weight: 850; margin: 14px 0 2px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .focus .es { color: var(--muted); font-size: 1.02rem; }
+    .meter { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; margin: 12px 0 0; }
+    .meter i { width: 5px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: height .06s; }
+    body.recording .meter i { background: var(--red); }
+    .rec-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+    .rec { width: 92px; height: 92px; border-radius: 50%; border: 0; background: var(--red); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 0 var(--red-dark), 0 10px 24px rgba(210,59,59,.25); transition: transform .08s, border-radius .2s; }
+    .rec:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--red-dark); }
+    .rec svg { width: 38px; height: 38px; }
+    .rec .stop { display: none; width: 30px; height: 30px; border-radius: 7px; background: #fff; }
+    body.recording .rec svg { display: none; }
+    body.recording .rec .stop { display: block; }
+    .rec.on { animation: pulse 1.1s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 14px rgba(210,59,59,.16), 0 6px 0 var(--red-dark); } }
+    .round { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--ink); }
+    .round svg { width: 22px; height: 22px; }
+    .round:disabled { opacity: .3; cursor: default; }
+    .rec-label { margin-top: 12px; font-weight: 800; font-size: .9rem; color: var(--muted); }
+    body.recording .rec-label { color: var(--red); }
+    .hint { color: var(--muted); font-size: .88rem; margin-top: 8px; min-height: 1.3em; }
+    .hint:empty { display: none; }
+    .linkish { border: 0; background: none; color: var(--primary); font: inherit; font-weight: 800; padding: 0 4px; }
+    .err { color: var(--red); font-weight: 700; }
+
+    /* Botones */
     .tools { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 14px; font-weight: 800; cursor: pointer; }
-    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn { border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 11px 16px; font-weight: 800; transition: transform .08s; }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 0 var(--primary-dark); }
     .btn:disabled { opacity: .5; cursor: default; }
-    .focus { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 18px; margin: 16px 0; text-align: center; }
-    .focus .n { color: var(--muted); font-size: .85rem; font-weight: 700; }
-    .focus .eu { font-size: 1.9rem; font-weight: 800; margin: 8px 0 2px; line-height: 1.2; }
-    .focus .es { color: var(--muted); }
-    .rec-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; }
-    .rec { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--red); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 5px 0 #a51d1d; }
-    .rec svg { width: 34px; height: 34px; }
-    .rec.on { animation: pulse 1s infinite; }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, .18), 0 5px 0 #a51d1d; } }
-    .round { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
-    .round svg { width: 24px; height: 24px; }
-    .round:disabled { opacity: .35; cursor: default; }
-    .linkish { border: 0; background: none; color: var(--primary, #c2410c); font: inherit; font-weight: 700; padding: 0 4px; cursor: pointer; }
-    .muted-s { color: var(--muted); font-size: .88rem; margin: 6px 0 10px; }
-    .rev-list li { display: flex; align-items: center; gap: 8px; }
-    .rev-list li.playing { outline: 2px solid var(--primary); border-radius: 10px; }
-    .rev-list .t { flex: 1; min-width: 0; }
-    .rev-list .mini { border: 0; background: none; font-size: 1.1rem; cursor: pointer; padding: 6px; }
-    .hint { color: var(--muted); font-size: .85rem; margin-top: 12px; min-height: 1.3em; }
-    .list { list-style: none; padding: 0; margin: 0 0 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-    .list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+    .sendbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+    .sendbar .btn { display: flex; width: 100%; max-width: 528px; margin: 0 auto; justify-content: center; align-items: center; gap: 8px; padding: 14px; font-size: 1.02rem; }
+    body.reviewing .sendbar { display: none; }
+    /* Al enviar, los pasos y el botón quedan fijos abajo: no hay que buscarlos bajando. */
+    .sendpanel { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 62vh; overflow-y: auto;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 2px solid var(--ok);
+      box-shadow: 0 -8px 24px rgba(0,0,0,.12); border-radius: 18px 18px 0 0; }
+    .sendpanel > * { max-width: 528px; margin-left: auto; margin-right: auto; }
+    body.reviewing .sendpanel { display: block; }
+    body.reviewing { padding-bottom: 300px; }
+    .sendpanel .where { margin: 0 auto 10px; padding: 10px 12px; }
+    .sendpanel .where ol { gap: 8px; }
+    .send-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .send-tools #sendNow { padding: 14px; font-size: 1.02rem; }
+    .sendbar .btn .num { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.25); font-size: .9rem; }
+
+    /* Listas */
+    .list-title { font-size: .8rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 20px 4px 8px; }
+    .list { list-style: none; padding: 0; margin: 0 0 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+    .list li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--line); cursor: pointer; }
     .list li:first-child { border-top: 0; }
-    .list li.cur { background: #eef4ff; }
+    .list li.cur { background: var(--primary-soft); box-shadow: inset 4px 0 0 var(--primary); }
     .list .t { flex: 1; min-width: 0; }
     .list .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .list .t span { color: var(--muted); font-size: .85rem; }
-    .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; color: #fff; font-size: .75rem; font-weight: 900; }
-    .dot.done { background: var(--primary); border-color: var(--primary); }
-    .dot.human { border-color: var(--primary); background: none; font-size: .8rem; }
-    .hidden { display: none !important; }
-    label.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: .9rem; }
-    label.check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--primary); }
-    .err { color: var(--red); font-weight: 700; }
-    .logo-mark { display: inline-grid; place-items: center; border-radius: 30%; background: #2F7D4F; overflow: hidden; vertical-align: middle; margin-right: 8px; }
-    .logo-mark svg { width: 88%; height: 88%; margin-top: 10%; }
+    .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; display: grid; place-items: center; color: #fff; font-size: .75rem; font-weight: 900; }
+    .dot.done { background: var(--ok); border-color: var(--ok); }
+    .dot.human { border-color: var(--primary); background: var(--primary-soft); font-size: .75rem; }
+    .rev { border: 2px solid var(--primary); }
+    .rev-list { box-shadow: none; margin: 12px 0; }
+    .rev-list li { cursor: default; gap: 6px; }
+    .rev-list li.playing { background: var(--primary-soft); box-shadow: inset 4px 0 0 var(--primary); }
+    .rev-list .mini { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--bg); font-size: 1rem; display: grid; place-items: center; }
+    .where { margin: 4px 0 14px; padding: 14px; border-radius: 16px; background: var(--ok-soft); }
+    .where h3 { margin: 0 0 8px; font-size: .98rem; }
+    .where ol { margin: 0; padding: 0; list-style: none; counter-reset: w; display: grid; gap: 10px; }
+    .where li { counter-increment: w; display: grid; grid-template-columns: 26px 1fr; gap: 6px 10px; align-items: start; font-size: .9rem; }
+    .where li::before { content: counter(w); width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 900; font-size: .8rem; display: grid; place-items: center; }
+    .where .join { grid-column: 2; justify-self: start; text-decoration: none; background: var(--ok); border-color: var(--ok); color: #fff; padding: 8px 14px; font-size: .9rem; }
+    .rev-hint { font-size: .9rem; margin-top: 10px; }
+    .rev-hint:empty { display: none; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
       <div class="head-row">
-        <h1><span class="logo" id="logo"></span>Grabar audios</h1>
+        <a class="back" href="./" aria-label="Volver a Danok"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></a>
+        <h1><span id="logo"></span>Grabar audios</h1>
         <span class="count" id="count"></span>
       </div>
       <div class="progress"><i id="bar"></i></div>
     </div>
   </header>
   <main class="wrap">
-    <div class="card" id="intro">
-      <p><a href="./">← Volver a Danok</a></p>
-      <p><b>Eskerrik asko por ayudar!</b> Tu voz sustituirá a la voz sintética en la app.</p>
-      <ul>
-        <li>Busca un sitio tranquilo y habla con naturalidad, ni muy rápido ni muy lento.</li>
-        <li>Pulsa el botón rojo, di la frase y vuelve a pulsarlo para parar. Pasa sola a la siguiente.</li>
-        <li>Se guarda en este navegador: puedes hacerlo en varios ratos.</li>
-        <li>No hace falta grabarlo todo: elige una unidad y graba lo que quieras.</li>
-        <li>Al terminar, pulsa <b>Enviar</b> y mándalo al grupo de WhatsApp <a id="group" target="_blank" rel="noopener" href="#">🎙️ Audioak</a>.</li>
-      </ul>
-      <label class="field">Cómo quieres aparecer en los créditos (opcional)
-        <input type="text" id="who" placeholder="Un nombre, un alias… o déjalo vacío" autocomplete="off" maxlength="40">
-      </label>
-      <label class="check"><input type="checkbox" id="consent"> <span>Acepto que mis grabaciones se publiquen en Danok, libres y gratis para todo el mundo. Si pongo nombre, aparecerá en los créditos de la app.</span></label>
-      <label class="field">Unidad
-        <select id="unit"><option value="">Todas</option></select>
-      </label>
+    <div id="intro">
+      <div class="card hero">
+        <span id="heroArt"></span>
+        <h2>Presta tu voz 🎙️</h2>
+        <p>Tu voz sustituirá a la voz sintética en la app. Eskerrik asko!</p>
+      </div>
+      <div class="card">
+        <h2>Cómo grabar bien</h2>
+        <div class="tips">
+          <div class="tip"><i>🤫</i><b>Sitio tranquilo</b><span>Sin ruido ni eco</span></div>
+          <div class="tip"><i>🗣️</i><b>Con naturalidad</b><span>Ni rápido ni lento</span></div>
+          <div class="tip"><i>📱</i><b>El móvil basta</b><span>A un palmo de la boca</span></div>
+          <div class="tip"><i>💾</i><b>Se guarda solo</b><span>Sigue otro día</span></div>
+        </div>
+        <p class="how">Pulsa el botón rojo, di la frase y vuelve a pulsarlo: pasa sola a la siguiente. No hace falta grabarlo todo. Al terminar, pulsa <b>Enviar</b> y mándalo al grupo de WhatsApp <a id="group" target="_blank" rel="noopener" href="#">🎙️ Audioak</a> (si no estás, entra con ese enlace).</p>
+      </div>
+      <div class="card">
+        <label class="field">Unidad
+          <select id="unit"><option value="">Todas</option></select>
+        </label>
+        <label class="field">Cómo quieres aparecer en los créditos (opcional)
+          <input type="text" id="who" placeholder="Un nombre, un alias… o déjalo vacío" autocomplete="off" maxlength="40">
+        </label>
+        <label class="check"><input type="checkbox" id="consent"> <span>Acepto que mis grabaciones se publiquen en Danok, libres y gratis para todo el mundo. Si pongo nombre, aparecerá en los créditos de la app.</span></label>
+      </div>
     </div>
 
     <div class="focus" id="focus">
       <div class="n" id="fn"></div>
       <div class="eu" id="feu"></div>
       <div class="es" id="fes"></div>
+      <div class="meter" id="meter" aria-hidden="true"></div>
       <div class="rec-row">
         <button class="round" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
         <button class="round" id="play" aria-label="Escuchar mi grabación" disabled><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
-        <button class="rec" id="rec" aria-label="Grabar"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5h-1.8a4.2 4.2 0 0 1-8.4 0H6a6 6 0 0 0 5 5.9V20h2v-2.6a6 6 0 0 0 5-5.9z"/></svg></button>
+        <button class="rec" id="rec" aria-label="Grabar"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5h-1.8a4.2 4.2 0 0 1-8.4 0H6a6 6 0 0 0 5 5.9V20h2v-2.6a6 6 0 0 0 5-5.9z"/></svg><span class="stop"></span></button>
         <button class="round" id="del" aria-label="Borrar grabación" disabled><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 5h12l-1 13H7z"/></svg></button>
         <button class="round" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
       </div>
+      <div class="rec-label" id="recLabel">Pulsa para grabar</div>
       <div class="hint" id="hint"></div>
     </div>
 
-    <div class="tools" style="margin-bottom:12px">
-      <button class="btn primary" id="zip">Enviar</button>
-    </div>
-    <div class="card hidden" id="review">
-      <b>Antes de enviar, ¿las escuchas?</b>
+    <div class="card rev hidden" id="review">
+      <h2>Antes de enviar, ¿las escuchas?</h2>
       <p class="muted-s">Así compruebas que ninguna está cortada, con ruido o con otra frase. Puedes borrar o regrabar las que no te convenzan.</p>
       <div class="tools"><button class="btn" id="playAll">▶ Escuchar todas seguidas</button></div>
       <ul class="list rev-list" id="revList"></ul>
-      <div class="tools" style="margin-top:12px"><button class="btn primary" id="sendNow">Enviar ahora</button><button class="btn" id="revBack">Volver</button></div>
     </div>
+    <div class="list-title" id="listTitle">Frases</div>
     <ul class="list" id="list"></ul>
   </main>
-
+  <div class="sendbar"><button class="btn primary" id="zip">Enviar</button></div>
+  <div class="sendpanel" id="sendPanel" role="region" aria-label="Enviar las grabaciones">
+    <div class="where">
+      <h3>¿A dónde se envía?</h3>
+      <ol>
+        <li><span><b>Entra en el grupo de WhatsApp 🎙️ Audioak.</b> Si ya estás dentro, sáltate este paso.</span>
+          <a class="btn join" id="joinGroup" target="_blank" rel="noopener" href="#">Unirme al grupo</a></li>
+        <li><span>Pulsa <b>Enviar ahora</b>: se abrirá el menú de compartir del móvil.</span></li>
+        <li><span>Elige <b>WhatsApp</b> y luego el grupo <b>🎙️ Audioak</b>.</span></li>
+      </ol>
+    </div>
+    <div class="tools send-tools"><button class="btn primary" id="sendNow">Enviar ahora</button><button class="btn" id="revBack">Volver</button></div>
+    <div class="rev-hint" id="revHint"></div>
+  </div>
   <script src="js/course.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/street.js"></script>
   <script src="js/esaerak.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
-  <script>document.getElementById("logo").outerHTML = DanokArt.logo(28);</script>
+  <script>document.getElementById("logo").outerHTML = DanokArt.logo(28); document.getElementById("heroArt").outerHTML = DanokArt.betizu("happy", 78);</script>
   <script>
   (function () {
     "use strict";
@@ -198,11 +293,14 @@
       $("focus").classList.toggle("hidden", !cur);
       if (cur) {
         const hs = humanSrc(cur.slug);
-        $("fn").innerHTML = `${idx + 1} de ${view.length}${recs[cur.slug] ? " · ✓ grabada (puedes repetirla)" : hs ? ` · 🗣️ ya tiene voz humana <button class="linkish" id="playHuman">▶ escuchar</button> (puedes regrabarla si quieres)` : ""}`;
+        $("fn").innerHTML = `<span>Frase ${idx + 1} de ${view.length}</span>${recs[cur.slug] ? `<span class="st">✓ Grabada · puedes repetirla</span>` : hs ? `<span class="st h">🗣️ Ya tiene voz humana</span><button class="linkish" id="playHuman">▶ escuchar</button>` : ""}`;
         $("feu").textContent = cur.text;
         $("fes").textContent = cur.es;
         $("play").disabled = $("del").disabled = !recs[cur.slug];
       }
+      const nRec = Object.keys(recs).length;
+      $("zip").innerHTML = nRec ? `Enviar <span class="num">${nRec}</span>` : "Enviar";
+      $("listTitle").textContent = $("unit").value === "" ? "Todas las frases" : unitName($("unit").value);
       $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : humanSrc(t.slug) ? "human" : ""}">${recs[t.slug] ? "✓" : humanSrc(t.slug) ? "🗣️" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}${!recs[t.slug] && humanSrc(t.slug) ? " · ya tiene voz humana" : ""}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
     }
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("")
@@ -222,7 +320,7 @@
     $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok:rec:unit", $("unit").value); } catch (e) {} computeView(); render(); });
     $("consent").addEventListener("change", () => { try { localStorage.setItem("danok:rec:consent", $("consent").checked ? "1" : ""); } catch (e) {} });
     const group = ((window.COURSE.contact || {}).groups || {}).audio;
-    if (group) $("group").href = group; else $("group").removeAttribute("href");
+    if (group) { $("group").href = group; $("joinGroup").href = group; } else { $("group").removeAttribute("href"); $("joinGroup").classList.add("hidden"); }
     $("list").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (!li || busy()) return; idx = +li.dataset.i; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     const busy = () => { if (mr && mr.state === "recording") { $("hint").textContent = "Para la grabación antes de cambiar de frase."; return true; } return false; };
     $("prev").addEventListener("click", () => { if (busy()) return; idx = Math.max(0, idx - 1); render(); });
@@ -242,6 +340,40 @@
     const ext = (type) => type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
     const recording = () => !!(mr && mr.state === "recording");
 
+    /* ── Medidor de nivel y cronómetro mientras se graba ── */
+    const NBARS = 28;
+    $("meter").innerHTML = "<i></i>".repeat(NBARS);
+    let meterCtx = null, meterRaf = 0, recT0 = 0;
+    const recLabel = (txt) => { $("recLabel").textContent = txt; };
+    function meterStart(st) {
+      recT0 = Date.now();
+      const bars = [...$("meter").children];
+      let an = null, data = null;
+      try {
+        meterCtx = new (window.AudioContext || window.webkitAudioContext)();
+        an = meterCtx.createAnalyser(); an.fftSize = 512; data = new Uint8Array(an.fftSize);
+        meterCtx.createMediaStreamSource(st).connect(an);
+      } catch (e) { an = null; }
+      const hist = new Array(NBARS).fill(0);
+      const tick = () => {
+        let lvl = 0;
+        if (an) { an.getByteTimeDomainData(data); for (const v of data) lvl = Math.max(lvl, Math.abs(v - 128) / 128); }
+        hist.shift(); hist.push(Math.min(1, lvl * 1.8));
+        bars.forEach((b, i) => { b.style.height = `${6 + hist[i] * 38}px`; });
+        const s = Math.floor((Date.now() - recT0) / 1000);
+        recLabel(`● Grabando 0:${String(s).padStart(2, "0")} · pulsa para parar`);
+        meterRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+    function meterStop() {
+      cancelAnimationFrame(meterRaf);
+      try { if (meterCtx) meterCtx.close(); } catch (e) {}
+      meterCtx = null;
+      [...$("meter").children].forEach((b) => { b.style.height = ""; });
+      recLabel("Pulsa para grabar");
+    }
+
     async function start() {
       if (recording()) return;
       try {
@@ -257,6 +389,7 @@
       rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
       rec.onstop = async () => {
         document.body.classList.remove("recording");
+        meterStop();
         try { stream.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
         stream = null;
         const blob = new Blob(parts, { type: rec.mimeType || mime || "audio/webm" });
@@ -275,7 +408,8 @@
       rec.start();
       document.body.classList.add("recording");
       $("rec").classList.add("on");
-      $("hint").textContent = "Grabando… pulsa otra vez para parar";
+      $("hint").textContent = "";
+      meterStart(stream);
     }
     // Sigue grabando un poco tras pulsar para no cortar el final de la palabra.
     let stopping = false;
@@ -344,20 +478,20 @@
       if (b.dataset.redo) {
         stopAll(); const t = bySlug[b.dataset.redo];
         $("unit").value = String(t.unit); computeView(); idx = Math.max(0, view.findIndex((x) => x.slug === t.slug));
-        $("review").classList.add("hidden"); render(); $("focus").scrollIntoView({ behavior: "smooth" });
+        $("review").classList.add("hidden"); document.body.classList.remove("reviewing"); render(); $("focus").scrollIntoView({ behavior: "smooth" });
       }
     });
-    $("revBack").addEventListener("click", () => { stopAll(); $("review").classList.add("hidden"); });
+    $("revBack").addEventListener("click", () => { stopAll(); $("review").classList.add("hidden"); document.body.classList.remove("reviewing"); });
     $("zip").addEventListener("click", () => {
       if (!Object.keys(recs).length) { $("hint").textContent = "Todavía no hay grabaciones."; return; }
       if (!$("consent").checked) { $("hint").innerHTML = `<span class="err">Marca la casilla de arriba para poder enviar.</span>`; $("consent").focus(); return; }
-      renderReview(); $("review").classList.remove("hidden"); $("review").scrollIntoView({ behavior: "smooth" });
+      renderReview(); $("revHint").textContent = ""; $("review").classList.remove("hidden"); document.body.classList.add("reviewing"); $("review").scrollIntoView({ behavior: "smooth" });
     });
     $("sendNow").addEventListener("click", async () => {
       stopAll();
       const slugs = Object.keys(recs);
       if (!slugs.length) return;
-      if (!$("consent").checked) { $("hint").innerHTML = `<span class="err">Marca la casilla de arriba para poder enviar.</span>`; $("consent").focus(); return; }
+      if (!$("consent").checked) { $("revHint").innerHTML = `<span class="err">Marca la casilla de arriba para poder enviar.</span>`; $("consent").focus(); return; }
       const who = $("who").value.trim().slice(0, 40);
       const files = [];
       for (const s of slugs) files.push({ name: `${s}.${ext(recs[s].type)}`, data: new Uint8Array(await recs[s].arrayBuffer()) });
@@ -368,14 +502,14 @@
       // En el móvil, el menú de compartir lleva el zip directo a WhatsApp o al correo.
       const file = new File([blob], name, { type: "application/zip" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: "Danok · audios" }); $("hint").textContent = "¡Eskerrik asko! Si no lo has mandado al grupo 🎙️ Audioak, vuelve a pulsar Enviar."; return; }
+        try { await navigator.share({ files: [file], title: "Danok · audios" }); $("revHint").innerHTML = "<b>¡Eskerrik asko! 💚</b> Si no te salía el grupo 🎙️ Audioak, entra primero con «Unirme al grupo» y vuelve a pulsar Enviar ahora."; return; }
         catch (e) { if (e.name === "AbortError") return; }
       }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
-      $("hint").innerHTML = `Descargado <b>${esc(name)}</b>. Ahora adjúntalo como <b>documento</b> en el grupo <a target="_blank" rel="noopener" href="${esc(group || "#")}">🎙️ Audioak</a>.`;
+      $("revHint").innerHTML = `Descargado <b>${esc(name)}</b>. Ahora adjúntalo como <b>documento</b> en el grupo <a target="_blank" rel="noopener" href="${esc(group || "#")}">🎙️ Audioak</a>.`;
     });
 
     getAll().then((r) => { recs = r; computeView(); render(); });
