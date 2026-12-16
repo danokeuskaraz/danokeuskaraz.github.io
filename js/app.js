@@ -161,6 +161,7 @@
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.4 1.2 4.3 2.5.9-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>',
+    speakerOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16.5 9.5 5 5m0-5-5 5"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
     turtle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 15c0-4 3-7 7-7s7 3 7 7H5zm15-3h1.5a1.5 1.5 0 0 1 0 3H20zM6 16h3v3H6zm9 0h3v3h-3z"/></svg>',
     book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3zm2 14v1a1 1 0 0 0 1 1h9v-2z"/></svg>',
@@ -440,6 +441,7 @@
         <div class="s-top">
           <button class="icon-btn" data-act="quit" aria-label="${t("quit")}">${ICON.close}</button>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${S.total}" aria-valuenow="${S.solved}"><i style="width:${(S.solved / S.total) * 100}%"></i></div>
+          <button class="icon-btn autoplay-btn ${state.autoplay ? "on" : ""}" data-act="toggle-autoplay" aria-pressed="${state.autoplay}" aria-label="${t("autoplay")}" title="${t("autoplay")}">${state.autoplay ? ICON.speaker : ICON.speakerOff}</button>
           <div class="hearts" aria-label="${t("hearts", { n: S.hearts })}">${ICON.heart}<b>${S.hearts}</b></div>
         </div>
         <div class="s-body" id="ex"></div>
@@ -450,6 +452,7 @@
       </div>`;
     const body = document.getElementById("ex");
     S.ctrl = RENDER[ex.type](ex, body);
+    if (ex.listenBack) body.insertAdjacentHTML("beforeend", `<button class="link-btn" data-act="can-listen">↩ ${t("canListen")}</button>`);
     updateCheck();
     body.querySelector(".autofocus")?.focus();
   }
@@ -697,7 +700,8 @@
       });
       const cant = body.querySelector("[data-act=cant-listen]");
       if (cant) cant.addEventListener("click", () => {
-        S.queue[0] = Object.assign(buildEx(item, "es2eu", items.filter((i) => i.lesson.index <= item.lesson.index + 1)), { failed: ex.failed });
+        // Se guarda el ejercicio de escucha para poder volver a él («Ya puedo escuchar»).
+        S.queue[0] = Object.assign(buildEx(item, "es2eu", items.filter((i) => i.lesson.index <= item.lesson.index + 1)), { failed: ex.failed, listenBack: ex });
         renderSession();
       });
       if ((listen || (dir === "eu2es" && state.autoplay)) && canSpeak(item.eu[0])) { const s = S; setTimeout(() => { if (S === s && S.queue[0] === ex) speak(item.eu[0]); }, 300); }
@@ -1341,6 +1345,20 @@
               <button class="btn primary big danger-fill" data-act="reset-yes">${t("resetYes")}</button>
             </div>
           </div>`, { modal: true });
+      case "can-listen": {
+        const back = S && S.queue[0] && S.queue[0].listenBack;
+        if (!back || S.answered) return;
+        S.queue[0] = back;
+        return renderSession();
+      }
+      case "toggle-autoplay": {
+        state.autoplay = !state.autoplay; save();
+        act.classList.toggle("on", state.autoplay);
+        act.setAttribute("aria-pressed", String(state.autoplay));
+        act.innerHTML = state.autoplay ? ICON.speaker : ICON.speakerOff;
+        if (!state.autoplay) { if (playing) { playing.pause(); playing = null; } try { speechSynthesis.cancel(); } catch (e) { /* */ } }
+        return toast(state.autoplay ? t("autoplayOn") : t("autoplayOff"));
+      }
       case "profiles": return profilesSheet();
       case "new-profile": return newProfile();
       case "name-skip": state.nameAsked = true; save(); return go("");

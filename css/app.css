@@ -567,3 +567,5 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: .8
 .profile-pick .pname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-pick small { color: var(--muted); display: flex; align-items: center; gap: 4px; }
 .name-card .btn.ghost { margin-top: 4px; }
+.autoplay-btn { color: var(--muted); }
+.autoplay-btn.on { color: var(--primary); }
