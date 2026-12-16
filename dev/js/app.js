@@ -239,7 +239,7 @@
      descargar todo de una vez o ir guardando cada audio la primera vez que suena. */
   const AUDIO_CACHE = "danok-dev:audio";
   const AUDIO_ASKED = "danok-dev:audio-asked";
-  const OFFLINE_AUDIO = BETA && !SINGLE && "caches" in window && location.protocol.startsWith("http");
+  const OFFLINE_AUDIO = !SINGLE && "caches" in window && location.protocol.startsWith("http");
   const absUrl = (src) => new URL(src, location.href).href;
   /** Los audios que puede necesitar esta persona: los de lo que ve (según su idioma), más la calle y los refranes. */
   let wantedCache = null;
