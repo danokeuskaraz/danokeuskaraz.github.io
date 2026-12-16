@@ -132,6 +132,7 @@
       const tu = (T.units || {})[u.id] || {};
       u.subtitle = pick(tu.subtitle, u.subtitle);
       u.tip = pick(tu.tip, u.tip);
+      if (u.recap && Array.isArray(tu.recap)) u.recap.points.forEach((pt, i) => { pt[1] = pick(tu.recap[i], pt[1]); });
       for (const l of u.lessons) {
         const tl = (T.lessons || {})[l.id] || {};
         l.es = pick(tl.subtitle, l.es);

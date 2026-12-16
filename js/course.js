@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.16e",
+  version: "2026.12.16f",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -48,7 +48,9 @@ window.COURSE = {
     continue: "Jarraitu!",
     summit: "Gailurra!",
     summitReached: "Tontorra lortu duzu",
-    mendizale: "Zorionak, mendizale!"
+    mendizale: "Zorionak, mendizale!",
+    recap: "Gogoan izan",
+    unitDone: "Unitatea amaitu duzu!"
   },
 
   /** Cimas: una por lección, de la costa al techo de Euskal Herria. [nombre, metros, territorio, nota] */
@@ -136,6 +138,17 @@ window.COURSE = {
 - *tx* suena como **ch**: *txakurra*
 - en muchas zonas *s* y *z* (y *ts* y *tz*) se pronuncian casi igual, pero se escriben distinto
 - la *h* normalmente no se pronuncia`,
+      recap: {
+        points: [
+          ["Egun on · Arratsalde on · Gabon", "Se saluda según la hora del día. *Kaixo* sirve a cualquier hora."],
+          ["Agur · Gero arte · Bihar arte", "Para despedirse. *Arte* es «hasta» y va detrás: *bihar arte*, «hasta mañana»."],
+          ["Zer moduz? — Oso ondo, eta zu?", "*Oso* (muy) y *nahiko* (bastante) van delante: *oso ondo*, *nahiko ondo*."],
+          ["Eskerrik asko! — Ez horregatik.", "Así se dan las gracias y así se responde."],
+          ["kaixo · txakurra · zu", "*x* suena **sh**, *tx* suena **ch** y la *z* nunca es la z castellana."]
+        ],
+        words: ["u1l1:w1", "u1l1:w2", "u1l1:w3", "u1l1:w4", "u1l1:w5", "u1l1:w6", "u1l3:w2", "u1l4:w2"],
+        phrases: ["u1l3:s1", "u1l3:s2", "u1l2:s4", "u1l4:s5", "u1l4:s1"]
+      },
       lessons: [
         {
           id: "u1l1", title: "Kaixo!", es: "Hola y adiós",

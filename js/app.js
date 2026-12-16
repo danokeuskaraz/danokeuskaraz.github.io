@@ -58,7 +58,7 @@
    */
   const SCHEMA = 2;
   const defaults = () => ({
-    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seenLessons: 0,
+    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, recapSeen: {}, seenLessons: 0,
     unlockAll: false, sound: true, autoplay: true
   });
   const state = (() => {
@@ -82,6 +82,8 @@
     }
     for (const [k, n] of Object.entries(obj(r.mistakes))) if (key(k) && num(n)) s.mistakes[k] = num(n);
     for (const [k, n] of Object.entries(obj(r.history))) if (day(k) && num(n)) s.history[k] = num(n);
+    for (const [k, d] of Object.entries(obj(r.seen))) if (key(k) && day(d)) s.seen[k] = d;
+    for (const [k, v] of Object.entries(obj(r.recapSeen))) if (key(k) && v === true) s.recapSeen[k] = true;
     s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
@@ -139,6 +141,8 @@
   }
   const isUnlocked = (l) => state.unlockAll || l.index === 0 || isDone(l) || isDone(lessons[l.index - 1]);
   const nextLesson = () => lessons.find((l) => !isDone(l)) || null;
+  const unitDone = (u) => u.lessons.every(isDone);
+  const ITEM = new Map(items.map((i) => [i.key, i]));
   const learnedWords = () => items.filter((i) => i.kind === "word" && isDone(i.lesson));
 
   /* ───────────────────────── Utilidades ───────────────────────── */
@@ -346,6 +350,23 @@
 
   const typeEx = (item) => (item ? { type: "type", item, dir: "es2eu", answers: item.eu } : null);
 
+  /**
+   * Pista para «Escribe en euskera»: las palabras de la respuesta, desordenadas, para ordenarlas
+   * (sin fichas de más). Si es una sola palabra, sus letras. Cuenta como no acertado a la primera,
+   * pero no quita corazón.
+   */
+  function hintEx(ex) {
+    const words = tileTokens(ex.item.eu[0]);
+    const letters = words.length < 2;
+    const parts = letters ? Array.from(words.join("").toLowerCase()) : words;
+    let order = shuffle(parts);
+    for (let k = 0; k < 6 && parts.length > 1 && order.join("|") === parts.join("|"); k++) order = shuffle(parts);
+    return {
+      type: "build", item: ex.item, dir: "es2eu", answers: ex.answers, letters, hint: true, failed: true, hintBack: ex,
+      tiles: order.map((text, id) => ({ id, text }))
+    };
+  }
+
   function exForItem(item, wordPool, allPool) {
     if (item.kind === "word") {
       const r = Math.random();
@@ -362,7 +383,6 @@
     const W = lesson.wordItems, S = lesson.sentenceItems;
     const wordPool = items.filter((i) => i.kind === "word" && i.lesson.index <= lesson.index + 1);
     const allPool = items.filter((i) => i.lesson.index <= lesson.index + 1);
-    const prevS = items.filter((i) => i.kind === "sentence" && i.lesson.index < lesson.index);
 
     const intro = W.map((w) => mcEx(w, "eu2es", true, wordPool));
     const sent = S.map((s, i) => {
@@ -373,12 +393,38 @@
     const match = W.length >= 3 ? matchEx(lesson, wordPool) : null;
     const rev = sample(W, 2).map((w) => mcEx(w, "es2eu", false, wordPool));
     const typed = typeEx(pick(W.filter((w) => w.eu[0].length <= 18)) || W[0]);
-    const review = sample(prevS, lesson.index > 0 ? 2 : 0).map((s) => buildEx(s, Math.random() < 0.5 ? "es2eu" : "eu2es", allPool));
+    const [back1, back2] = interleaved(lesson);
 
     return [
       intro[0], intro[1], sent[0], intro[2], intro[3], match, sent[1],
-      ...intro.slice(4), sent[2], rev[0], sent[3], typed, rev[1], ...sent.slice(4), ...review
+      ...intro.slice(4), sent[2], rev[0], back1, sent[3], typed, rev[1], ...sent.slice(4), back2
     ].filter(Boolean);
+  }
+
+  /** Días desde la última vez que se vio un elemento (o se hizo su lección). */
+  function staleDays(i) {
+    const last = [state.seen[i.key], (state.done[i.lesson.id] || {}).last].filter(Boolean).sort().pop();
+    if (!last) return 30;
+    return Math.max(0, Math.round((Date.parse(dayStr()) - Date.parse(last)) / 864e5));
+  }
+
+  /**
+   * Repaso intercalado: 1-2 ejercicios de lecciones ya hechas dentro de una lección,
+   * sobre todo de lo que se ha fallado y de lo que hace más tiempo que no se ve.
+   */
+  function interleaved(lesson) {
+    const old = items.filter((i) => i.lesson !== lesson && isDone(i.lesson) && i.lesson.index < lesson.index + 4);
+    if (!old.length) return [];
+    const n = old.length < 6 ? 1 : 2;
+    const weight = (i) => (1 + 4 * Math.min(3, state.mistakes[i.key] || 0) + Math.min(14, staleDays(i)) / 2) * (0.5 + Math.random());
+    const chosen = old.map((i) => ({ i, w: weight(i) })).sort((a, b) => b.w - a.w).slice(0, n).map((x) => x.i);
+    const known = items.filter((i) => isDone(i.lesson) || i.lesson === lesson);
+    const words = known.filter((i) => i.kind === "word");
+    return chosen.map((i) => {
+      const ex = exForItem(i, words, known);
+      if (ex) ex.review = true;
+      return ex;
+    });
   }
 
   function practiceExercises() {
@@ -457,7 +503,9 @@
     const body = document.getElementById("ex");
     spokenNow = new Set();
     S.ctrl = RENDER[ex.type](ex, body);
+    if (ex.review) body.insertAdjacentHTML("afterbegin", `<p class="back-tag"><span class="badge">${ICON.repeat} ${esc(UI.review)}</span> ${esc(t("fromBefore"))}</p>`);
     if (ex.listenBack) body.insertAdjacentHTML("beforeend", `<button class="link-btn" data-act="can-listen">↩ ${t("canListen")}</button>`);
+    if (ex.hintBack) body.insertAdjacentHTML("beforeend", `<button class="link-btn" data-act="type-back">↩ ${t("typeMyself")}</button>`);
     updateCheck();
     body.querySelector(".autofocus")?.focus();
   }
@@ -498,7 +546,8 @@
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
       S.solved++;
       if (!ex.failed) S.firstTry++;
-      if (key && S.kind === "practice" && state.mistakes[key]) {
+      if (key && (S.kind === "practice" || ex.review)) state.seen[key] = dayStr();
+      if (key && (S.kind === "practice" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
         if (!state.mistakes[key]) delete state.mistakes[key];
       }
@@ -596,6 +645,9 @@
       ? (s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
       : pick(lessons.filter(isDone).flatMap((l) => l.facts).concat([""]));
     const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
+    // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
+    const recapU = s.kind === "lesson" && s.lesson.unit.recap && unitDone(s.lesson.unit) ? s.lesson.unit : null;
+    const recapNow = recapU && !state.recapSeen[recapU.id];
     app.innerHTML = `
       <div class="screen result">
         <div class="result-body">
@@ -616,10 +668,11 @@
             </div>` : ""}
           ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
           ${s.kind === "lesson" && firstTime && lessons.every(isDone) ? feedbackBlock() : ""}
+          ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
-        <div class="s-foot"><button class="btn primary big" data-act="home">${t("continue")}</button></div>
+        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : `data-act="home"`}>${t("continue")}</button></div>
       </div>`;
-    app.querySelector("[data-act=home]").focus();
+    app.querySelector(".s-foot .btn").focus();
   }
 
   /* ───────────────────────── Tipos de ejercicio ───────────────────────── */
@@ -677,7 +730,7 @@
              <button class="speaker slow" data-say-slow="${esc(item.eu[0])}" aria-label="${t("listenSlow")}">${ICON.turtle}</button>
            </div>
            <button class="link-btn" data-act="cant-listen">${t("cantListen")}</button>`
-        : `<h2 class="ex-title">${dir === "es2eu" ? t("toBasque") : t("toSource")}</h2>
+        : `<h2 class="ex-title">${ex.hint ? t(ex.letters ? "hintLetters" : "hintWords") : dir === "es2eu" ? t("toBasque") : t("toSource")}</h2>
            <div class="prompt-row">
              ${dir === "eu2es" ? speakerBtn(item.eu[0], "round") : ""}
              <div class="bubble">${dir === "eu2es" ? hinted(fromText) : esc(fromText)}</div>
@@ -717,7 +770,7 @@
           if (k === "Backspace" && chosen.length) { chosen.pop(); draw(); }
         },
         check: () => {
-          const text = chosen.map((id) => ex.tiles[id].text).join(" ");
+          const text = chosen.map((id) => ex.tiles[id].text).join(ex.letters ? "" : " ");
           const r = judge(text, ex.answers, dir === "eu2es" ? "es" : "eu");
           const ok = r.ok && !r.typo;
           return {
@@ -736,7 +789,8 @@
       body.innerHTML = `
         <h2 class="ex-title">${t("writeBasque")}</h2>
         <div class="prompt-row"><div class="bubble">${esc(item.es[0])}${item.hint ? ` <small>(${esc(item.hint)})</small>` : ""}</div></div>
-        <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("writeHere")}"></textarea>`;
+        <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("writeHere")}"></textarea>
+        <button class="link-btn" data-act="type-hint">${t("tooHard")}</button>`;
       const ta = body.querySelector("textarea");
       ta.addEventListener("input", updateCheck);
       ta.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onCheck(); } });
@@ -1220,6 +1274,7 @@
         <h2>${esc(u.title)} <span class="muted">· ${esc(u.subtitle)}</span></h2>
         <div class="guide-intro">${ART.txakur("happy", 64)}<div class="bubble-say small"><b>${esc(UI.guideHello)}</b><span>${t("guideIntro")}</span></div></div>
         <div class="tip">${miniMarkdown(u.tip, esc)}</div>
+        ${u.recap && unitDone(u) ? `<button class="btn ghost recap-btn" data-recap="${u.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         <h3>${t("vocab")}</h3>
         <ul class="vocab">
           ${words.map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></li>`).join("")}
@@ -1227,9 +1282,51 @@
       </div>`);
   }
 
+  /* ───────────────────────── Resumen de unidad («Gogoan izan») ───────────────────────── */
+
+  const inlineMd = (x) => miniMarkdown(x, esc).replace(/^<p>|<\/p>$/g, "");
+
+  function recapHtml(u) {
+    const r = u.recap;
+    const list = (keys) => keys.map((k) => ITEM.get(k)).filter(Boolean)
+      .map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es[0])}</span></li>`).join("");
+    return `
+      <div class="recap" style="--c:${u.color}">
+        <div class="kicker">${t("unit", { n: u.index + 1 })} · ${esc(UI.recap)}</div>
+        <h2>${esc(u.title)} <span class="muted">· ${esc(u.subtitle)}</span></h2>
+        <h3>${t("recapPoints")}</h3>
+        <ol class="recap-points">
+          ${r.points.map(([eu, ex]) => `<li><b lang="eu">${inlineMd(eu)}</b><span>${inlineMd(ex)}</span></li>`).join("")}
+        </ol>
+        <h3>${t("recapWords")}</h3>
+        <ul class="vocab">${list(r.words)}</ul>
+        <h3>${t("recapPhrases")}</h3>
+        <ul class="vocab phrases">${list(r.phrases)}</ul>
+      </div>`;
+  }
+
+  const recapSheet = (u) => showSheet(recapHtml(u));
+
+  /** Pantalla al terminar una unidad por primera vez. */
+  function recapScreen(u) {
+    state.recapSeen[u.id] = true;
+    save();
+    app.innerHTML = `
+      <div class="screen result recap-screen">
+        <div class="result-body">
+          <div class="guide-intro">${ART.txakur("happy", 72)}<div class="bubble-say small"><b>${esc(withName(UI.unitDone))}</b><span>${t("recapIntro")}</span></div></div>
+          ${recapHtml(u)}
+        </div>
+        <div class="s-foot"><button class="btn primary big" data-act="home">${t("continue")}</button></div>
+      </div>`;
+    window.scrollTo(0, 0);
+    app.querySelector("[data-act=home]").focus();
+  }
+
   function renderReview() {
     const learned = learnedWords();
     const pending = Object.keys(state.mistakes).filter((k) => state.mistakes[k] > 0).length;
+    const recapUnits = COURSE.units.filter((u) => u.recap && unitDone(u));
     app.innerHTML = `
       <div class="screen">
         ${topbar()}
@@ -1241,6 +1338,13 @@
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
           </div>
+          ${recapUnits.length ? `
+          <div class="card">
+            <h3>${esc(UI.recap)} <span class="muted">· ${t("recapCard")}</span></h3>
+            <div class="recap-list">
+              ${recapUnits.map((u) => `<button class="recap-item" style="--c:${u.color}" data-recap="${u.id}"><span class="kicker">${t("unit", { n: u.index + 1 })}</span><b>${esc(u.title)}</b><small>${esc(u.subtitle)}</small></button>`).join("")}
+            </div>
+          </div>` : ""}
           <div class="card">
             <h3>Hiztegia <span class="muted">· ${t("yourWords", { n: learned.length })}</span></h3>
             ${learned.length ? `
@@ -1441,6 +1545,10 @@
     if (lb) return setLang(lb.dataset.lang);
     const g = tg.closest("[data-guide]");
     if (g) return guideSheet(COURSE.units.find((u) => u.id === g.dataset.guide));
+    const rc = tg.closest("[data-recap]");
+    if (rc) return recapSheet(COURSE.units.find((u) => u.id === rc.dataset.recap));
+    const rs = tg.closest("[data-recap-screen]");
+    if (rs) return recapScreen(COURSE.units.find((u) => u.id === rs.dataset.recapScreen));
     const st = tg.closest("[data-start]");
     if (st) return startSession("lesson", lessons.find((l) => l.id === st.dataset.start));
     if (tg.closest("#check")) return onCheck();
@@ -1466,6 +1574,18 @@
           </div>`, { modal: true });
       case "can-listen": {
         const back = S && S.queue[0] && S.queue[0].listenBack;
+        if (!back || S.answered) return;
+        S.queue[0] = back;
+        return renderSession();
+      }
+      case "type-hint": {
+        const cur = S && S.queue[0];
+        if (!cur || cur.type !== "type" || S.answered) return;
+        S.queue[0] = hintEx(cur);
+        return renderSession();
+      }
+      case "type-back": {
+        const back = S && S.queue[0] && S.queue[0].hintBack;
         if (!back || S.answered) return;
         S.queue[0] = back;
         return renderSession();
@@ -1577,7 +1697,7 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, lessons, items, state };
+    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state };
   }
 
   view = hashView();

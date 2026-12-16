@@ -581,3 +581,28 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .install-sheet h2 { margin-top: 0; }
 .install-sheet .lead { font-size: .95rem; }
 .install-first { padding-top: 24px; text-align: center; }
+
+/* Resumen de unidad («Gogoan izan») y repaso intercalado */
+.recap h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+.recap-points { margin: 0; padding: 0; list-style: none; counter-reset: rp; display: grid; gap: 8px; }
+.recap-points li { counter-increment: rp; position: relative; padding: 10px 12px 10px 40px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.recap-points li::before { content: counter(rp); position: absolute; inset-inline-start: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-weight: 800; font-size: .8rem; }
+[dir=rtl] .recap-points li { padding: 10px 40px 10px 12px; }
+.recap-points b { color: var(--c); unicode-bidi: isolate; direction: ltr; text-align: start; }
+.recap-points b em { font-style: normal; }
+.recap-points span { color: var(--muted); font-size: .95rem; }
+.recap-points span em { font-style: normal; font-weight: 700; color: var(--ink, inherit); }
+.vocab.phrases li b { min-width: 0; flex: 1; }
+.vocab.phrases li span { flex: 1; }
+.recap-btn { margin-top: 12px; width: 100%; }
+.recap-screen .result-body { text-align: start; }
+.recap-screen .recap { width: 100%; }
+.recap-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.recap-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); border-inline-start: 4px solid var(--c); background: var(--surface); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.recap-item .kicker { color: var(--c); }
+.recap-item small { color: var(--muted); }
+.back-tag { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--muted); font-size: .85rem; }
+.back-tag .badge { display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, #0891b2 15%, transparent); color: #0e7490; }
+.back-tag .badge svg { width: 13px; height: 13px; }
+.recap-screen .result-body { align-items: stretch; justify-content: flex-start; max-width: 560px; margin: 0 auto; width: 100%; }
+.recap-screen .recap .kicker { color: var(--c); opacity: 1; }
