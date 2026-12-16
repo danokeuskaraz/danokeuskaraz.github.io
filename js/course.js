@@ -15,9 +15,9 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.2",
+  version: "2026.12.3",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
-  contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz" },
+  contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X" },
   tagline: "Euskara danontzat",
 
   // Nombres propios: no se ponen en minúscula al crear las fichas.

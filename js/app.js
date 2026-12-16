@@ -101,7 +101,8 @@
     const ig = (c.instagram || "").replace(/^@/, "");
     const links = [
       c.email ? `<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Danok: comentarios")}">✉️ ${esc(c.email)}</a>` : "",
-      ig ? `<a class="btn ghost" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">📷 @${esc(ig)}</a>` : ""
+      ig ? `<a class="btn ghost" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">📷 @${esc(ig)}</a>` : "",
+      /^https:\/\/chat\.whatsapp\.com\//.test(c.whatsapp || "") ? `<a class="btn ghost" href="${esc(c.whatsapp)}" target="_blank" rel="noopener">💬 WhatsApp · Laguntzaileak</a>` : ""
     ].join("");
     return `
       <div class="feedback">
