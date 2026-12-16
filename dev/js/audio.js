@@ -656,6 +656,10 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/babestu.mp3",
   "kind": "tts"
  },
+ "badago-bisita-gidaturik-euskaraz": {
+  "src": "audio/tts/badago-bisita-gidaturik-euskaraz.mp3",
+  "kind": "tts"
+ },
  "badago": {
   "src": "audio/tts/badago.mp3",
   "kind": "tts"
@@ -5629,6 +5633,14 @@ window.DANOK_AUDIO = {
  },
  "osasun-etxea": {
   "src": "audio/tts/osasun-etxea.mp3",
+  "kind": "tts"
+ },
+ "osasun-zentroa-itxita-dago": {
+  "src": "audio/tts/osasun-zentroa-itxita-dago.mp3",
+  "kind": "tts"
+ },
+ "osasun-zentroa": {
+  "src": "audio/tts/osasun-zentroa.mp3",
   "kind": "tts"
  },
  "osasuna-paregabeko-ondasuna": {

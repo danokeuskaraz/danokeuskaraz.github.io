@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.17e",
+  version: "2026.12.17f",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -1116,7 +1116,7 @@ Ojo: *hiru* → *hirurak*, *lau* → *laurak*, *hamar* → *hamarrak*.
           sentences: [
             ["Seiak eta erdiak dira.", "Son las seis y media."],
             ["Orain zazpiak eta laurden dira.", "Ahora son las siete y cuarto."],
-            ["Ordu bata eta erdiak dira.|Ordu bata eta erdiak da.", "Es la una y media."],
+            ["Ordu bata eta erdiak dira.", "Es la una y media."],
             ["Zortziak laurden gutxi dira.", "Son las ocho menos cuarto."],
             ["Ordu biak eta laurden dira.", "Son las dos y cuarto."]
           ]
@@ -1332,7 +1332,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
         },
         {
           id: "u11l3", title: "Ez dago ogirik", es: "No hay pan",
-          fact: "De una persona muy buena se dice que es *ogia baino hobea*: «más buena que el pan», ¡igual que en castellano!",
+          fact: "De una persona muy buena se dice que es *ogi puska baino hobea*: «más buena que un pedazo de pan», ¡igual que en castellano!",
           words: [
             ["ez dago", "no hay|no está"],
             ["ogirik", "pan", "con «no hay»: ez dago ogirik"],
@@ -1943,7 +1943,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           sentences: [
             ["Zein pintxo nahi duzu?", "¿Qué pincho quieres?|¿Cuál pincho quieres?"],
             ["Tortilla pintxo bat, mesedez.", "Un pincho de tortilla, por favor."],
-            ["Hau beroa da?", "¿Esto está caliente?|¿Este está caliente?|¿Esto es caliente?"],
+            ["Hau beroa da?", "¿Esto se come caliente?|¿Esto se toma caliente?|¿Esto se sirve caliente?|¿Esto es caliente?"],
             ["Gilda hau oso goxoa da.", "Esta gilda está muy rica.|Esta gilda es muy rica."],
             ["Bi pintxo hartuko ditut.", "Tomaré dos pinchos.|Voy a tomar dos pinchos."]
           ]
@@ -2183,7 +2183,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           ],
           sentences: [
             ["Ideia horren alde nago.", "Estoy a favor de esa idea."],
-            ["Ni aurka nago.", "Yo estoy en contra."],
+            ["Ni aurka nago.|Ni kontra nago.", "Yo estoy en contra."],
             ["Hori ez da arazoa.", "Eso no es un problema.|Eso no es problema."],
             ["Oso garrantzitsua da.", "Es muy importante."],
             ["Beharbada arrazoia duzu.", "Quizás tienes razón.|Tal vez tienes razón.|Quizás tengas razón."]
@@ -2616,11 +2616,11 @@ Otra forma: *…-k min ematen dit* (me duele): *belaunak min ematen dit*.
       lessons: [
         {
           id: "u24l1", title: "Hitzordua", es: "La cita",
-          fact: "El centro de salud es *osasun etxea* (casa de la salud) y el hospital, *ospitalea*.",
+          fact: "El centro de salud es *osasun zentroa* (también *osasun etxea*, «casa de la salud») y el hospital, *ospitalea*.",
           words: [
             ["medikua", "médico|el médico|médica"],
             ["hitzordua", "cita|la cita"],
-            ["osasun etxea", "centro de salud|el centro de salud"],
+            ["osasun zentroa", "centro de salud|el centro de salud"],
             ["gaixorik", "enfermo|enferma"],
             ["sukarra", "fiebre|la fiebre"],
             ["eztula", "tos|la tos"]
@@ -2630,7 +2630,7 @@ Otra forma: *…-k min ematen dit* (me duele): *belaunak min ematen dit*.
             ["Gaixorik nago.", "Estoy enfermo.|Estoy enferma."],
             ["Sukarra eta eztula ditut.", "Tengo fiebre y tos."],
             ["Bihar hamarretan etor zaitezke.", "Puede venir mañana a las diez.|Puedes venir mañana a las diez."],
-            ["Osasun etxea itxita dago.", "El centro de salud está cerrado."]
+            ["Osasun zentroa itxita dago.", "El centro de salud está cerrado."]
           ]
         },
         {
@@ -3565,7 +3565,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["iraun", "durar"]
           ],
           sentences: [
-            ["Bisita gidatua euskaraz dago?", "¿Hay visita guiada en euskera?"],
+            ["Badago bisita gidaturik euskaraz?", "¿Hay visita guiada en euskera?"],
             ["Bisitak ordubete irauten du.", "La visita dura una hora."],
             ["Bisita hamaiketan hasten da.", "La visita empieza a las once."],
             ["Bi txartel, mesedez.", "Dos entradas, por favor."],
