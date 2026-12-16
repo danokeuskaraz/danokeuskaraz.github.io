@@ -1245,7 +1245,7 @@
       case "close-sheet": return hideSheet();
       case "jump": return app.querySelector(".node.current")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       case "quit": return quitSession();
-      case "home": hideSheet(); S = null; return go("");
+      case "home": hideSheet(); S = null; if (window.__danokReloadIfPending) window.__danokReloadIfPending(); return go("");
       case "retry": { const s = S; hideSheet(); return startSession(s.kind, s.lesson); }
       case "practice": return startSession("practice");
       case "reset":
@@ -1325,7 +1325,18 @@
   window.addEventListener("scroll", hideHint, { passive: true });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !document.documentElement.dataset.single) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Actualización automática: al volver a la app se busca versión nueva; cuando
+    // el service worker nuevo toma el control, se recarga (salvo en mitad de una lección).
+    const hadController = !!navigator.serviceWorker.controller;
+    let pendingReload = false;
+    const reloadNow = () => { if (S) { pendingReload = true; return; } try { location.reload(); } catch (e) { /* */ } };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) reloadNow(); });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+      const check = () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); };
+      document.addEventListener("visibilitychange", check);
+      window.addEventListener("focus", check);
+      window.__danokReloadIfPending = () => { if (pendingReload && !S) location.reload(); };
+    }).catch(() => {});
   }
 
   // Solo para pruebas automáticas (?debug en la URL).

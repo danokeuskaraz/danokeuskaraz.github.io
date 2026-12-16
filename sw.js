@@ -1,7 +1,7 @@
 /* Service worker: permite usar Danok sin conexión.
  * Estrategia: red primero para que el contenido nuevo llegue enseguida;
  * si no hay red, se usa la copia guardada. */
-const CACHE = "danok-v11";
+const CACHE = "danok-v12";
 const CORE = ["./", "index.html", "css/app.css", "js/course.js", "js/i18n.js", "js/lang/en.js", "js/lang/fr.js", "js/lang/it.js", "js/lang/de.js", "js/lang/ar.js", "js/shared.js", "js/art.js", "js/audio.js", "js/app.js", "icon.svg", "icons/apple-touch-icon.png", "icons/icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -17,7 +17,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req).then((res) => {
+    // "no-cache": pregunta siempre al servidor (con ETag, barato) en vez de usar la caché HTTP de 10 min.
+    fetch(req, { cache: "no-cache" }).then((res) => {
       // Solo respuestas completas (no 206 de audio con Range, ni errores).
       if (res.status === 200 && !req.headers.has("range")) {
         const copy = res.clone();
