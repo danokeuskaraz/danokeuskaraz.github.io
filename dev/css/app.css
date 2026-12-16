@@ -658,3 +658,13 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .esaera-head b, .esaera-sample, .gloss { direction: ltr; unicode-bidi: isolate; }
 .esaera-head { justify-content: flex-start; }
 [dir="rtl"] .gl small { direction: rtl; text-align: left; }
+
+/* Píldoras y exigencia (beta) */
+.node.half { background: linear-gradient(to top, color-mix(in srgb, var(--c) 85%, #fff) 50%, var(--line) 50%); color: #fff; }
+.node.half.current { background: linear-gradient(to top, color-mix(in srgb, var(--c) 85%, #fff) 50%, color-mix(in srgb, var(--c) 45%, var(--line)) 50%); }
+.pill-step { margin: 4px 0 12px; font-size: .9rem; color: var(--muted); }
+.pill-step b { color: var(--c, var(--primary)); }
+.fb-heart { display: flex; align-items: center; gap: 6px; color: var(--red); font-weight: 700; }
+.hearts.gain svg { animation: gain .5s; }
+@keyframes gain { 50% { transform: scale(1.35); } }
+.result .s-foot.stack { display: grid; gap: 8px; }

@@ -68,7 +68,7 @@
   const SRS_DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
   const defaults = () => ({
     v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0, week: null,
-    unlockAll: false, sound: true, autoplay: true
+    unlockAll: false, sound: true, autoplay: true, level: "normal", part: {}
   });
   const state = (() => {
     try { return migrate(JSON.parse(localStorage.getItem(STORE) || "{}")); }
@@ -97,6 +97,8 @@
     s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
     { const w = obj(r.week); if (day(w.w)) s.week = { w: w.w, l: num(w.l), r: num(w.r), done: w.done === true }; }
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
+    if (["soft", "normal", "hard"].includes(r.level)) s.level = r.level;
+    for (const [k, v] of Object.entries(obj(r.part))) if (key(k) && v === 1) s.part[k] = 1;
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
     if (typeof r.name === "string") s.name = cleanName(r.name);
     if (r.nameAsked === true) s.nameAsked = true;
@@ -399,7 +401,7 @@
     return buildEx(item, r < 0.6 ? "es2eu" : "eu2es", allPool);
   }
 
-  function lessonExercises(lesson) {
+  function lessonExercises(lesson, part = 0) {
     const W = lesson.wordItems, S = lesson.sentenceItems;
     const wordPool = items.filter((i) => i.kind === "word" && i.lesson.index <= lesson.index + 1);
     const allPool = items.filter((i) => i.lesson.index <= lesson.index + 1);
@@ -417,6 +419,9 @@
     // Un dictado al final, cuando ya se han visto las palabras: una frase corta si la hay.
     const dict = dictEx(pick(S.filter((x) => x.eu[0].length <= 30 && audioFor(x.eu[0]))) || pick(W.filter((x) => audioFor(x.eu[0]))));
 
+    // Píldoras (beta): 1 = las palabras nuevas; 2 = las frases, el dictado y lo de antes.
+    if (part === 1) return [intro[0], intro[1], intro[2], intro[3], match, ...intro.slice(4), rev[0], typed].filter(Boolean);
+    if (part === 2) return [sent[0], back1, sent[1], sent[2], rev[1], sent[3], ...sent.slice(4), dict, back2].filter(Boolean);
     return [
       intro[0], intro[1], sent[0], intro[2], intro[3], match, sent[1],
       ...intro.slice(4), sent[2], rev[0], back1, sent[3], typed, rev[1], ...sent.slice(4), dict, back2
@@ -606,13 +611,18 @@
   /* ───────────────────────── Sesión de ejercicios ───────────────────────── */
 
   const MAX_HEARTS = 5;
+  /** Exigencia (beta): suave = sin vidas; normal = 5 y se recupera una cada 4 aciertos seguidos; exigente = 3. */
+  const LEVEL = () => (BETA ? state.level : "classic");
+  const heartsMax = () => ({ soft: Infinity, hard: 3 })[LEVEL()] || MAX_HEARTS;
+  const pillOf = (lesson) => (BETA ? (state.part[lesson.id] ? 2 : 1) : 0);
   let S = null;
 
   function startSession(kind, lesson) {
-    const ex = kind === "lesson" ? lessonExercises(lesson) : kind === "street" ? streetExercises() : practiceExercises();
+    const part = kind === "lesson" ? pillOf(lesson) : 0;
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" ? streetExercises() : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
-    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: MAX_HEARTS, firstTry: 0, wrong: 0, ctrl: null, answered: false };
+    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false };
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -627,7 +637,7 @@
           <button class="icon-btn" data-act="quit" aria-label="${t("quit")}">${ICON.close}</button>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${S.total}" aria-valuenow="${S.solved}"><i style="width:${(S.solved / S.total) * 100}%"></i></div>
           <button class="icon-btn autoplay-btn ${state.autoplay ? "on" : ""}" data-act="toggle-autoplay" aria-pressed="${state.autoplay}" aria-label="${t("autoplay")}" title="${t("autoplay")}">${state.autoplay ? ICON.speaker : ICON.speakerOff}</button>
-          <div class="hearts" aria-label="${t("hearts", { n: S.hearts })}">${ICON.heart}<b>${S.hearts}</b></div>
+          ${Number.isFinite(S.hearts) ? `<div class="hearts" aria-label="${t("hearts", { n: S.hearts })}">${ICON.heart}<b>${S.hearts}</b></div>` : ""}
         </div>
         <div class="s-body" id="ex"></div>
         <div class="s-foot" id="foot">
@@ -683,6 +693,13 @@
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
       S.solved++;
       if (!ex.failed) S.firstTry++;
+      // Exigencia normal: cuatro aciertos seguidos devuelven una vida.
+      if (LEVEL() === "normal" && ++S.run % 4 === 0 && S.hearts < MAX_HEARTS) {
+        S.hearts++;
+        const h = document.querySelector(".hearts");
+        if (h) { h.querySelector("b").textContent = S.hearts; h.classList.remove("hit"); h.classList.add("gain"); }
+        fb.insertAdjacentHTML("beforeend", `<p class="fb-heart">${ICON.heart} ${esc(t("heartBack"))}</p>`);
+      }
       if (key && (S.kind !== "lesson" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
       if (key && (S.kind !== "lesson" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
@@ -697,9 +714,13 @@
         ${res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : ""}
         <p class="fb-again">${t("againSoon")}</p>`;
       S.wrong++;
-      S.hearts = Math.max(0, S.hearts - 1);
-      document.querySelector(".hearts b").textContent = S.hearts;
-      document.querySelector(".hearts").classList.add("hit");
+      S.run = 0;
+      if (Number.isFinite(S.hearts)) {
+        S.hearts = Math.max(0, S.hearts - 1);
+        document.querySelector(".hearts b").textContent = S.hearts;
+        document.querySelector(".hearts").classList.remove("gain");
+        document.querySelector(".hearts").classList.add("hit");
+      }
       if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
       if (key && ex.item.lesson && isDone(ex.item.lesson)) srsAnswer(key, false);
       save();
@@ -726,7 +747,7 @@
       <div class="center">
         <div class="big-mascot">${ART.betizu("sad", 110)}</div>
         <h2>${t("noHearts")}</h2>
-        <p class="muted">${t("noHeartsText")}</p>
+        <p class="muted">${t("noHeartsText")}${S && S.part ? " " + t("noHeartsPill") : ""}</p>
         <div class="stack">
           <button class="btn primary big" data-act="retry">${t("retry")}</button>
           <button class="btn ghost" data-act="home">${t("quit")}</button>
@@ -761,6 +782,8 @@
 
   function finishSession() {
     const s = S;
+    if (s.kind === "lesson" && s.part === 1) return finishPill(s);
+    if (s.kind === "lesson") delete state.part[s.lesson.id];
     const acc = Math.round((s.firstTry / s.total) * 100);
     let xp = s.kind === "lesson" ? 10 : 8;
     if (s.wrong === 0) xp += 5;
@@ -813,6 +836,40 @@
           ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
         <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : `data-act="home"`}>${t("continue")}</button></div>
+      </div>`;
+    app.querySelector(".s-foot .btn").focus();
+  }
+
+  /** Primera píldora hecha: XP, racha y paso directo a la segunda. */
+  function finishPill(s) {
+    const acc = Math.round((s.firstTry / s.total) * 100);
+    const xp = 5 + (s.wrong === 0 ? 2 : 0);
+    state.xp += xp;
+    const day = dayStr();
+    state.history[day] = (state.history[day] || 0) + xp;
+    state.part[s.lesson.id] = 1;
+    const bumped = bumpStreak();
+    save();
+    persist();
+    sfx("done");
+    S = null;
+    app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          <div class="big-mascot">${ART.betizu("happy", 120)}</div>
+          <h1>${esc(t("pillDone"))}</h1>
+          <p class="muted">${t("pillDoneText")}</p>
+          <div class="result-stats">
+            <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
+            <div class="rstat acc"><span>${t("accuracy")}</span><b>${acc}%</b></div>
+            <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
+          </div>
+          ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
+        </div>
+        <div class="s-foot stack">
+          <button class="btn primary big" data-start="${s.lesson.id}">${t("pillNext")}</button>
+          <button class="btn ghost" data-act="home">${t("pillLater")}</button>
+        </div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
   }
@@ -1348,12 +1405,13 @@
               <div class="nodes">
                 ${u.lessons.map((l, i) => {
                   const st = isDone(l) ? "done" : l === next && isUnlocked(l) ? "current" : isUnlocked(l) ? "open" : "locked";
+                  const half = BETA && st !== "done" && state.part[l.id] ? " half" : "";
                   const icon = st === "done" ? ICON.check : st === "locked" ? ICON.lock : `<span class="num">${l.indexInUnit + 1}</span>`;
                   const x = NODE_X[i % NODE_X.length];
                   return `
                     <div class="node-wrap" style="--x:${x}px">
                       ${st === "current" ? `<div class="peek ${x > 0 ? "left" : "right"}">${ART.betizu("neutral", 58)}<span class="peek-say">${esc(doneCount ? withName(UI.continue) : withName(UI.start))}</span></div>` : ""}
-                      <button class="node ${st}" data-lesson="${l.id}" aria-label="${t("lesson", { n: l.index + 1 })}: ${esc(l.title)}">${icon}</button>
+                      <button class="node ${st}${half}" data-lesson="${l.id}" aria-label="${t("lesson", { n: l.index + 1 })}: ${esc(l.title)}">${icon}</button>
                       <div class="node-label">${esc(l.title)}${l.summit ? `<small>${st === "done" ? "▲ " : ""}${esc(l.summit.name)} · ${fmtM(l.summit.m)}</small>` : ""}</div>
                     </div>`;
                 }).join("")}
@@ -1436,7 +1494,8 @@
           ${l.wordItems.map((w) => `<span class="chip" title="${esc(w.es[0])}"><b>${esc(w.eu[0])}</b> ${esc(w.es[0])}</span>`).join("")}
         </div>
         ${d ? `<p class="muted small">${d.count === 1 ? t("doneOnce") : t("doneTimes", { n: d.count })} · ${t("best", { n: d.best })}</p>` : ""}
-        <button class="btn primary big" data-start="${l.id}">${d ? t("repeatLesson") : t("start")} <span class="pill">+${d ? 10 : 15} XP</span></button>
+        ${BETA ? `<p class="pill-step"><b>${t("pillOf", { n: pillOf(l) })}</b> · ${t(pillOf(l) === 1 ? "pillWords" : "pillSentences")} · ${t("pillMin")}</p>` : ""}
+        <button class="btn primary big" data-start="${l.id}">${BETA && pillOf(l) === 2 ? t("pillNext") : d ? t("repeatLesson") : t("start")} <span class="pill">+${BETA && pillOf(l) === 1 ? 5 : d ? 10 : 15} XP</span></button>
       </div>`);
   }
 
@@ -1589,6 +1648,11 @@
               <select data-setlang>${LANGS.map((c) => `<option value="${c}" ${c === LANG ? "selected" : ""}>${esc(LANG_INFO[c][0])}</option>`).join("")}</select>
             </label>
             ${LANG !== "es" ? `<p class="small muted">${t("langBeta")}</p>` : ""}` : ""}
+            ${BETA ? `
+            <label class="lang-row"><span>${t("level")}</span>
+              <select data-setlevel>${["soft", "normal", "hard"].map((v) => `<option value="${v}" ${state.level === v ? "selected" : ""}>${esc(t("level_" + v))}</option>`).join("")}</select>
+            </label>
+            <p class="small muted level-sub">${t("levelSub_" + state.level)}</p>` : ""}
             ${toggle("sound", t("sound"))}
             ${toggle("autoplay", t("autoplay"))}
             ${toggle("unlockAll", t("unlockAll"), t("unlockAllSub"))}
@@ -1898,6 +1962,13 @@
 
   document.addEventListener("change", (e) => {
     if (e.target.matches && e.target.matches("[data-setlang]")) return setLang(e.target.value);
+    if (e.target.matches && e.target.matches("[data-setlevel]")) {
+      state.level = ["soft", "normal", "hard"].includes(e.target.value) ? e.target.value : "normal";
+      save();
+      const sub = document.querySelector(".level-sub");
+      if (sub) sub.textContent = t("levelSub_" + state.level);
+      return;
+    }
     const k = e.target.dataset && e.target.dataset.setting;
     if (!k) return;
     state[k] = e.target.checked;
@@ -1937,7 +2008,7 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
+    window.__danok = { renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
   }
 
   view = hashView();
