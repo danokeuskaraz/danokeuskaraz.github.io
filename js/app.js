@@ -991,9 +991,10 @@
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault(); installEvent = e;
+    if (view === "" && !state.lang && !browserChosen()) return renderHome();
     if (view === "" && !app.querySelector(".install")) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
   });
-  window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); count("instalada", true); });
+  window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); count("instalada", true); if (!app.querySelector(".installed-done")) afterInstalled(); });
 
   /* ───────────────────────── Contador anónimo (GoatCounter) ───────────────────────── */
   // Sin cookies ni datos personales: solo cuántas visitas, instalaciones (Android/ordenador;
@@ -1013,9 +1014,49 @@
     try { if (localStorage.getItem("danok:opened-day") !== day) { localStorage.setItem("danok:opened-day", day); count("abierta-instalada", true); } } catch (e) { /* */ }
   }
   const canOfferInstall = () => !SINGLE && !isStandalone() && !!(installEvent || isIos || inApp);
-  const installHow = () => installEvent ? t("installText")
-    : inApp ? t("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
-    : t({ chrome: "installIosChrome", firefox: "installIosFirefox", edge: "installIosEdge" }[iosBrowser] || "installIos", { share: ICON.share });
+  const installHow = (tr = t) => installEvent ? tr("installText")
+    : inApp ? tr("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
+    : tr({ chrome: "installIosChrome", firefox: "installIosFirefox", edge: "installIosEdge" }[iosBrowser] || "installIos", { share: ICON.share });
+  // Contenido de la invitación a instalar; tr permite usar el idioma del navegador
+  // antes de que se haya elegido uno.
+  const installBody = (tr = t) => `
+        <div class="big-mascot">${ART.betizu("wow", 76)}</div>
+        <h2>Instalatu Danok!</h2>
+        <p class="lead">${tr("installWhy")}</p>
+        ${isIos && !inApp ? `<p class="warn">⚠️ ${tr("installIosNote")}</p>` : ""}
+        <div class="install-steps">
+          <p><b>${installHow(tr)}</b></p>
+          ${installEvent || inApp ? "" : `<p>${tr("installThen")}</p>`}
+        </div>`;
+  const BROWSER_OK = "danok:browser-ok";
+  const browserChosen = () => { try { return localStorage.getItem(BROWSER_OK) === "1"; } catch (e) { return true; } };
+  /* Lo primero de todo (antes de idioma y nombre): así no hay que rellenarlos dos veces
+     cuando se pasa de Instagram a Safari y de Safari a la app instalada. */
+  function renderInstallFirst() {
+    const guess = LANGS.includes(browserLang) ? browserLang : "es";
+    const S2 = Object.assign({}, UI_ALL.es || {}, UI_ALL[guess] || {});
+    const tr = (key, vars) => String(S2[key] != null ? S2[key] : key).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
+    app.innerHTML = `
+      <div class="screen">
+        <main class="page install-sheet install-first" dir="${guess === "ar" ? "rtl" : "ltr"}">
+          ${installBody(tr)}
+          <div class="stack">
+            ${installEvent ? `<button class="btn primary big" data-act="install">📲 ${tr("installBtn")}</button>` : ""}
+            <button class="btn ghost" data-act="browser-ok">${tr("installContinue")}</button>
+          </div>
+        </main>
+      </div>`;
+  }
+  function afterInstalled() {
+    if (app.querySelector(".install-first")) { try { localStorage.setItem(BROWSER_OK, "1"); } catch (e) { /* */ } renderHome(); }
+    showSheet(`
+      <div class="install-sheet installed-done">
+        <div class="big-mascot">${ART.betizu("happy", 76)}</div>
+        <h2>${t("installedTitle")}</h2>
+        <p class="lead">${t("installedText")}</p>
+        <div class="stack"><button class="btn primary big" data-act="close-sheet">${t("installedOk")}</button></div>
+      </div>`, { modal: true });
+  }
   /* Pantalla grande, una vez al día como mucho, al abrir Danok en el navegador. */
   const SHEET_KEY = "danok:install-sheet";
   function maybeInstallSheet() {
@@ -1026,14 +1067,7 @@
   function installSheet() {
     showSheet(`
       <div class="install-sheet">
-        <div class="big-mascot">${ART.betizu("wow", 76)}</div>
-        <h2>Instalatu Danok!</h2>
-        <p class="lead">${t("installWhy")}</p>
-        ${isIos && !inApp ? `<p class="warn">⚠️ ${t("installIosNote")}</p>` : ""}
-        <div class="install-steps">
-          <p><b>${installHow()}</b></p>
-          ${installEvent || inApp ? "" : `<p>${t("installThen")}</p>`}
-        </div>
+        ${installBody()}
         <div class="stack">
           ${installEvent ? `<button class="btn primary big" data-act="install">📲 ${t("installBtn")}</button>` : ""}
           <button class="btn ghost" data-act="close-sheet">${t("installContinue")}</button>
@@ -1053,7 +1087,7 @@
   }
 
   function renderHome() {
-    if (!state.lang) return renderLangPicker();
+    if (!state.lang) return canOfferInstall() && !browserChosen() ? renderInstallFirst() : renderLangPicker();
     if (!state.nameAsked) return renderNamePicker();
     const next = nextLesson();
     const doneCount = lessons.filter(isDone).length;
@@ -1437,11 +1471,14 @@
         return renderSession();
       }
       case "install-sheet": return installSheet();
+      case "browser-ok":
+        try { localStorage.setItem(BROWSER_OK, "1"); localStorage.setItem(SHEET_KEY, dayStr()); } catch (e) { /* */ }
+        return renderHome();
       case "install": {
         const ev = installEvent; if (!ev) return;
         hideSheet();
         ev.prompt();
-        (ev.userChoice || Promise.resolve({})).then((c) => { installEvent = null; if (c.outcome === "accepted") app.querySelector(".install")?.remove(); }).catch(() => {});
+        (ev.userChoice || Promise.resolve({})).then((c) => { installEvent = null; if (c.outcome === "accepted") { app.querySelector(".install")?.remove(); if (!document.querySelector(".installed-done")) afterInstalled(); } }).catch(() => {});
         return;
       }
       case "install-later":

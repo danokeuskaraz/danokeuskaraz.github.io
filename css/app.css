@@ -580,3 +580,4 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .sheet-wrap.modal .sheet { max-height: calc(100dvh - 32px); overflow-y: auto; }
 .install-sheet h2 { margin-top: 0; }
 .install-sheet .lead { font-size: .95rem; }
+.install-first { padding-top: 24px; text-align: center; }
