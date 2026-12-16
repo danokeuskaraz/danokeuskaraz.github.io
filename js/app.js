@@ -185,7 +185,10 @@
   const audioFor = (text) => AUDIO[audioSlug(text)] || null;
   const canSpeak = (text) => !!audioFor(text) || !!euVoice;
   let playing = null;
+  // Lo que ya ha sonado en el ejercicio actual: al corregir no se repite.
+  let spokenNow = new Set();
   function speak(text, slow) {
+    spokenNow.add(normalize(text));
     const a = audioFor(text);
     if (playing) { playing.pause(); playing = null; }
     if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -451,6 +454,7 @@
         </div>
       </div>`;
     const body = document.getElementById("ex");
+    spokenNow = new Set();
     S.ctrl = RENDER[ex.type](ex, body);
     if (ex.listenBack) body.insertAdjacentHTML("beforeend", `<button class="link-btn" data-act="can-listen">↩ ${t("canListen")}</button>`);
     updateCheck();
@@ -518,7 +522,8 @@
       S.queue.splice(Math.min(2, S.queue.length), 0, again);
     }
     document.querySelector(".bar i").style.width = `${(S.solved / S.total) * 100}%`;
-    if (res.say && canSpeak(res.say) && res.ok) speak(res.say);
+    // Al acertar se dice la frase solo si la voz automática está activada y no ha sonado ya.
+    if (res.say && res.ok && state.autoplay && canSpeak(res.say) && !spokenNow.has(normalize(res.say))) speak(res.say);
     btn.focus();
   }
 
