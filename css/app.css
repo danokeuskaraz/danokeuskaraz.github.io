@@ -100,7 +100,7 @@ p { margin: 0; }
 
 .nav {
   position: sticky; bottom: 0; z-index: 5; margin-top: auto;
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -640,3 +640,31 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .sign-ic.svg { display: inline-flex; }
 .sign-ic.svg svg:not(.art) { width: 1.6em; height: 1.6em; display: block; }
 .sign-stage { align-items: center; gap: 14px; flex-wrap: wrap; }
+.dict-mark{margin:.2rem 0 .6rem;text-align:center;font-weight:600;color:var(--muted)}
+/* Material extra · Esaera zaharrak */
+.esaera-sample { font-size: 1.15rem; font-weight: 700; margin: 4px 0 8px; }
+.back-link { margin: 0 0 8px; }
+.esaera-head { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; line-height: 1.35; margin-bottom: 10px; }
+.esaera .kicker { display: inline-block; margin-right: 4px; }
+.gloss { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.gl { display: inline-flex; flex-direction: column; padding: 6px 10px; border-radius: 12px; background: var(--chip, rgba(0,0,0,.05)); }
+.gl b { font-size: .98rem; }
+.gl small { color: var(--muted); font-size: .8rem; }
+.esaera-eq { margin: 4px 0; font-weight: 600; }
+.esaera-sense { margin: 4px 0 0; }
+.soon-card { opacity: .85; }
+.nav button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* El euskera siempre de izquierda a derecha, también con la interfaz en árabe. */
+.esaera-head b, .esaera-sample, .gloss { direction: ltr; unicode-bidi: isolate; }
+.esaera-head { justify-content: flex-start; }
+[dir="rtl"] .gl small { direction: rtl; text-align: left; }
+
+/* Píldoras y exigencia (beta) */
+.node.half { background: linear-gradient(to top, color-mix(in srgb, var(--c) 85%, #fff) 50%, var(--line) 50%); color: #fff; }
+.node.half.current { background: linear-gradient(to top, color-mix(in srgb, var(--c) 85%, #fff) 50%, color-mix(in srgb, var(--c) 45%, var(--line)) 50%); }
+.pill-step { margin: 4px 0 12px; font-size: .9rem; color: var(--muted); }
+.pill-step b { color: var(--c, var(--primary)); }
+.fb-heart { display: flex; align-items: center; gap: 6px; color: var(--red); font-weight: 700; }
+.hearts.gain svg { animation: gain .5s; }
+@keyframes gain { 50% { transform: scale(1.35); } }
+.result .s-foot.stack { display: grid; gap: 8px; }

@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.17",
+  version: "2026.12.18",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -118,7 +118,107 @@ window.COURSE = {
     ["Otsogorrigaina", 1922, "Zuberoa", ""],
     ["Orhi", 2017, "Nafarroa · Zuberoa", "El primer dosmil del Pirineo viniendo desde el oeste."],
     ["Ezkaurre", 2045, "Nafarroa", "Domina el valle de Erronkari-Roncal."],
-    ["Hiru Erregeen Mahaia", 2428, "Nafarroa", "¡El techo de Euskal Herria! Su nombre (Mesa de los Tres Reyes) viene de que allí se tocaban Navarra, Aragón y Bearne."]
+    ["Hiru Erregeen Mahaia", 2428, "Nafarroa", "¡El techo de Euskal Herria! Su nombre (Mesa de los Tres Reyes) viene de que allí se tocaban Navarra, Aragón y Bearne."],
+    ["Auñamendi", 2504, "Biarno · Nafarroa", "Anie en francés. Su nombre vasco da título a la Enciclopedia Auñamendi."],
+    ["Urriellu", 2519, "Asturias", "El Naranjo de Bulnes, pared soñada de los escaladores."],
+    ["Almanzor", 2591, "Gredos", "El techo del Sistema Central."],
+    ["Aspe", 2645, "Aragoi", ""],
+    ["Torre Cerredo", 2650, "Picos de Europa", "El techo de la Cordillera Cantábrica."],
+    ["Bisaurin", 2669, "Aragoi", "Desde su cima se ven los montes de Navarra."],
+    ["Canigó", 2784, "Ipar Katalunia", "Montaña sagrada de los catalanes."],
+    ["Midi d'Ossau", 2884, "Biarno", "Su silueta de dos puntas es el símbolo del Bearne."],
+    ["Collarada", 2886, "Aragoi", ""],
+    ["Puigmal", 2910, "Katalunia", ""],
+    ["Comapedrosa", 2942, "Andorra", "El techo de Andorra."],
+    ["Pica d'Estats", 3143, "Katalunia · Ariège", "El techo de Cataluña."],
+    ["Balaitus", 3144, "Aragoi · Biarno", "El primer tresmil viniendo desde el oeste."],
+    ["Vignemale", 3298, "Bigorra", "El techo del Pirineo francés."],
+    ["Monte Perdido", 3355, "Aragoi", "Corona el valle de Ordesa."],
+    ["Posets", 3375, "Aragoi", ""],
+    ["Aneto", 3404, "Aragoi", "¡El techo del Pirineo!"],
+    ["Mulhacén", 3479, "Sierra Nevada", "El techo de la península ibérica."],
+    ["Teide", 3715, "Tenerife", "Un volcán: el pico más alto de las Canarias."],
+    ["Grossglockner", 3798, "Austria", "El techo de Austria."],
+    ["Ortler", 3905, "Italia", ""],
+    ["Piz Bernina", 4049, "Suitza", "El cuatromil más oriental de los Alpes."],
+    ["Gran Paradiso", 4061, "Italia", ""],
+    ["Barre des Écrins", 4102, "Frantzia", ""],
+    ["Mönch", 4110, "Suitza", "El «monje», entre el Eiger y la Jungfrau."],
+    ["Aiguille Verte", 4122, "Frantzia", ""],
+    ["Jungfrau", 4158, "Suitza", ""],
+    ["Grandes Jorasses", 4208, "Frantzia · Italia", ""],
+    ["Finsteraarhorn", 4274, "Suitza", ""],
+    ["Grand Combin", 4314, "Suitza", ""],
+    ["Dent Blanche", 4357, "Suitza", ""],
+    ["Rainier", 4392, "AEB", "Volcán cubierto de glaciares, cerca de Seattle."],
+    ["Whitney", 4421, "AEB", ""],
+    ["Matterhorn", 4478, "Suitza · Italia", "El Cervino: la pirámide más famosa de los Alpes."],
+    ["Weisshorn", 4506, "Suitza", ""],
+    ["Lyskamm", 4533, "Suitza · Italia", ""],
+    ["Dom", 4545, "Suitza", ""],
+    ["Monte Rosa", 4634, "Suitza · Italia", ""],
+    ["Mont Blanc", 4806, "Frantzia · Italia", "¡El techo de los Alpes!"],
+    ["Puncak Jaya", 4884, "Indonesia", "El techo de Oceanía."],
+    ["Vinson", 4892, "Antartika", "El techo de la Antártida."],
+    ["Pico Bolívar", 4978, "Venezuela", ""],
+    ["Kazbek", 5054, "Georgia", ""],
+    ["Rwenzori", 5109, "Uganda · Kongo", "Las «montañas de la Luna»."],
+    ["Ararat", 5137, "Turkia", ""],
+    ["Kenya", 5199, "Kenya", "El país tomó su nombre de esta montaña."],
+    ["Damavand", 5610, "Iran", ""],
+    ["Orizaba", 5636, "Mexiko", "El techo de México."],
+    ["Elbrus", 5642, "Errusia", "¡El techo de Europa!"],
+    ["Kilimanjaro", 5895, "Tanzania", "El techo de África."],
+    ["Cotopaxi", 5897, "Ekuador", ""],
+    ["Alpamayo", 5947, "Peru", ""],
+    ["Logan", 5959, "Kanada", "El techo de Canadá."],
+    ["Chachani", 6057, "Peru", ""],
+    ["Stok Kangri", 6153, "India", ""],
+    ["Imja Tse", 6165, "Nepal", "También llamado Island Peak."],
+    ["Denali", 6190, "Alaska", "El techo de América del Norte."],
+    ["Chimborazo", 6263, "Ekuador", "Su cima es el punto más alejado del centro de la Tierra."],
+    ["Illimani", 6438, "Bolivia", "Vigila la ciudad de La Paz."],
+    ["Mera Peak", 6476, "Nepal", ""],
+    ["Sajama", 6542, "Bolivia", ""],
+    ["Huascarán", 6768, "Peru", "El techo de Perú."],
+    ["Ama Dablam", 6812, "Nepal", ""],
+    ["Ojos del Salado", 6893, "Txile · Argentina", "El volcán más alto del mundo."],
+    ["Aconcagua", 6961, "Argentina", "¡El techo de América!"],
+    ["Khan Tengri", 7010, "Kazakhstan · Kirgizistan", ""],
+    ["Pik Lenin", 7134, "Kirgizistan · Tajikistan", ""],
+    ["Pumori", 7161, "Nepal · Txina", ""],
+    ["Noshaq", 7492, "Afganistan", ""],
+    ["Ismoil Somoni", 7495, "Tajikistan", ""],
+    ["Muztagh Ata", 7546, "Txina", ""],
+    ["Minya Konka", 7556, "Txina", ""],
+    ["Gangkhar Puensum", 7570, "Bhutan", "Nadie ha subido nunca a su cima."],
+    ["Kongur Tagh", 7649, "Txina", ""],
+    ["Gurla Mandhata", 7694, "Tibet", ""],
+    ["Tirich Mir", 7708, "Pakistan", ""],
+    ["Kamet", 7756, "India", ""],
+    ["Namcha Barwa", 7782, "Tibet", ""],
+    ["Rakaposhi", 7788, "Pakistan", ""],
+    ["Batura Sar", 7795, "Pakistan", ""],
+    ["Nanda Devi", 7816, "India", ""],
+    ["Masherbrum", 7821, "Pakistan", ""],
+    ["Ngadi Chuli", 7871, "Nepal", ""],
+    ["Himalchuli", 7893, "Nepal", ""],
+    ["Gasherbrum IV", 7932, "Pakistan", ""],
+    ["Annapurna II", 7937, "Nepal", ""],
+    ["Shishapangma", 8027, "Tibet", "El primero de los catorce ochomiles. Aquí cerró Edurne Pasaban en 2010 sus catorce: la primera mujer en lograrlo."],
+    ["Gasherbrum II", 8035, "Pakistan", ""],
+    ["Broad Peak", 8051, "Pakistan", ""],
+    ["Gasherbrum I", 8080, "Pakistan", ""],
+    ["Annapurna", 8091, "Nepal", "Alberto Iñurrategi completó aquí sus catorce ochomiles en 2002."],
+    ["Nanga Parbat", 8126, "Pakistan", ""],
+    ["Manaslu", 8163, "Nepal", ""],
+    ["Dhaulagiri", 8167, "Nepal", ""],
+    ["Cho Oyu", 8188, "Nepal · Tibet", "Juanito Oiarzabal, de Gasteiz, completó los catorce ochomiles en 1999."],
+    ["Makalu", 8485, "Nepal · Tibet", ""],
+    ["Lhotse", 8516, "Nepal · Tibet", ""],
+    ["Kangchenjunga", 8586, "Nepal · India", ""],
+    ["K2", 8611, "Pakistan · Txina", "La «montaña salvaje», la segunda más alta del mundo."],
+    ["Everest", 8849, "Nepal · Tibet", "¡El techo del mundo! Martín Zabaleta fue el primer vasco en pisarlo, en 1980."]
   ],
   units: [
     // ───────────────────────────────────────────── 1
@@ -1016,7 +1116,7 @@ Ojo: *hiru* → *hirurak*, *lau* → *laurak*, *hamar* → *hamarrak*.
           sentences: [
             ["Seiak eta erdiak dira.", "Son las seis y media."],
             ["Orain zazpiak eta laurden dira.", "Ahora son las siete y cuarto."],
-            ["Ordu bata eta erdiak dira.|Ordu bata eta erdiak da.", "Es la una y media."],
+            ["Ordu bata eta erdiak dira.", "Es la una y media."],
             ["Zortziak laurden gutxi dira.", "Son las ocho menos cuarto."],
             ["Ordu biak eta laurden dira.", "Son las dos y cuarto."]
           ]
@@ -1232,7 +1332,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
         },
         {
           id: "u11l3", title: "Ez dago ogirik", es: "No hay pan",
-          fact: "De una persona muy buena se dice que es *ogia baino hobea*: «más buena que el pan», ¡igual que en castellano!",
+          fact: "De una persona muy buena se dice que es *ogi puska baino hobea*: «más buena que un pedazo de pan», ¡igual que en castellano!",
           words: [
             ["ez dago", "no hay|no está"],
             ["ogirik", "pan", "con «no hay»: ez dago ogirik"],
@@ -1783,6 +1883,2510 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["Pixkanaka ikasten ari naiz.", "Estoy aprendiendo poco a poco."],
             ["Laster arte!", "¡Hasta pronto!"],
             ["Aurrera, eta laster arte!", "¡Ánimo, y hasta pronto!|¡Adelante, y hasta pronto!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 17
+    {
+      id: "u17", title: "Tabernan", subtitle: "En el bar", color: "#b45309", beta: true,
+      tip: `**Pedir:** *nahi dut* (quiero) o, más educado, *nahi nuke* (querría):
+- *Kafe bat nahi nuke, mesedez.*
+- *Zer hartuko duzu?* — ¿Qué vas a tomar?
+- *Garagardo bat hartuko dut.* — Tomaré una cerveza.
+
+**Uno o varios:** con plural, el verbo cambia: *pintxo bat hartuko **dut*** → *bi pintxo hartuko **ditut***.
+
+**Pagar:** *Kontua, mesedez* (la cuenta, por favor) · *Zenbat da?* (¿cuánto es?) · *txartelez* (con tarjeta) · *eskudirutan* (en efectivo).`,
+      recap: {
+        points: [
+          ["Kafe bat nahi nuke.", "*Nahi nuke* (querría) es más educado que *nahi dut* (quiero)."],
+          ["Zer hartuko duzu?", "Para pedir: *hartuko dut* (tomaré), *hartuko duzu?* (¿tomarás?)."],
+          ["pintxo bat hartuko dut · bi pintxo hartuko ditut", "Con varias cosas, *dut* pasa a *ditut*."],
+          ["Kontua, mesedez. Zenbat da?", "La cuenta, por favor. ¿Cuánto es?"],
+          ["txartelez · eskudirutan", "Con tarjeta · en efectivo."]
+        ],
+        words: ["u17l1:w1", "u17l1:w2", "u17l2:w1", "u17l2:w2", "u17l3:w1", "u17l3:w2", "u17l4:w1", "u17l4:w2"],
+        phrases: ["u17l1:s1", "u17l2:s1", "u17l3:s1", "u17l4:s1", "u17l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u17l1", title: "Zer hartuko duzu?", es: "¿Qué vas a tomar?",
+          fact: "El *zurito* es un vaso pequeño de cerveza, muy de Bizkaia y Gipuzkoa. Ir de bar en bar con la cuadrilla tomando zuritos o vinos se llama *txikiteo*.",
+          words: [
+            ["garagardoa", "cerveza|la cerveza"],
+            ["ardo beltza", "vino tinto|el vino tinto"],
+            ["ura", "agua|el agua"],
+            ["zuritoa", "zurito|el zurito", "vaso pequeño de cerveza"],
+            ["kafesnea", "café con leche|el café con leche"],
+            ["hartuko dut", "tomaré|voy a tomar"]
+          ],
+          sentences: [
+            ["Zer hartuko duzu?", "¿Qué vas a tomar?|¿Qué tomarás?|¿Qué va a tomar?"],
+            ["Garagardo bat, mesedez.", "Una cerveza, por favor."],
+            ["Nik kafesne bat hartuko dut.", "Yo tomaré un café con leche.|Yo voy a tomar un café con leche."],
+            ["Ur botila bat nahi nuke.", "Querría una botella de agua.|Quisiera una botella de agua."],
+            ["Bi zurito eta ardo beltz bat.", "Dos zuritos y un vino tinto."]
+          ]
+        },
+        {
+          id: "u17l2", title: "Pintxoak", es: "Los pinchos",
+          fact: "La *gilda* (guindilla, anchoa y aceituna) nació en Donostia en los años cuarenta. Le pusieron el nombre de la película *Gilda*, de Rita Hayworth: «verde, salada y un poco picante».",
+          words: [
+            ["pintxoa", "pincho|el pincho"],
+            ["tortilla", "tortilla|la tortilla"],
+            ["gilda", "gilda|la gilda", "guindilla, anchoa y aceituna"],
+            ["beroa", "caliente"],
+            ["zein?", "¿cuál?|¿qué?"],
+            ["goxoa", "rico|rica|sabroso|sabrosa"]
+          ],
+          sentences: [
+            ["Zein pintxo nahi duzu?", "¿Qué pincho quieres?|¿Cuál pincho quieres?"],
+            ["Tortilla pintxo bat, mesedez.", "Un pincho de tortilla, por favor."],
+            ["Hau beroa da?", "¿Esto se come caliente?|¿Esto se toma caliente?|¿Esto se sirve caliente?|¿Esto es caliente?"],
+            ["Gilda hau oso goxoa da.", "Esta gilda está muy rica.|Esta gilda es muy rica."],
+            ["Bi pintxo hartuko ditut.", "Tomaré dos pinchos.|Voy a tomar dos pinchos."]
+          ]
+        },
+        {
+          id: "u17l3", title: "Kontua, mesedez", es: "La cuenta, por favor",
+          fact: "En muchos bares de pintxos se paga al final: dices al camarero lo que has tomado y te cobra. ¡Funciona gracias a la confianza!",
+          words: [
+            ["kontua", "la cuenta|cuenta"],
+            ["zenbat da?", "¿cuánto es?"],
+            ["guztira", "en total"],
+            ["txartelez", "con tarjeta"],
+            ["eskudirutan", "en efectivo"],
+            ["ordaindu", "pagar"]
+          ],
+          sentences: [
+            ["Kontua, mesedez.", "La cuenta, por favor."],
+            ["Zenbat da guztira?", "¿Cuánto es en total?"],
+            ["Txartelez ordain dezaket?", "¿Puedo pagar con tarjeta?"],
+            ["Eskudirutan ordainduko dut.", "Pagaré en efectivo.|Voy a pagar en efectivo."],
+            ["Hamabi euro dira.", "Son doce euros."]
+          ]
+        },
+        {
+          id: "u17l4", title: "Mahai bat", es: "Una mesa",
+          fact: "Antes de comer se dice *On egin!*: ¡que aproveche! Y quien está a la mesa responde *Baita zuri ere!* (¡igualmente!).",
+          words: [
+            ["mahaia", "mesa|la mesa"],
+            ["erreserba", "reserva|la reserva"],
+            ["lehenengo platera", "primer plato|el primer plato"],
+            ["bigarren platera", "segundo plato|el segundo plato"],
+            ["postrea", "postre|el postre"],
+            ["eguneko menua", "menú del día|el menú del día"]
+          ],
+          sentences: [
+            ["Bi lagunentzako mahaia nahi nuke.", "Querría una mesa para dos personas.|Quisiera una mesa para dos personas.|Querría una mesa para dos."],
+            ["Erreserba bat dut.|Erreserba bat daukat.", "Tengo una reserva."],
+            ["Eguneko menua hartuko dugu.", "Tomaremos el menú del día.|Vamos a tomar el menú del día."],
+            ["Zer dago postrerako?", "¿Qué hay de postre?"],
+            ["On egin!", "¡Que aproveche!|¡Buen provecho!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 18
+    {
+      id: "u18", title: "Lagunekin", subtitle: "Quedar con amigos", color: "#0e7490", beta: true,
+      tip: `**Nosotros en futuro:** *-ko gara* / *-ko dugu*:
+- *geratuko gara* (quedaremos) · *joango gara* (iremos)
+- *afalduko dugu* (cenaremos) · *ikusiko dugu* (veremos)
+
+**Invitar:** *…etorri nahi duzu?* (¿quieres venir…?) · *…-ko gogoa dut* (tengo ganas de…).
+
+**Decir que no, con cariño:** *Gaur ezin dut* (hoy no puedo) · *Beste egun batean?* (¿otro día?) · *Hurrengoan bai!* (¡la próxima sí!).`,
+      recap: {
+        points: [
+          ["Zer ordutan geratuko gara?", "*Geratu* es quedar; en futuro con «nosotros»: *geratuko gara*."],
+          ["Zinemara etorri nahi duzu?", "Invitar: *…etorri nahi duzu?*, ¿quieres venir…?"],
+          ["Gaur ezin dut, lanpetuta nago.", "*Ezin dut*: no puedo. *Lanpetuta*: ocupado/a."],
+          ["Larunbatean mendira joango gara.", "*Joango gara*: iremos. *-ra* marca adónde: *mendira*, *hondartzara*."],
+          ["Ondo pasatu!", "¡Pásalo bien! Para despedirse antes de un plan."]
+        ],
+        words: ["u18l1:w1", "u18l1:w2", "u18l2:w1", "u18l2:w2", "u18l3:w1", "u18l3:w2", "u18l4:w1", "u18l4:w2"],
+        phrases: ["u18l1:s1", "u18l2:s1", "u18l3:s1", "u18l4:s1", "u18l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u18l1", title: "Geratuko gara?", es: "¿Quedamos?",
+          fact: "La *kuadrilla* (cuadrilla) es el grupo de amigos de toda la vida: en Euskal Herria suele formarse de niños y dura décadas.",
+          words: [
+            ["geratu", "quedar"],
+            ["gaur arratsaldean", "esta tarde"],
+            ["zer ordutan?", "¿a qué hora?"],
+            ["elkarrekin", "juntos|juntas"],
+            ["ados", "de acuerdo|vale"],
+            ["kuadrilla", "cuadrilla|la cuadrilla", "grupo de amigos"]
+          ],
+          sentences: [
+            ["Gaur arratsaldean geratuko gara?", "¿Quedamos esta tarde?|¿Quedaremos esta tarde?"],
+            ["Zer ordutan geratuko gara?", "¿A qué hora quedamos?|¿A qué hora quedaremos?"],
+            ["Zortzietan plazan.", "A las ocho en la plaza."],
+            ["Ados, gero arte!", "¡De acuerdo, hasta luego!|¡Vale, hasta luego!"],
+            ["Kuadrillarekin afalduko dugu.", "Cenaremos con la cuadrilla.|Vamos a cenar con la cuadrilla."]
+          ]
+        },
+        {
+          id: "u18l2", title: "Zinemara?", es: "¿Al cine?",
+          fact: "El Festival de Cine de San Sebastián (*Donostiako Zinemaldia*) se celebra cada septiembre desde 1953.",
+          words: [
+            ["zinema", "cine|el cine"],
+            ["filma", "película|la película"],
+            ["kontzertua", "concierto|el concierto"],
+            ["sarrera", "entrada|la entrada"],
+            ["etorri nahi duzu?", "¿quieres venir?"],
+            ["gogoa dut", "tengo ganas", "…-ko gogoa dut"]
+          ],
+          sentences: [
+            ["Zinemara etorri nahi duzu?", "¿Quieres venir al cine?"],
+            ["Bai, gogo handia dut.", "Sí, tengo muchas ganas."],
+            ["Sarrerak erosiko ditut.", "Compraré las entradas.|Voy a comprar las entradas."],
+            ["Filma zortzi eta erdietan hasten da.", "La película empieza a las ocho y media."],
+            ["Kontzertua oso ona izan da.", "El concierto ha sido muy bueno."]
+          ]
+        },
+        {
+          id: "u18l3", title: "Gaur ezin dut", es: "Hoy no puedo",
+          fact: "*Agian* y *beharbada* significan «quizás». En Iparralde *agian* también expresa deseo: *Agian!*, «¡ojalá!».",
+          words: [
+            ["ezin dut", "no puedo"],
+            ["beste egun batean", "otro día"],
+            ["lanpetuta", "ocupado|ocupada"],
+            ["berandu", "tarde"],
+            ["agian", "quizás|a lo mejor|tal vez"],
+            ["hurrengoan", "la próxima vez"]
+          ],
+          sentences: [
+            ["Gaur ezin dut, lanpetuta nago.", "Hoy no puedo, estoy ocupado.|Hoy no puedo, estoy ocupada."],
+            ["Beste egun batean?", "¿Otro día?"],
+            ["Agian bihar.", "Quizás mañana.|A lo mejor mañana.|Tal vez mañana."],
+            ["Barkatu, berandu iritsiko naiz.", "Perdona, llegaré tarde.|Perdón, llegaré tarde.|Perdona, voy a llegar tarde."],
+            ["Hurrengoan bai!", "¡La próxima vez sí!|¡La próxima sí!"]
+          ]
+        },
+        {
+          id: "u18l4", title: "Asteburuko plana", es: "El plan del fin de semana",
+          fact: "Un plan muy vasco de domingo: subir al monte por la mañana y bajar a comer al pueblo. Muchas cimas tienen un buzón montañero donde se dejan tarjetas.",
+          words: [
+            ["mendira", "al monte"],
+            ["hondartzara", "a la playa"],
+            ["txangoa", "excursión|la excursión"],
+            ["autoz", "en coche"],
+            ["goizean goiz", "temprano por la mañana|por la mañana temprano"],
+            ["ondo pasatu", "pásalo bien|que lo pases bien|pasarlo bien"]
+          ],
+          sentences: [
+            ["Larunbatean mendira joango gara.", "El sábado iremos al monte.|El sábado vamos a ir al monte."],
+            ["Goizean goiz aterako gara.", "Saldremos temprano por la mañana.|Saldremos por la mañana temprano."],
+            ["Autoz joango gara.", "Iremos en coche.|Vamos a ir en coche."],
+            ["Zu ere etorriko zara?", "¿Tú también vendrás?|¿Vendrás tú también?"],
+            ["Ondo pasatu!", "¡Pásalo bien!|¡Que lo pases bien!|¡Pasadlo bien!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 19
+    {
+      id: "u19", title: "Iritziak", subtitle: "Dar tu opinión", color: "#4d7c0f", beta: true,
+      tip: `**Opinar:**
+- *Nire ustez…* — en mi opinión…
+- *…-(e)la uste dut* — creo que…: *ona **da*** → *ona **dela** uste dut* (creo que es bueno).
+- *Zer uste duzu?* — ¿qué crees?
+
+**Acuerdo y desacuerdo:** *ados nago* (estoy de acuerdo) · *ez nago ados* · *arrazoia duzu* (tienes razón).
+
+**Por qué:** *zergatik?* (¿por qué?) → *…-lako* (porque): *garestia **da*** → *garestia **delako*** (porque es caro).
+
+**Comparar:** *-ago* = más: *merke* → *merkeago* (más barato), *azkar* → *azkarrago* (más rápido). *Hobea*: mejor.`,
+      recap: {
+        points: [
+          ["Nire ustez, filma ona da.", "*Nire ustez*: en mi opinión."],
+          ["Ona dela uste dut.", "Creo que…: el verbo se vuelve *-(e)la*: *da* → *dela*."],
+          ["Ez nago ados. Arrazoia duzu.", "No estoy de acuerdo · Tienes razón."],
+          ["Garestia delako.", "Porque: *-lako*. *Da* → *delako*."],
+          ["merkeago · azkarrago · hobea", "Comparar: *-ago* (más…). *Hobea* es «mejor»."]
+        ],
+        words: ["u19l1:w1", "u19l1:w2", "u19l2:w1", "u19l2:w2", "u19l3:w1", "u19l3:w2", "u19l4:w1", "u19l4:w2"],
+        phrases: ["u19l1:s1", "u19l2:s1", "u19l3:s1", "u19l4:s1", "u19l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u19l1", title: "Nire ustez", es: "En mi opinión",
+          fact: "En euskera la opinión va antes del verbo «creer»: *ona dela uste dut* es, palabra por palabra, «que es bueno creo».",
+          words: [
+            ["uste dut", "creo|pienso"],
+            ["nire ustez", "en mi opinión|a mi parecer"],
+            ["ona", "bueno|buena"],
+            ["txarra", "malo|mala"],
+            ["interesgarria", "interesante"],
+            ["aspergarria", "aburrido|aburrida"]
+          ],
+          sentences: [
+            ["Nire ustez, filma ona da.", "En mi opinión, la película es buena.|A mi parecer, la película es buena."],
+            ["Liburu hau oso interesgarria da.", "Este libro es muy interesante."],
+            ["Ona dela uste dut.", "Creo que es bueno.|Creo que es buena.|Pienso que es bueno.|Pienso que es buena."],
+            ["Aspergarria dela uste dut.", "Creo que es aburrido.|Creo que es aburrida.|Pienso que es aburrido."],
+            ["Zer uste duzu?", "¿Qué crees?|¿Qué piensas?|¿Tú qué piensas?"]
+          ]
+        },
+        {
+          id: "u19l2", title: "Ados nago", es: "Estoy de acuerdo",
+          fact: "De *ados* salen *adostu* (ponerse de acuerdo) y *adostasuna* (acuerdo, consenso).",
+          words: [
+            ["ados nago", "estoy de acuerdo"],
+            ["ez nago ados", "no estoy de acuerdo"],
+            ["arrazoia duzu", "tienes razón"],
+            ["noski", "claro|por supuesto"],
+            ["egia da", "es verdad|es cierto"],
+            ["baina", "pero"]
+          ],
+          sentences: [
+            ["Zurekin ados nago.", "Estoy de acuerdo contigo.|Estoy de acuerdo con usted."],
+            ["Ez nago ados.", "No estoy de acuerdo."],
+            ["Arrazoia duzu.", "Tienes razón.|Tiene razón."],
+            ["Egia da, baina garestia da.", "Es verdad, pero es caro.|Es cierto, pero es caro.|Es verdad, pero es cara."],
+            ["Noski, zergatik ez?", "Claro, ¿por qué no?|Por supuesto, ¿por qué no?"]
+          ]
+        },
+        {
+          id: "u19l3", title: "Zergatik?", es: "¿Por qué?",
+          fact: "*Zergatik* (¿por qué?) es literalmente «por qué cosa»: *zer* (qué) + *-gatik* (por).",
+          words: [
+            ["zergatik?", "¿por qué?"],
+            ["delako", "porque es|porque está"],
+            ["garestia", "caro|cara"],
+            ["merkea", "barato|barata"],
+            ["erraza", "fácil"],
+            ["zaila", "difícil"]
+          ],
+          sentences: [
+            ["Zergatik ez zaizu gustatzen?", "¿Por qué no te gusta?"],
+            ["Garestia delako.", "Porque es caro.|Porque es cara."],
+            ["Euskara ez da hain zaila.", "El euskera no es tan difícil."],
+            ["Hau merkeagoa da.", "Esto es más barato.|Este es más barato.|Esta es más barata."],
+            ["Tren hau hobea da, azkarragoa delako.", "Este tren es mejor, porque es más rápido."]
+          ]
+        },
+        {
+          id: "u19l4", title: "Alde ala aurka?", es: "¿A favor o en contra?",
+          fact: "En euskera, *alde* (a favor) y *aurka* (en contra) van detrás de lo que se apoya: *zure alde*, «a tu favor».",
+          words: [
+            ["alde", "a favor", "…-ren alde"],
+            ["aurka", "en contra", "…-ren aurka"],
+            ["arazoa", "problema|el problema"],
+            ["irtenbidea", "solución|la solución"],
+            ["garrantzitsua", "importante"],
+            ["beharbada", "quizás|tal vez"]
+          ],
+          sentences: [
+            ["Ideia horren alde nago.", "Estoy a favor de esa idea."],
+            ["Ni aurka nago.|Ni kontra nago.", "Yo estoy en contra."],
+            ["Hori ez da arazoa.", "Eso no es un problema.|Eso no es problema."],
+            ["Oso garrantzitsua da.", "Es muy importante."],
+            ["Beharbada arrazoia duzu.", "Quizás tienes razón.|Tal vez tienes razón.|Quizás tengas razón."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 20
+    {
+      id: "u20", title: "Sentimenduak", subtitle: "Emociones", color: "#be185d", beta: true,
+      tip: `**Cómo estás:** *nago* + adjetivo: *pozik nago* (estoy contento/a), *nekatuta nago* (estoy cansado/a).
+
+**Lo que tienes:** muchas sensaciones van con *dut* (tengo): *gosea dut* (tengo hambre), *egarria dut* (tengo sed), *beldurra dut* (tengo miedo), *logura dut* (tengo sueño).
+
+**Querer a alguien:** *maite zaitut* (te quiero) · *maite dut* (lo quiero, me encanta).
+
+**Animar:** *Animo!* · *Ez kezkatu* (no te preocupes) · *Zorte on!* (¡buena suerte!).`,
+      recap: {
+        points: [
+          ["Gaur oso pozik nago.", "Estados: adjetivo + *nago*."],
+          ["Gosea dut. Beldurra dut.", "Hambre, sed, miedo, sueño… se «tienen»: *dut*."],
+          ["Maite zaitut.", "Te quiero."],
+          ["Ez kezkatu, ondo aterako da.", "No te preocupes, saldrá bien."],
+          ["Sentitzen dut.", "Lo siento."]
+        ],
+        words: ["u20l1:w1", "u20l1:w2", "u20l2:w1", "u20l2:w2", "u20l3:w1", "u20l3:w2", "u20l4:w1", "u20l4:w2"],
+        phrases: ["u20l1:s1", "u20l2:s1", "u20l3:s1", "u20l4:s1", "u20l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u20l1", title: "Nola zaude?", es: "¿Cómo estás?",
+          fact: "*Pozik* viene de *poza* (alegría) con *-ik*. Igual se forman *bizirik* (vivo) o *isilik* (callado).",
+          words: [
+            ["pozik", "contento|contenta|feliz"],
+            ["triste", "triste"],
+            ["haserre", "enfadado|enfadada"],
+            ["nekatuta", "cansado|cansada"],
+            ["urduri", "nervioso|nerviosa"],
+            ["lasai", "tranquilo|tranquila"]
+          ],
+          sentences: [
+            ["Gaur oso pozik nago.", "Hoy estoy muy contento.|Hoy estoy muy contenta.|Hoy estoy muy feliz."],
+            ["Zergatik zaude triste?", "¿Por qué estás triste?"],
+            ["Nekatuta nago.", "Estoy cansado.|Estoy cansada."],
+            ["Urduri nago azterketagatik.", "Estoy nervioso por el examen.|Estoy nerviosa por el examen."],
+            ["Lasai, dena ondo dago.", "Tranquilo, todo está bien.|Tranquila, todo está bien.|Tranquilo, todo va bien."]
+          ]
+        },
+        {
+          id: "u20l2", title: "Gosea dut", es: "Tengo hambre",
+          fact: "*Logura* (sueño, ganas de dormir) es distinto de *ametsa* (el sueño que tienes mientras duermes).",
+          words: [
+            ["beldurra", "miedo|el miedo"],
+            ["lotsa", "vergüenza|la vergüenza"],
+            ["gosea", "hambre|el hambre"],
+            ["egarria", "sed|la sed"],
+            ["logura", "sueño|el sueño", "ganas de dormir"],
+            ["ohera", "a la cama"]
+          ],
+          sentences: [
+            ["Beldurra dut.", "Tengo miedo."],
+            ["Gosea dut, jan dezagun!", "Tengo hambre, ¡comamos!|Tengo hambre, ¡vamos a comer!"],
+            ["Egarria dut.|Egarria daukat.", "Tengo sed."],
+            ["Logura dut, ohera noa.", "Tengo sueño, me voy a la cama.|Tengo sueño, voy a la cama."],
+            ["Lotsa ematen dit.", "Me da vergüenza."]
+          ]
+        },
+        {
+          id: "u20l3", title: "Maite zaitut", es: "Te quiero",
+          fact: "*Maitea* significa «querido/a», y también se usa para hablar con cariño: *Kaixo, maitea!*",
+          words: [
+            ["maite zaitut", "te quiero"],
+            ["maite dut", "lo quiero|la quiero|me encanta"],
+            ["lagun mina", "mejor amigo|mejor amiga|amigo íntimo|amiga íntima"],
+            ["bihotza", "corazón|el corazón"],
+            ["poza", "alegría|la alegría"],
+            ["musu", "beso|un beso"]
+          ],
+          sentences: [
+            ["Maite zaitut.", "Te quiero."],
+            ["Euskara maite dut.", "Me encanta el euskera.|Amo el euskera."],
+            ["Ane nire lagun mina da.", "Ane es mi mejor amiga.|Ane es mi amiga íntima."],
+            ["Musu handi bat!", "¡Un beso grande!|¡Un gran beso!|¡Un besazo!"],
+            ["Zer poza!", "¡Qué alegría!"]
+          ]
+        },
+        {
+          id: "u20l4", title: "Animo!", es: "¡Ánimo!",
+          fact: "*Zorionak* sirve para felicitar de todo: cumpleaños, una boda, un aprobado… *Zorte on* es «buena suerte».",
+          words: [
+            ["animo", "ánimo"],
+            ["ez kezkatu", "no te preocupes|no se preocupe"],
+            ["zorte on", "buena suerte"],
+            ["sentitzen dut", "lo siento"],
+            ["laguntza", "ayuda|la ayuda"],
+            ["ulertzen dut", "entiendo|lo entiendo|te entiendo"]
+          ],
+          sentences: [
+            ["Animo, zu gai zara!", "¡Ánimo, tú puedes!|¡Ánimo, eres capaz!"],
+            ["Ez kezkatu, ondo aterako da.", "No te preocupes, saldrá bien."],
+            ["Benetan sentitzen dut.", "Lo siento de verdad.|Lo siento mucho."],
+            ["Laguntza behar duzu?", "¿Necesitas ayuda?"],
+            ["Zorte on azterketan!", "¡Buena suerte en el examen!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 21
+    {
+      id: "u21", title: "Barkatu!", subtitle: "Disculpas, favores y quejas", color: "#475569", beta: true,
+      tip: `**Disculparse:** *Barkatu* (perdón, perdona) · *nire errua da* (es culpa mía) · *Ez da ezer* (no es nada, no pasa nada).
+
+**Pedir un favor:** *…dezakezu, mesedez?* (¿puedes…, por favor?): *leihoa ireki dezakezu?* (¿puedes abrir la ventana?).
+
+**Quejarse:** *-egi* = demasiado: *hotz* → *hotzegi* (demasiado frío), *garesti* → *garestiegi*. *Ez dabil*: no funciona.
+
+**Agradecer:** *Mila esker!* · respuesta: *Ez horregatik!* (¡de nada!).`,
+      recap: {
+        points: [
+          ["Barkatu, nire errua da.", "Perdona, es culpa mía."],
+          ["Leihoa ireki dezakezu, mesedez?", "¿Puedes…?: *…dezakezu?*"],
+          ["Zopa hotzegi dago.", "*-egi*: demasiado. *Hotzegi*: demasiado frío."],
+          ["Berogailua ez dabil.", "*Ez dabil*: no funciona."],
+          ["Mila esker! — Ez horregatik!", "¡Mil gracias! — ¡De nada!"]
+        ],
+        words: ["u21l1:w1", "u21l1:w2", "u21l2:w1", "u21l2:w2", "u21l3:w1", "u21l3:w2", "u21l4:w1", "u21l4:w2"],
+        phrases: ["u21l1:s1", "u21l2:s1", "u21l3:s1", "u21l4:s1", "u21l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u21l1", title: "Barkatu", es: "Perdón",
+          fact: "*Barkatu* sirve para pedir perdón y también para llamar la atención con educación: *Barkatu, non dago geltokia?*",
+          words: [
+            ["barkatu", "perdón|perdona|disculpa"],
+            ["errua", "la culpa|culpa"],
+            ["nire errua da", "es culpa mía|es mi culpa"],
+            ["ez da ezer", "no es nada|no pasa nada"],
+            ["berriro", "otra vez|de nuevo"],
+            ["ez dut ulertzen", "no entiendo|no lo entiendo"]
+          ],
+          sentences: [
+            ["Barkatu, nire errua da.", "Perdona, es culpa mía.|Perdón, es mi culpa.|Perdona, es mi culpa."],
+            ["Ez da ezer, lasai.", "No es nada, tranquilo.|No pasa nada, tranquilo.|No pasa nada, tranquila."],
+            ["Barkatu berandu iristeagatik.", "Perdona por llegar tarde.|Perdón por llegar tarde."],
+            ["Ez da berriro gertatuko.", "No volverá a pasar.|No volverá a ocurrir."],
+            ["Barkatu, ez dut ulertzen.", "Perdona, no entiendo.|Perdón, no lo entiendo.|Perdona, no lo entiendo."]
+          ]
+        },
+        {
+          id: "u21l2", title: "Mesede bat", es: "Un favor",
+          fact: "*Mesedez* (por favor) viene de *mesede* (favor): literalmente «por favor», igual que en castellano.",
+          words: [
+            ["mesede bat", "un favor"],
+            ["lagundu", "ayudar"],
+            ["dezakezu?", "¿puedes?", "…dezakezu, mesedez?"],
+            ["ireki", "abrir"],
+            ["itxi", "cerrar"],
+            ["pozik", "encantado|encantada|con mucho gusto"]
+          ],
+          sentences: [
+            ["Mesede bat egingo didazu?", "¿Me haces un favor?|¿Me harás un favor?"],
+            ["Leihoa ireki dezakezu, mesedez?", "¿Puedes abrir la ventana, por favor?"],
+            ["Atea itxi dezakezu?", "¿Puedes cerrar la puerta?"],
+            ["Lagundu didazu, mila esker!", "Me has ayudado, ¡mil gracias!"],
+            ["Noski, pozik!", "¡Claro, encantado!|¡Claro, encantada!|¡Claro, con mucho gusto!"]
+          ]
+        },
+        {
+          id: "u21l3", title: "Kexak", es: "Quejas",
+          fact: "*-egi* (demasiado) se añade a casi cualquier adjetivo: *handiegi* (demasiado grande), *txikiegi* (demasiado pequeño), *beranduegi* (demasiado tarde).",
+          words: [
+            ["ez dabil", "no funciona"],
+            ["hotzegi", "demasiado frío|demasiado fría"],
+            ["garestiegi", "demasiado caro|demasiado cara"],
+            ["zarata", "ruido|el ruido"],
+            ["konpondu", "arreglar"],
+            ["gehiegi", "demasiado|demasiados|demasiadas"]
+          ],
+          sentences: [
+            ["Berogailua ez dabil.", "La calefacción no funciona."],
+            ["Zopa hotzegi dago.", "La sopa está demasiado fría."],
+            ["Zarata gehiegi dago.", "Hay demasiado ruido."],
+            ["Noiz konponduko duzue?", "¿Cuándo lo arreglaréis?|¿Cuándo lo vais a arreglar?|¿Cuándo lo arreglarán?"],
+            ["Hau garestiegia da.", "Esto es demasiado caro.|Esto es demasiado cara."]
+          ]
+        },
+        {
+          id: "u21l4", title: "Mila esker!", es: "¡Mil gracias!",
+          fact: "*Jatorra* es una palabra muy querida: alguien majo, auténtico, buena gente. *Oso jatorra da!*",
+          words: [
+            ["mila esker", "mil gracias|muchas gracias"],
+            ["ez horregatik", "de nada|no hay de qué"],
+            ["jatorra", "majo|maja|amable"],
+            ["eskertzen dut", "lo agradezco|te lo agradezco"],
+            ["lagungarria", "útil|de gran ayuda"],
+            ["benetan", "de verdad|realmente"]
+          ],
+          sentences: [
+            ["Mila esker laguntzagatik.", "Mil gracias por la ayuda.|Muchas gracias por la ayuda.|Mil gracias por tu ayuda."],
+            ["Ez horregatik!", "¡De nada!|¡No hay de qué!"],
+            ["Oso jatorra zara.", "Eres muy majo.|Eres muy maja.|Eres muy amable."],
+            ["Benetan eskertzen dut.", "Te lo agradezco de verdad.|Lo agradezco de verdad."],
+            ["Zure laguntza oso lagungarria izan da.", "Tu ayuda ha sido muy útil."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 22
+    {
+      id: "u22", title: "Bidaiak", subtitle: "De viaje", color: "#1d4ed8", beta: true,
+      tip: `**Adónde, desde dónde, hasta dónde:**
+- *-ra* (a): *Donostiara*, *Bilbora*; tras consonante, *-era*: *Gasteizera*.
+- *-tik* (desde, de): *Bilbotik*, *hemendik* (desde aquí); tras consonante, *-etik*: *Gasteizetik*.
+- *-raino* (hasta): *Donostiaraino*.
+
+**Cómo:** *-z*: *trenez* (en tren), *autoz* (en coche), *hegazkinez* (en avión), *oinez* (a pie).
+
+**Lejos o cerca:** *urrun* · *gertu*.`,
+      recap: {
+        points: [
+          ["Txartel bat Donostiara, mesedez.", "*-ra*: a (destino)."],
+          ["Bilbotik Gasteizera ordubete da.", "*-tik*: desde. Tras consonante, *-era* y *-etik*."],
+          ["Donostiaraino joango gara.", "*-raino*: hasta."],
+          ["trenez · autoz · hegazkinez · oinez", "Medio de transporte: *-z*."],
+          ["Bidaia on!", "¡Buen viaje!"]
+        ],
+        words: ["u22l1:w1", "u22l1:w2", "u22l2:w1", "u22l2:w2", "u22l3:w1", "u22l3:w2", "u22l4:w1", "u22l4:w2"],
+        phrases: ["u22l1:s1", "u22l2:s1", "u22l3:s1", "u22l4:s1", "u22l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u22l1", title: "Trenez", es: "En tren",
+          fact: "El *Topo* de Euskotren une Donostia con Hendaia: un tren de cercanías que cruza la muga entre Gipuzkoa y Lapurdi.",
+          words: [
+            ["trena", "tren|el tren"],
+            ["geltokia", "estación|la estación"],
+            ["txartela", "billete|el billete"],
+            ["joan-etorria", "ida y vuelta"],
+            ["nasa", "andén|el andén"],
+            ["irteera", "salida|la salida"]
+          ],
+          sentences: [
+            ["Txartel bat Donostiara, mesedez.", "Un billete a Donostia, por favor.|Un billete a San Sebastián, por favor."],
+            ["Joan-etorria nahi dut.", "Quiero ida y vuelta.|Quiero un billete de ida y vuelta."],
+            ["Zein nasatatik irteten da trena?", "¿De qué andén sale el tren?"],
+            ["Trena hamarretan irteten da.", "El tren sale a las diez."],
+            ["Geltokia hemendik gertu dago.", "La estación está cerca de aquí."]
+          ]
+        },
+        {
+          id: "u22l2", title: "Hegazkinez", es: "En avión",
+          fact: "El aeropuerto de Bilbao está en Loiu, y su terminal blanca, con forma de pájaro, es obra de Santiago Calatrava.",
+          words: [
+            ["hegazkina", "avión|el avión"],
+            ["aireportua", "aeropuerto|el aeropuerto"],
+            ["maleta", "maleta|la maleta"],
+            ["pasaportea", "pasaporte|el pasaporte"],
+            ["hegaldia", "vuelo|el vuelo"],
+            ["atzeratuta", "retrasado|con retraso"]
+          ],
+          sentences: [
+            ["Hegaldia atzeratuta dago.", "El vuelo está retrasado.|El vuelo va con retraso."],
+            ["Nire maleta non dago?", "¿Dónde está mi maleta?"],
+            ["Pasaportea, mesedez.", "El pasaporte, por favor."],
+            ["Aireportura autobusez joango naiz.", "Iré al aeropuerto en autobús.|Voy a ir al aeropuerto en autobús."],
+            ["Hegazkina Bilbotik Parisera doa.", "El avión va de Bilbao a París."]
+          ]
+        },
+        {
+          id: "u22l3", title: "Nondik nora?", es: "¿De dónde a dónde?",
+          fact: "*Nondik nora?* (¿de dónde a dónde?) también se usa para preguntar «¿y eso a qué viene?».",
+          words: [
+            ["hemendik", "desde aquí|de aquí"],
+            ["hara", "allí|hacia allí", "a ese lugar"],
+            ["arte", "hasta"],
+            ["urrun", "lejos"],
+            ["gertu", "cerca"],
+            ["kilometro", "kilómetros|kilómetro"]
+          ],
+          sentences: [
+            ["Bilbotik Gasteizera ordubete da.", "De Bilbao a Vitoria es una hora.|De Bilbao a Gasteiz es una hora.|De Bilbao a Vitoria hay una hora."],
+            ["Hemendik urrun dago?", "¿Está lejos de aquí?"],
+            ["Ez, oso gertu dago.", "No, está muy cerca."],
+            ["Donostiaraino joango gara.", "Iremos hasta Donostia.|Iremos hasta San Sebastián.|Vamos a ir hasta Donostia."],
+            ["Berrogei kilometro dira.", "Son cuarenta kilómetros."]
+          ]
+        },
+        {
+          id: "u22l4", title: "Bidaia on!", es: "¡Buen viaje!",
+          fact: "Hay vascos por todo el mundo: en Boise (Idaho) se celebra cada cinco años el gran festival vasco *Jaialdi*.",
+          words: [
+            ["bidaia", "viaje|el viaje"],
+            ["bidaiatu", "viajar"],
+            ["atzerrira", "al extranjero"],
+            ["motxila", "mochila|la mochila"],
+            ["mapa", "mapa|el mapa"],
+            ["bidaia on!", "¡buen viaje!"]
+          ],
+          sentences: [
+            ["Udan atzerrira bidaiatuko dut.", "En verano viajaré al extranjero.|En verano voy a viajar al extranjero."],
+            ["Motxila prest daukat.", "Tengo la mochila preparada.|Tengo la mochila lista."],
+            ["Mapari begiratuko diot.", "Miraré el mapa.|Voy a mirar el mapa."],
+            ["Nola joango zara?", "¿Cómo irás?|¿Cómo vas a ir?"],
+            ["Bidaia on!", "¡Buen viaje!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 23
+    {
+      id: "u23", title: "Ahaideak", subtitle: "La familia extensa", color: "#9a3412", beta: true,
+      tip: `**De quién (genitivo):** *-en* (tras consonante) / *-ren* (tras vocal):
+- *Mikel* → *Mikel**en** autoa* (el coche de Mikel)
+- *ama* → *ama**ren** etxea* (la casa de la madre)
+- *Norena da?* — ¿De quién es? → *Nirea da* (es mío/mía) · *zurea* (tuyo/tuya).
+
+**Familia:** *aitona* y *amona* (abuelos), *osaba* e *izeba* (tíos), *lehengusua* (primo; prima: *lehengusina*), *biloba* (nieto/a).`,
+      recap: {
+        points: [
+          ["aitona · amona · osaba · izeba", "Abuelo, abuela, tío, tía."],
+          ["Auto hori Mikelena da.", "De quién: *-en* / *-ren*. *Mikelena*: el de Mikel."],
+          ["Hau amaren etxea da.", "*ama* + *-ren*: *amaren* (de la madre)."],
+          ["Norena da? — Nirea da.", "¿De quién es? — Es mío."],
+          ["Bi anai-arreba ditut.", "*Anai-arrebak*: hermanos y hermanas."]
+        ],
+        words: ["u23l1:w1", "u23l1:w2", "u23l2:w1", "u23l2:w2", "u23l3:w1", "u23l3:w2", "u23l4:w1", "u23l4:w2"],
+        phrases: ["u23l1:s1", "u23l2:s1", "u23l3:s1", "u23l4:s1", "u23l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u23l1", title: "Aitona eta amona", es: "Abuelo y abuela",
+          fact: "En euskera la hermana de una chica es *ahizpa*, pero la de un chico es *arreba*. ¡Depende de quién hable!",
+          words: [
+            ["aitona", "abuelo|el abuelo"],
+            ["amona", "abuela|la abuela"],
+            ["biloba", "nieto|nieta"],
+            ["osaba", "tío|el tío"],
+            ["izeba", "tía|la tía"],
+            ["lehengusua", "primo|el primo", "prima: lehengusina"]
+          ],
+          sentences: [
+            ["Nire amonak laurogei urte ditu.", "Mi abuela tiene ochenta años."],
+            ["Aitona herrian bizi da.", "El abuelo vive en el pueblo."],
+            ["Osaba eta izeba Gasteizen bizi dira.", "El tío y la tía viven en Vitoria.|Mis tíos viven en Vitoria.|El tío y la tía viven en Gasteiz."],
+            ["Lehengusuekin jolasten dut.", "Juego con los primos.|Juego con mis primos."],
+            ["Amonak bost biloba ditu.", "La abuela tiene cinco nietos."]
+          ]
+        },
+        {
+          id: "u23l2", title: "Norena da?", es: "¿De quién es?",
+          fact: "Los apellidos vascos suelen hablar de la casa o el lugar: *Etxeberria* es «casa nueva» y *Goikoetxea*, «la casa de arriba».",
+          words: [
+            ["norena?", "¿de quién?"],
+            ["nirea", "mío|mía|el mío|la mía"],
+            ["zurea", "tuyo|tuya|el tuyo|la tuya"],
+            ["Mikelena", "de Mikel|el de Mikel"],
+            ["amaren", "de la madre|de mi madre"],
+            ["gurea", "nuestro|nuestra"]
+          ],
+          sentences: [
+            ["Norena da liburu hau?", "¿De quién es este libro?"],
+            ["Liburua nirea da.", "El libro es mío."],
+            ["Auto hori Mikelena da.", "Ese coche es de Mikel."],
+            ["Hau amaren etxea da.", "Esta es la casa de mi madre.|Esta es la casa de la madre."],
+            ["Etxe hau gurea da.", "Esta casa es nuestra."]
+          ]
+        },
+        {
+          id: "u23l3", title: "Ezkontza", es: "La boda",
+          fact: "En las bodas vascas es tradición el *aurresku*: un baile de honor que se ofrece a los novios.",
+          words: [
+            ["senarra", "marido|el marido"],
+            ["emaztea", "esposa|la esposa|mujer"],
+            ["bikotea", "pareja|la pareja"],
+            ["ezkondu", "casarse"],
+            ["ezkontza", "boda|la boda"],
+            ["haurra", "niño|niña|bebé"]
+          ],
+          sentences: [
+            ["Nire bikotea Mikel da.", "Mi pareja es Mikel."],
+            ["Iaz ezkondu ginen.", "Nos casamos el año pasado."],
+            ["Ezkontza ekainean izango da.", "La boda será en junio."],
+            ["Haur bat izango dugu!", "¡Vamos a tener un bebé!|¡Tendremos un bebé!|¡Vamos a tener un niño!"],
+            ["Nire senarra sukaldaria da.", "Mi marido es cocinero."]
+          ]
+        },
+        {
+          id: "u23l4", title: "Familia osoa", es: "Toda la familia",
+          fact: "*Anai-arrebak* son los hermanos y hermanas juntos. Igual se dice *seme-alabak* (hijos e hijas) y *aita-amak* (padre y madre).",
+          words: [
+            ["familia osoa", "toda la familia|la familia entera"],
+            ["gurasoak", "padres|los padres"],
+            ["anai-arrebak", "hermanos|los hermanos", "chicos y chicas"],
+            ["koinatua", "cuñado|el cuñado"],
+            ["suhia", "yerno|el yerno"],
+            ["erraina", "nuera|la nuera"]
+          ],
+          sentences: [
+            ["Igandean familia osoa elkartuko da.", "El domingo se reunirá toda la familia.|El domingo se juntará toda la familia."],
+            ["Nire gurasoak Iruñean bizi dira.", "Mis padres viven en Pamplona.|Mis padres viven en Iruñea."],
+            ["Bi anai-arreba ditut.", "Tengo dos hermanos."],
+            ["Nire koinatua oso jatorra da.", "Mi cuñado es muy majo."],
+            ["Familia handia dugu.", "Tenemos una familia grande.|Tenemos una gran familia."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 24
+    {
+      id: "u24", title: "Medikuarenean", subtitle: "En el médico", color: "#dc2626", beta: true,
+      tip: `**Dónde duele:** *…-ko mina dut*: *buruko mina* (de cabeza), *eztarriko mina* (de garganta), *bizkarreko mina* (de espalda).
+Otra forma: *…-k min ematen dit* (me duele): *belaunak min ematen dit*.
+
+**Pedir cita:** *Medikuarekin hitzordua nahi nuke.*
+
+**Hay que…:** *…behar da*: *jan ondoren hartu behar da* (hay que tomarlo después de comer).
+
+**Emergencias:** el número es el **112**.`,
+      recap: {
+        points: [
+          ["Medikuarekin hitzordua nahi nuke.", "Pedir cita con el médico."],
+          ["Eztarriko mina dut.", "*…-ko mina dut*: me duele…"],
+          ["Belaunak min ematen dit.", "Otra forma: *…-k min ematen dit*."],
+          ["Jan ondoren hartu behar da.", "*Behar da*: hay que."],
+          ["Lagundu, mesedez! Deitu anbulantzia bati!", "¡Ayuda! ¡Llama a una ambulancia! (112)"]
+        ],
+        words: ["u24l1:w1", "u24l1:w2", "u24l2:w1", "u24l2:w2", "u24l3:w1", "u24l3:w2", "u24l4:w1", "u24l4:w2"],
+        phrases: ["u24l1:s1", "u24l2:s1", "u24l3:s1", "u24l4:s1", "u24l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u24l1", title: "Hitzordua", es: "La cita",
+          fact: "El centro de salud es *osasun zentroa* (también *osasun etxea*, «casa de la salud») y el hospital, *ospitalea*.",
+          words: [
+            ["medikua", "médico|el médico|médica"],
+            ["hitzordua", "cita|la cita"],
+            ["osasun zentroa", "centro de salud|el centro de salud"],
+            ["gaixorik", "enfermo|enferma"],
+            ["sukarra", "fiebre|la fiebre"],
+            ["eztula", "tos|la tos"]
+          ],
+          sentences: [
+            ["Medikuarekin hitzordua nahi nuke.", "Querría una cita con el médico.|Quisiera una cita con el médico."],
+            ["Gaixorik nago.", "Estoy enfermo.|Estoy enferma."],
+            ["Sukarra eta eztula ditut.", "Tengo fiebre y tos."],
+            ["Bihar hamarretan etor zaitezke.", "Puede venir mañana a las diez.|Puedes venir mañana a las diez."],
+            ["Osasun zentroa itxita dago.", "El centro de salud está cerrado."]
+          ]
+        },
+        {
+          id: "u24l2", title: "Non duzu mina?", es: "¿Dónde te duele?",
+          fact: "*Mina* es dolor; *min* también aparece en *lagun mina* (amigo íntimo): lo que llega muy adentro.",
+          words: [
+            ["eztarria", "garganta|la garganta"],
+            ["sabela", "tripa|vientre|barriga|la tripa"],
+            ["bizkarra", "espalda|la espalda"],
+            ["belauna", "rodilla|la rodilla"],
+            ["min ematen dit", "me duele|me hace daño"],
+            ["zorabiatuta", "mareado|mareada"]
+          ],
+          sentences: [
+            ["Non duzu mina?", "¿Dónde te duele?|¿Dónde le duele?"],
+            ["Eztarriko mina dut.", "Me duele la garganta.|Tengo dolor de garganta."],
+            ["Belaunak min ematen dit.", "Me duele la rodilla."],
+            ["Bizkarreko mina dut.", "Me duele la espalda.|Tengo dolor de espalda."],
+            ["Zorabiatuta nago.", "Estoy mareado.|Estoy mareada."]
+          ]
+        },
+        {
+          id: "u24l3", title: "Farmazian", es: "En la farmacia",
+          fact: "*Botika* (medicina) se usa muchísimo en euskera. Y *botikina* es el botiquín de casa.",
+          words: [
+            ["farmazia", "farmacia|la farmacia"],
+            ["botika", "medicina|medicamento|la medicina"],
+            ["pilula", "pastilla|la pastilla"],
+            ["errezeta", "receta|la receta"],
+            ["egunean hiru aldiz", "tres veces al día"],
+            ["jan ondoren", "después de comer"]
+          ],
+          sentences: [
+            ["Buruko minerako zerbait duzu?", "¿Tiene algo para el dolor de cabeza?|¿Tienes algo para el dolor de cabeza?"],
+            ["Hartu pilula bat egunean hiru aldiz.", "Tome una pastilla tres veces al día.|Toma una pastilla tres veces al día."],
+            ["Jan ondoren hartu behar da.", "Hay que tomarla después de comer.|Hay que tomarlo después de comer."],
+            ["Errezeta behar duzu.", "Necesitas receta.|Necesita receta."],
+            ["Zaintzako farmazia non dago?", "¿Dónde está la farmacia de guardia?"]
+          ]
+        },
+        {
+          id: "u24l4", title: "Larrialdiak", es: "Urgencias",
+          fact: "En Euskal Herria, como en toda Europa, el número de emergencias es el **112**: sirve para ambulancias, bomberos y policía.",
+          words: [
+            ["larrialdiak", "urgencias|emergencias"],
+            ["anbulantzia", "ambulancia|la ambulancia"],
+            ["ospitalea", "hospital|el hospital"],
+            ["istripua", "accidente|el accidente"],
+            ["lagundu!", "¡ayuda!|¡socorro!"],
+            ["deitu", "llamar"]
+          ],
+          sentences: [
+            ["Lagundu, mesedez!", "¡Ayuda, por favor!|¡Socorro, por favor!"],
+            ["Deitu anbulantzia bati!", "¡Llama a una ambulancia!|¡Llamad a una ambulancia!|¡Llame a una ambulancia!"],
+            ["Istripu bat egon da.", "Ha habido un accidente."],
+            ["Ospitalera eraman behar dugu.", "Tenemos que llevarlo al hospital.|Hay que llevarlo al hospital.|Tenemos que llevarla al hospital."],
+            ["Larrialdietako zenbakia 112 da.", "El número de emergencias es el 112."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 25
+    {
+      id: "u25", title: "Etxeko lanak", subtitle: "Las tareas de casa", color: "#0f766e", beta: true,
+      tip: `**Tengo que…:** verbo + *behar dut*: *garbitu behar dut* (tengo que limpiar).
+Si lo que hay que hacer es plural, *ditut*: *ontziak garbitu behar **ditut*** (tengo que fregar los platos).
+*Behar da*: hay que. *Behar dugu*: tenemos que.
+
+**Todos los días, cada semana:** *egunero* · *astero*.
+
+**Ojo:** *garbi* (limpio) y *zikin* (sucio). Repetirlo intensifica: *garbi-garbi* (limpísimo).`,
+      recap: {
+        points: [
+          ["Ontziak garbitu behar ditut.", "*Behar dut* / *ditut*: tengo que (con plural, *ditut*)."],
+          ["Zaborra atera behar da.", "*Behar da*: hay que."],
+          ["Etxea garbi-garbi dago.", "Repetir el adjetivo lo intensifica."],
+          ["Gaur zure txanda da.", "Hoy es tu turno, hoy te toca."],
+          ["egunero · astero", "Cada día · cada semana."]
+        ],
+        words: ["u25l1:w1", "u25l1:w2", "u25l2:w1", "u25l2:w2", "u25l3:w1", "u25l3:w2", "u25l4:w1", "u25l4:w2"],
+        phrases: ["u25l1:s1", "u25l2:s1", "u25l3:s1", "u25l4:s1", "u25l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u25l1", title: "Garbitu", es: "Limpiar",
+          fact: "*Garbitu* vale para limpiar y para lavar: *etxea garbitu* (limpiar la casa), *arropa garbitu* (lavar la ropa).",
+          words: [
+            ["garbitu", "limpiar|lavar"],
+            ["ontziak", "platos|los platos|la vajilla"],
+            ["arropa", "ropa|la ropa"],
+            ["garbigailua", "lavadora|la lavadora"],
+            ["xukatu", "secar"],
+            ["lisatu", "planchar"]
+          ],
+          sentences: [
+            ["Ontziak garbitu behar ditut.", "Tengo que lavar los platos.|Tengo que fregar los platos."],
+            ["Arropa garbigailuan dago.", "La ropa está en la lavadora."],
+            ["Nork lisatuko du?", "¿Quién va a planchar?|¿Quién planchará?"],
+            ["Zuk xukatu eta nik garbitu.", "Tú secas y yo lavo.|Tú secas y yo friego."],
+            ["Gaur arropa garbitu behar dut.", "Hoy tengo que lavar la ropa."]
+          ]
+        },
+        {
+          id: "u25l2", title: "Sukaldean", es: "En la cocina",
+          fact: "Las sociedades gastronómicas (*txokoak*) son clubes donde los socios cocinan y comen juntos. La más antigua de Donostia es de 1870.",
+          words: [
+            ["sukaldea", "cocina|la cocina"],
+            ["sukaldatu", "cocinar"],
+            ["janaria prestatu", "preparar la comida|hacer la comida"],
+            ["hozkailua", "nevera|frigorífico|la nevera"],
+            ["labea", "horno|el horno"],
+            ["zartagina", "sartén|la sartén"]
+          ],
+          sentences: [
+            ["Gaur nik sukaldatuko dut.", "Hoy cocinaré yo.|Hoy voy a cocinar yo."],
+            ["Esnea hozkailuan dago.", "La leche está en la nevera.|La leche está en el frigorífico."],
+            ["Oilaskoa labean dago.", "El pollo está en el horno."],
+            ["Janaria prestatu behar dugu.", "Tenemos que preparar la comida.|Tenemos que hacer la comida."],
+            ["Zartagina zikina dago.", "La sartén está sucia."]
+          ]
+        },
+        {
+          id: "u25l3", title: "Jaso zure gela!", es: "¡Recoge tu cuarto!",
+          fact: "*Ohea egin* es «hacer la cama», igual que en castellano: *ohea* es la cama.",
+          words: [
+            ["jaso", "recoger"],
+            ["zikina", "sucio|sucia"],
+            ["garbia", "limpio|limpia"],
+            ["zaborra", "basura|la basura"],
+            ["atera", "sacar"],
+            ["ohea egin", "hacer la cama"]
+          ],
+          sentences: [
+            ["Jaso zure gela!", "¡Recoge tu habitación!|¡Recoge tu cuarto!"],
+            ["Zaborra atera behar da.", "Hay que sacar la basura."],
+            ["Ohea egin dut.", "He hecho la cama."],
+            ["Etxea garbi-garbi dago.", "La casa está limpísima.|La casa está muy limpia."],
+            ["Gela hau oso zikina dago.", "Esta habitación está muy sucia."]
+          ]
+        },
+        {
+          id: "u25l4", title: "Lanak banatu", es: "Repartir las tareas",
+          fact: "En euskera no hay género gramatical: *nork* (¿quién?) sirve igual para un chico que para una chica.",
+          words: [
+            ["banatu", "repartir"],
+            ["txanda", "turno|el turno"],
+            ["astero", "cada semana|todas las semanas"],
+            ["egunero", "cada día|todos los días"],
+            ["erosketak egin", "hacer la compra"],
+            ["etxeko lanak", "tareas de casa|las tareas domésticas"]
+          ],
+          sentences: [
+            ["Etxeko lanak banatu behar ditugu.", "Tenemos que repartir las tareas de casa.|Tenemos que repartir las tareas domésticas."],
+            ["Gaur zure txanda da.", "Hoy es tu turno.|Hoy te toca a ti."],
+            ["Astero erosketak egiten ditut.", "Hago la compra cada semana.|Hago la compra todas las semanas."],
+            ["Egunero ontziak garbitzen ditugu.", "Fregamos los platos todos los días.|Lavamos los platos cada día."],
+            ["Lagunduko didazu?", "¿Me ayudas?|¿Me ayudarás?"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 26
+    {
+      id: "u26", title: "Urtaroak", subtitle: "Estaciones y tiempo", color: "#0284c7", beta: true,
+      tip: `**Estaciones** y «en…»: *udaberria* → *udaberrian*, *uda* → *udan*, *udazkena* → *udazkenean*, *negua* → *neguan*.
+
+**Tiempo:** *euria ari du* (está lloviendo) · *elurra ari du* (está nevando) · *haize handia dabil* (hace mucho viento) · *eguzkia egingo du* (hará sol).
+
+**Comparar:** *A B baino …-ago*: *Gaur atzo **baino** hotz**ago** dago* (hoy hace más frío que ayer). *Gehiago* (más), *gutxiago* (menos).`,
+      recap: {
+        points: [
+          ["udaberrian · udan · udazkenean · neguan", "Las estaciones con *-(e)an*: en primavera, verano, otoño, invierno."],
+          ["Gaur euria ari du.", "*Ari du*: está (lloviendo, nevando…)."],
+          ["Gaur atzo baino hotzago dago.", "Comparar: *…baino …-ago*."],
+          ["Hartu aterkia!", "¡Coge el paraguas!"],
+          ["Hogeita bost gradu daude.", "Hay veinticinco grados."]
+        ],
+        words: ["u26l1:w1", "u26l1:w2", "u26l2:w1", "u26l2:w2", "u26l3:w1", "u26l3:w2", "u26l4:w1", "u26l4:w2"],
+        phrases: ["u26l1:s1", "u26l2:s1", "u26l3:s1", "u26l4:s1", "u26l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u26l1", title: "Lau urtaroak", es: "Las cuatro estaciones",
+          fact: "*Udazkena* (otoño) viene de *uda* (verano) + *azken* (último): «el final del verano».",
+          words: [
+            ["udaberria", "primavera|la primavera"],
+            ["uda", "verano|el verano"],
+            ["udazkena", "otoño|el otoño"],
+            ["negua", "invierno|el invierno"],
+            ["urtaroa", "estación|la estación del año"],
+            ["gogokoena", "favorito|favorita|el favorito"]
+          ],
+          sentences: [
+            ["Udaberrian loreak ateratzen dira.", "En primavera salen las flores."],
+            ["Uda da nire urtaro gogokoena.", "El verano es mi estación favorita."],
+            ["Udazkenean hostoak erortzen dira.", "En otoño caen las hojas."],
+            ["Neguan elurra egiten du mendian.", "En invierno nieva en el monte."],
+            ["Zein da zure urtaro gogokoena?", "¿Cuál es tu estación favorita?"]
+          ]
+        },
+        {
+          id: "u26l2", title: "Euria ari du", es: "Está lloviendo",
+          fact: "La lluvia fina y constante tiene nombre vasco: *zirimiri* (en castellano, *sirimiri*).",
+          words: [
+            ["euria ari du", "está lloviendo|llueve"],
+            ["elurra", "nieve|la nieve"],
+            ["haizea", "viento|el viento"],
+            ["lainoa", "niebla|la niebla"],
+            ["ekaitza", "tormenta|la tormenta"],
+            ["aterkia", "paraguas|el paraguas"]
+          ],
+          sentences: [
+            ["Gaur euria ari du.", "Hoy está lloviendo.|Hoy llueve."],
+            ["Hartu aterkia!", "¡Coge el paraguas!|¡Toma el paraguas!|¡Llévate el paraguas!"],
+            ["Haize handia dabil.", "Hace mucho viento.|Sopla mucho viento."],
+            ["Lainoa dago mendian.", "Hay niebla en el monte."],
+            ["Ekaitza dator.", "Viene una tormenta.|Se acerca una tormenta."]
+          ]
+        },
+        {
+          id: "u26l3", title: "Hotzago", es: "Más frío",
+          fact: "Llueve más en Bilbao que en Gasteiz: la costa recibe de media bastante más lluvia que la Llanada Alavesa.",
+          words: [
+            ["hotzago", "más frío|más fría"],
+            ["beroago", "más calor|más caliente"],
+            ["baino", "que", "al comparar"],
+            ["gehiago", "más"],
+            ["gutxiago", "menos"],
+            ["berdin", "igual"]
+          ],
+          sentences: [
+            ["Gaur atzo baino hotzago dago.", "Hoy hace más frío que ayer."],
+            ["Udan neguan baino gehiago bidaiatzen dut.", "En verano viajo más que en invierno."],
+            ["Bilbon Gasteizen baino euri gehiago egiten du.", "En Bilbao llueve más que en Vitoria.|En Bilbao llueve más que en Gasteiz."],
+            ["Gaur gutxiago ari du.", "Hoy llueve menos."],
+            ["Bi hiriak berdin politak dira.", "Las dos ciudades son igual de bonitas."]
+          ]
+        },
+        {
+          id: "u26l4", title: "Graduak", es: "Los grados",
+          fact: "En verano, el viento del sur (*hego haizea*) puede subir la temperatura de golpe en la costa vasca.",
+          words: [
+            ["gradu", "grados|grado"],
+            ["tenperatura", "temperatura|la temperatura"],
+            ["eguzkia", "sol|el sol"],
+            ["hodeia", "nube|la nube"],
+            ["oskarbi", "despejado"],
+            ["iragarpena", "previsión|pronóstico|el pronóstico"]
+          ],
+          sentences: [
+            ["Hogeita bost gradu daude.", "Hay veinticinco grados.|Estamos a veinticinco grados."],
+            ["Bihar eguzkia egingo du.", "Mañana hará sol."],
+            ["Zerua oskarbi dago.", "El cielo está despejado."],
+            ["Eguraldiaren iragarpena ikusi duzu?", "¿Has visto el pronóstico del tiempo?|¿Has visto la previsión del tiempo?"],
+            ["Hodei asko daude gaur.", "Hoy hay muchas nubes."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 27
+    {
+      id: "u27", title: "Lana", subtitle: "El trabajo", color: "#57534e", beta: true,
+      tip: `**Preguntar por el trabajo:** *Zertan egiten duzu lan?* (¿en qué trabajas?) → *Irakaslea naiz* (soy profesor/a).
+
+**Trabajar:** *lan egin*: *lan egiten dut* (trabajo), *ez dut lan egiten* (no trabajo). Dónde: *ospitalean egiten dut lan*.
+
+**Cuándo:** *goizez* (por las mañanas), *arratsaldez* (por las tardes), *asteburuetan* (los fines de semana).
+
+Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermero/a), *ingeniaria* (ingeniero/a).`,
+      recap: {
+        points: [
+          ["Zertan egiten duzu lan?", "¿En qué trabajas?"],
+          ["Ospitalean egiten dut lan.", "*Lan egin*: trabajar. Dónde: *-(e)an*."],
+          ["Goizez lan egiten dut.", "*Goizez*, *arratsaldez*: por las mañanas, por las tardes."],
+          ["Hamarretan bilera dut.", "Tengo una reunión a las diez."],
+          ["Hiru hizkuntza hitz egiten ditut.", "Hablo tres idiomas."]
+        ],
+        words: ["u27l1:w1", "u27l1:w2", "u27l2:w1", "u27l2:w2", "u27l3:w1", "u27l3:w2", "u27l4:w1", "u27l4:w2"],
+        phrases: ["u27l1:s1", "u27l2:s1", "u27l3:s1", "u27l4:s1", "u27l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u27l1", title: "Zertan egiten duzu lan?", es: "¿En qué trabajas?",
+          fact: "Mondragon (Arrasate) es la cuna de uno de los grupos cooperativos más grandes del mundo, nacido en 1956. ¡Como Danok, cooperativo!",
+          words: [
+            ["lana", "trabajo|el trabajo"],
+            ["lanbidea", "profesión|la profesión|oficio"],
+            ["irakaslea", "profesor|profesora"],
+            ["erizaina", "enfermero|enfermera"],
+            ["dendaria", "dependiente|dependienta"],
+            ["ingeniaria", "ingeniero|ingeniera"]
+          ],
+          sentences: [
+            ["Zertan egiten duzu lan?", "¿En qué trabajas?|¿De qué trabajas?"],
+            ["Irakaslea naiz.", "Soy profesor.|Soy profesora."],
+            ["Ospitalean egiten dut lan.", "Trabajo en el hospital.|Trabajo en un hospital."],
+            ["Nire ahizpa erizaina da.", "Mi hermana es enfermera."],
+            ["Langabezian nago.", "Estoy en el paro.|Estoy desempleado.|Estoy desempleada."]
+          ]
+        },
+        {
+          id: "u27l2", title: "Bulegoan", es: "En la oficina",
+          fact: "*Ordenagailua* (ordenador) viene de *ordenatu* (ordenar): la máquina que pone las cosas en orden.",
+          words: [
+            ["bulegoa", "oficina|la oficina"],
+            ["bilera", "reunión|la reunión"],
+            ["ordenagailua", "ordenador|el ordenador"],
+            ["nagusia", "jefe|jefa"],
+            ["lankidea", "compañero de trabajo|compañera de trabajo"],
+            ["posta elektronikoa", "correo electrónico|el correo electrónico"]
+          ],
+          sentences: [
+            ["Hamarretan bilera dut.", "Tengo una reunión a las diez."],
+            ["Nire lankidea gaixorik dago.", "Mi compañero está enfermo.|Mi compañera está enferma."],
+            ["Ordenagailua ez dabil.", "El ordenador no funciona."],
+            ["Mezu elektroniko bat bidaliko dizut.", "Te enviaré un correo electrónico.|Te mandaré un correo."],
+            ["Nagusia bileran dago.", "El jefe está en la reunión.|La jefa está en la reunión."]
+          ]
+        },
+        {
+          id: "u27l3", title: "Lanaldia", es: "La jornada",
+          fact: "*Lanaldia* es «la jornada de trabajo»: *lan* (trabajo) + *aldi* (periodo, vez).",
+          words: [
+            ["lanaldia", "jornada|la jornada"],
+            ["goizez", "por las mañanas"],
+            ["arratsaldez", "por las tardes"],
+            ["atsedena", "descanso|el descanso"],
+            ["soldata", "sueldo|el sueldo|salario"],
+            ["lanera", "al trabajo"]
+          ],
+          sentences: [
+            ["Goizez lan egiten dut.", "Trabajo por las mañanas."],
+            ["Zortzietan joaten naiz lanera.", "Voy al trabajo a las ocho.|A las ocho voy a trabajar."],
+            ["Lanaldi osoa dut.", "Tengo jornada completa."],
+            ["Ordu biak arte atsedena dugu.", "Tenemos descanso hasta las dos."],
+            ["Asteburuetan ez dut lan egiten.", "Los fines de semana no trabajo."]
+          ]
+        },
+        {
+          id: "u27l4", title: "Lan elkarrizketa", es: "La entrevista de trabajo",
+          fact: "En muchos trabajos públicos de Euskadi se pide un nivel de euskera acreditado (los llamados *perfiles lingüísticos*).",
+          words: [
+            ["elkarrizketa", "entrevista|la entrevista"],
+            ["curriculuma", "currículum|el currículum"],
+            ["esperientzia", "experiencia|la experiencia"],
+            ["hizkuntzak", "idiomas|los idiomas"],
+            ["ikasketak", "estudios|los estudios"],
+            ["kontratua", "contrato|el contrato"]
+          ],
+          sentences: [
+            ["Bihar lan elkarrizketa bat dut.", "Mañana tengo una entrevista de trabajo."],
+            ["Zer esperientzia duzu?", "¿Qué experiencia tienes?|¿Qué experiencia tiene?"],
+            ["Hiru hizkuntza hitz egiten ditut.", "Hablo tres idiomas."],
+            ["Curriculuma bidali dut.", "He enviado el currículum.|He mandado el currículum."],
+            ["Kontratua sinatuko dugu.", "Firmaremos el contrato.|Vamos a firmar el contrato."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 28
+    {
+      id: "u28", title: "Mezuak eta deiak", subtitle: "Teléfono y mensajes", color: "#7c3aed", beta: true,
+      tip: `**A ti, a mí:** el verbo dice a quién:
+- *dizut*: (yo) a ti → *Gero deituko dizut* (luego te llamo), *mezu bat bidaliko dizut* (te enviaré un mensaje).
+- *didazu*: (tú) a mí → *Ez didazu erantzun!* (¡no me has contestado!).
+
+**Al teléfono:** *Bai, esan?* (¿sí, dígame?) · *Nor da?* (¿quién es?) · *Itxaron momentu bat* (espera un momento).
+
+**Redes:** *partekatu* (compartir), *jarraitu* (seguir), *iruzkina* (comentario).`,
+      recap: {
+        points: [
+          ["Bai, esan?", "Al coger el teléfono: ¿sí, dígame?"],
+          ["Gero deituko dizut.", "*Dizut*: yo a ti."],
+          ["Ez didazu erantzun!", "*Didazu*: tú a mí."],
+          ["Bideo hau partekatuko dut.", "*Partekatu*: compartir."],
+          ["Mugikorra kargatu behar dut.", "Tengo que cargar el móvil."]
+        ],
+        words: ["u28l1:w1", "u28l1:w2", "u28l2:w1", "u28l2:w2", "u28l3:w1", "u28l3:w2", "u28l4:w1", "u28l4:w2"],
+        phrases: ["u28l1:s1", "u28l2:s1", "u28l3:s1", "u28l4:s1", "u28l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u28l1", title: "Telefonoz", es: "Por teléfono",
+          fact: "Al coger el teléfono, muchos vascos dicen *Bai?* o *Bai, esan?*: «¿sí? ¿dime?».",
+          words: [
+            ["telefonoa", "teléfono|el teléfono"],
+            ["deitu", "llamar"],
+            ["bai, esan?", "¿sí, dígame?|¿diga?"],
+            ["nor da?", "¿quién es?"],
+            ["itxaron", "esperar"],
+            ["zenbakia", "número|el número"]
+          ],
+          sentences: [
+            ["Bai, esan?", "¿Sí, dígame?|¿Diga?|¿Dígame?"],
+            ["Ane naiz. Mikel hor dago?", "Soy Ane. ¿Está Mikel?|Soy Ane. ¿Está ahí Mikel?"],
+            ["Itxaron momentu bat, mesedez.", "Espera un momento, por favor.|Espere un momento, por favor."],
+            ["Gero deituko dizut.", "Te llamaré luego.|Luego te llamo."],
+            ["Zein da zure telefono zenbakia?", "¿Cuál es tu número de teléfono?"]
+          ]
+        },
+        {
+          id: "u28l2", title: "Mezuak", es: "Mensajes",
+          fact: "*Mugikorra* (el móvil) viene de *mugitu* (moverse): el teléfono que se mueve contigo.",
+          words: [
+            ["mezua", "mensaje|el mensaje"],
+            ["idatzi", "escribir"],
+            ["bidali", "enviar|mandar"],
+            ["erantzun", "responder|contestar"],
+            ["ahots mezua", "mensaje de voz|audio"],
+            ["argazkia", "foto|la foto"]
+          ],
+          sentences: [
+            ["Mezu bat bidaliko dizut.", "Te enviaré un mensaje.|Te mando un mensaje.|Te mandaré un mensaje."],
+            ["Ez didazu erantzun!", "¡No me has contestado!|¡No me has respondido!"],
+            ["Argazkia bidali dizut.", "Te he enviado la foto.|Te he mandado la foto."],
+            ["Ahots mezu bat utzi dut.", "He dejado un mensaje de voz."],
+            ["Idatzi euskaraz!", "¡Escribe en euskera!"]
+          ]
+        },
+        {
+          id: "u28l3", title: "Sare sozialak", es: "Redes sociales",
+          fact: "Danok también está en las redes: búscanos como *danok.euskaraz* y comparte lo que aprendes.",
+          words: [
+            ["sare sozialak", "redes sociales|las redes sociales"],
+            ["jarraitu", "seguir"],
+            ["partekatu", "compartir"],
+            ["iruzkina", "comentario|el comentario"],
+            ["bideoa", "vídeo|el vídeo"],
+            ["atsegin dut", "me gusta", "en redes"]
+          ],
+          sentences: [
+            ["Danok sare sozialetan jarraitzen duzu?", "¿Sigues a Danok en las redes sociales?"],
+            ["Bideo hau partekatuko dut.", "Compartiré este vídeo.|Voy a compartir este vídeo."],
+            ["Iruzkin polita idatzi duzu.", "Has escrito un comentario bonito."],
+            ["Argazki hau asko gustatzen zait.", "Esta foto me gusta mucho."],
+            ["Bideo hori ikusi duzu?", "¿Has visto ese vídeo?"]
+          ]
+        },
+        {
+          id: "u28l4", title: "Bideodeia", es: "La videollamada",
+          fact: "*Bideodeia* = *bideo* + *deia* (llamada). Igual que *ahots mezua* = mensaje de voz.",
+          words: [
+            ["bideodeia", "videollamada|la videollamada"],
+            ["entzuten didazu?", "¿me oyes?|¿me escuchas?"],
+            ["konexioa", "conexión|la conexión"],
+            ["bateria", "batería|la batería"],
+            ["kargatu", "cargar"],
+            ["mugikorra", "móvil|el móvil|el teléfono móvil"]
+          ],
+          sentences: [
+            ["Entzuten didazu?", "¿Me oyes?|¿Me escuchas?"],
+            ["Ez da ondo entzuten.", "No se oye bien."],
+            ["Konexioa oso txarra da.", "La conexión es muy mala."],
+            ["Bateriarik gabe nago.", "Me he quedado sin batería.|Estoy sin batería."],
+            ["Mugikorra kargatu behar dut.", "Tengo que cargar el móvil."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 29
+    {
+      id: "u29", title: "Euskal Herria mapan", subtitle: "Euskal Herria en el mapa", color: "#15803d", beta: true,
+      tip: `**Los siete territorios** (*Zazpiak Bat*, «las siete, una»):
+- **Hegoaldea** (sur): Bizkaia, Gipuzkoa, Araba y Nafarroa.
+- **Iparraldea** (norte): Lapurdi, Nafarroa Beherea y Zuberoa.
+
+**De dónde:** *-ko* (+ *-a*): *Gipuzkoa**ko**a naiz* (soy de Gipuzkoa), *Arabako hiriburua* (la capital de Araba).
+
+**Puntos cardinales:** *iparraldean* (norte), *hegoaldean* (sur), *ekialdean* (este), *mendebaldean* (oeste).
+
+**Lo más:** *-rik …-ena*: *herrialde**rik** handi**ena*** (el territorio más grande).`,
+      recap: {
+        points: [
+          ["Euskal Herriak zazpi herrialde ditu.", "*Zazpiak Bat*: siete territorios, una tierra."],
+          ["Gasteiz Arabako hiriburua da.", "*-ko*: de (lugar). *Arabako*: de Araba."],
+          ["Nafarroa herrialderik handiena da.", "Superlativo: *…-rik …-ena*."],
+          ["iparraldean · hegoaldean · ekialdean · mendebaldean", "Norte, sur, este, oeste."],
+          ["Eibar Bilbo eta Donostia artean dago.", "*Artean*: entre."]
+        ],
+        words: ["u29l1:w1", "u29l1:w2", "u29l2:w1", "u29l2:w2", "u29l3:w1", "u29l3:w2", "u29l4:w1", "u29l4:w2"],
+        phrases: ["u29l1:s1", "u29l2:s1", "u29l3:s1", "u29l4:s1", "u29l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u29l1", title: "Zazpi herrialdeak", es: "Los siete territorios",
+          fact: "*Zazpiak Bat* («las siete, una») es el lema que une los siete territorios. Aparece en escudos y camisetas desde el siglo XIX.",
+          words: [
+            ["herrialdea", "territorio|el territorio|provincia"],
+            ["Bizkaia", "Bizkaia|Vizcaya"],
+            ["Gipuzkoa", "Gipuzkoa|Guipúzcoa"],
+            ["Araba", "Araba|Álava"],
+            ["Nafarroa", "Nafarroa|Navarra"],
+            ["Iparraldea", "Iparralde|el País Vasco francés", "Lapurdi, Nafarroa Beherea, Zuberoa"]
+          ],
+          sentences: [
+            ["Euskal Herriak zazpi herrialde ditu.", "Euskal Herria tiene siete territorios.|El País Vasco tiene siete territorios."],
+            ["Lapurdi, Nafarroa Beherea eta Zuberoa Iparraldean daude.", "Lapurdi, Baja Navarra y Zuberoa están en Iparralde.|Labort, Baja Navarra y Sola están en Iparralde."],
+            ["Nafarroa herrialderik handiena da.", "Navarra es el territorio más grande.|Nafarroa es el territorio más grande."],
+            ["Zein herrialdetakoa zara?", "¿De qué territorio eres?"],
+            ["Ni Gipuzkoakoa naiz.", "Yo soy de Gipuzkoa.|Soy de Guipúzcoa.|Soy de Gipuzkoa."]
+          ]
+        },
+        {
+          id: "u29l2", title: "Hiriburuak", es: "Las capitales",
+          fact: "Vitoria-Gasteiz es la capital de la Comunidad Autónoma Vasca y fue Capital Verde Europea en 2012.",
+          words: [
+            ["hiriburua", "capital|la capital"],
+            ["Gasteiz", "Vitoria|Vitoria-Gasteiz|Gasteiz"],
+            ["Iruñea", "Pamplona|Iruñea"],
+            ["Baiona", "Bayona"],
+            ["Maule", "Mauleón"],
+            ["Donibane Garazi", "San Juan de Pie de Puerto"]
+          ],
+          sentences: [
+            ["Gasteiz Arabako hiriburua da.", "Vitoria es la capital de Álava.|Gasteiz es la capital de Araba.|Vitoria-Gasteiz es la capital de Álava."],
+            ["Iruñea Nafarroako hiriburua da.", "Pamplona es la capital de Navarra.|Iruñea es la capital de Nafarroa."],
+            ["Maule Zuberoako hiriburua da.", "Mauleón es la capital de Zuberoa.|Maule es la capital de Zuberoa.|Mauleón es la capital de Sola."],
+            ["Bilbo hiririk handiena da.", "Bilbao es la ciudad más grande."],
+            ["Donostia itsasoaren ondoan dago.", "Donostia está junto al mar.|San Sebastián está junto al mar."]
+          ]
+        },
+        {
+          id: "u29l3", title: "Ibaiak eta itsasoa", es: "Ríos y mar",
+          fact: "El Bidasoa hace de frontera en su último tramo. En él está la Isla de los Faisanes, que cambia de país cada seis meses.",
+          words: [
+            ["ibaia", "río|el río"],
+            ["itsasoa", "mar|el mar"],
+            ["kostaldea", "costa|la costa"],
+            ["iparraldean", "en el norte|al norte"],
+            ["hegoaldean", "en el sur|al sur"],
+            ["muga", "frontera|la frontera|límite"]
+          ],
+          sentences: [
+            ["Nerbioi ibaia Bilbotik pasatzen da.", "El río Nervión pasa por Bilbao."],
+            ["Bidasoa ibaia muga da.", "El río Bidasoa es frontera.|El río Bidasoa hace de frontera."],
+            ["Bizkaiko golkoa iparraldean dago.", "El golfo de Bizkaia está al norte.|El golfo de Vizcaya está al norte."],
+            ["Erribera Nafarroako hegoaldean dago.", "La Ribera está en el sur de Navarra."],
+            ["Kostaldea oso polita da.", "La costa es muy bonita."]
+          ]
+        },
+        {
+          id: "u29l4", title: "Non dago?", es: "¿Dónde está?",
+          fact: "Zuberoa, al este, es el territorio con menos habitantes, pero tiene sus propias danzas y su propio teatro popular: las *maskaradak* y las *pastoralak*.",
+          words: [
+            ["ekialdean", "en el este|al este"],
+            ["mendebaldean", "en el oeste|al oeste"],
+            ["ondoan", "al lado|junto a"],
+            ["artean", "entre"],
+            ["herria", "pueblo|el pueblo"],
+            ["hiria", "ciudad|la ciudad"]
+          ],
+          sentences: [
+            ["Hondarribia mugan dago.", "Hondarribia está en la frontera."],
+            ["Eibar Bilbo eta Donostia artean dago.", "Eibar está entre Bilbao y Donostia.|Eibar está entre Bilbao y San Sebastián."],
+            ["Zuberoa ekialdean dago.", "Zuberoa está en el este.|Sola está al este.|Zuberoa está al este."],
+            ["Getxo Bilboren ondoan dago.", "Getxo está al lado de Bilbao.|Getxo está junto a Bilbao."],
+            ["Herri txiki batean bizi naiz.", "Vivo en un pueblo pequeño."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 30
+    {
+      id: "u30", title: "Hotelean", subtitle: "En el hotel", color: "#a16207", beta: true,
+      tip: `**Reservar:** *Logela bat nahi nuke bi gauetarako* (querría una habitación para dos noches).
+*-tarako* / *-rako*: para (tiempo o fin): *bi gauetarako* (para dos noches), *oparitarako* (para regalo).
+
+**Desde… hasta…:** *-tik …-ra*: *zazpietatik hamarretara* (de siete a diez).
+
+**Pisos:** *lehenengo solairua* (primer piso), *bigarren*, *hirugarren*…
+
+**A nombre de:** *…-ren izenean*: *Mikelen izenean*.`,
+      recap: {
+        points: [
+          ["Logela bat nahi nuke bi gauetarako.", "*-rako*: para. *Bi gauetarako*: para dos noches."],
+          ["Gosaria barne dago?", "¿Está incluido el desayuno?"],
+          ["Zure logela hirugarren solairuan dago.", "Ordinales: *lehenengo, bigarren, hirugarren*."],
+          ["Gosaria zazpietatik hamarretara da.", "*-tik …-ra*: de… a…"],
+          ["Oso gustura egon gara.", "Hemos estado muy a gusto."]
+        ],
+        words: ["u30l1:w1", "u30l1:w2", "u30l2:w1", "u30l2:w2", "u30l3:w1", "u30l3:w2", "u30l4:w1", "u30l4:w2"],
+        phrases: ["u30l1:s1", "u30l2:s1", "u30l3:s1", "u30l4:s1", "u30l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u30l1", title: "Logela bat", es: "Una habitación",
+          fact: "*Logela* = *lo* (dormir) + *gela* (cuarto): «el cuarto para dormir». Igual, *jangela* es el comedor.",
+          words: [
+            ["hotela", "hotel|el hotel"],
+            ["logela", "habitación|la habitación"],
+            ["gau bat", "una noche"],
+            ["bikoitza", "doble"],
+            ["bakarrekoa", "individual"],
+            ["gosaria barne", "desayuno incluido|con desayuno incluido"]
+          ],
+          sentences: [
+            ["Logela bat nahi nuke bi gauetarako.", "Querría una habitación para dos noches.|Quisiera una habitación para dos noches."],
+            ["Logela bikoitza edo bakarrekoa?", "¿Habitación doble o individual?"],
+            ["Gosaria barne dago?", "¿Está incluido el desayuno?|¿El desayuno está incluido?"],
+            ["Zenbat da gau bat?", "¿Cuánto es una noche?|¿Cuánto cuesta una noche?"],
+            ["Erreserba Mikel Etxeberriaren izenean dago.", "La reserva está a nombre de Mikel Etxeberria."]
+          ]
+        },
+        {
+          id: "u30l2", title: "Harreran", es: "En recepción",
+          fact: "*Pasahitza* (contraseña) es *pasa* + *hitza* (palabra): la palabra que te deja pasar.",
+          words: [
+            ["harrera", "recepción|la recepción"],
+            ["giltza", "llave|la llave"],
+            ["solairua", "piso|planta|el piso"],
+            ["igogailua", "ascensor|el ascensor"],
+            ["wifia", "wifi|el wifi"],
+            ["pasahitza", "contraseña|la contraseña"]
+          ],
+          sentences: [
+            ["Hau da zure giltza.", "Esta es tu llave.|Esta es su llave.|Aquí tiene su llave."],
+            ["Zure logela hirugarren solairuan dago.", "Tu habitación está en el tercer piso.|Su habitación está en la tercera planta.|Tu habitación está en la tercera planta."],
+            ["Igogailua hor dago.", "El ascensor está ahí."],
+            ["Zein da wifiaren pasahitza?", "¿Cuál es la contraseña del wifi?"],
+            ["Gosaria zazpietatik hamarretara da.", "El desayuno es de siete a diez."]
+          ]
+        },
+        {
+          id: "u30l3", title: "Aterpetxean", es: "En el albergue",
+          fact: "El Camino de Santiago del Norte recorre toda la costa vasca, de Irun a Muskiz, con albergues para peregrinos.",
+          words: [
+            ["aterpetxea", "albergue|el albergue"],
+            ["kanpina", "camping|el camping"],
+            ["denda", "tienda|la tienda", "también de campaña"],
+            ["lo egin", "dormir"],
+            ["ohea", "cama|la cama"],
+            ["dutxa", "ducha|la ducha"]
+          ],
+          sentences: [
+            ["Aterpetxean lo egingo dugu.", "Dormiremos en el albergue.|Vamos a dormir en el albergue."],
+            ["Dutxa beroa dago?", "¿Hay ducha caliente?"],
+            ["Kanpina hondartzaren ondoan dago.", "El camping está junto a la playa.|El camping está al lado de la playa."],
+            ["Lau ohe libre daude.", "Hay cuatro camas libres."],
+            ["Denda muntatuko dugu.", "Montaremos la tienda.|Vamos a montar la tienda."]
+          ]
+        },
+        {
+          id: "u30l4", title: "Agur, hotela!", es: "¡Adiós, hotel!",
+          fact: "*Gustura* (a gusto) viene de *gustu* (gusto). *Gustura nago hemen*: «estoy a gusto aquí».",
+          words: [
+            ["utzi", "dejar"],
+            ["eguerdian", "al mediodía"],
+            ["taxia", "taxi|el taxi"],
+            ["faktura", "factura|la factura"],
+            ["gustura", "a gusto|muy a gusto"],
+            ["berriro", "otra vez|de nuevo"]
+          ],
+          sentences: [
+            ["Logela eguerdian utzi behar da.", "Hay que dejar la habitación al mediodía."],
+            ["Taxi bat eskatuko didazu?", "¿Me pide un taxi?|¿Me pides un taxi?"],
+            ["Faktura behar dut, mesedez.", "Necesito la factura, por favor."],
+            ["Oso gustura egon gara.", "Hemos estado muy a gusto."],
+            ["Berriro etorriko gara!", "¡Volveremos!|¡Volveremos a venir!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 31
+    {
+      id: "u31", title: "Kostaldea eta mendia", subtitle: "Costa y monte", color: "#0369a1", beta: true,
+      tip: `**Al mar, al monte:** *hondartzara* (a la playa), *mendira* (al monte), *gailurrera* (a la cima).
+
+**Subir y bajar:** *igo* · *jaitsi*. Futuro: *igoko gara* (subiremos), *jaitsiko gara* (bajaremos).
+
+**Prohibir:** *Ez* + verbo: *Ez bota zaborra!* (¡no tires basura!).
+
+**Duración:** *-ko*: *hiru orduko ibilaldia* (una ruta de tres horas).`,
+      recap: {
+        points: [
+          ["Gailurrera igoko gara.", "*Igo*: subir. *Gailurrera*: a la cima."],
+          ["Hiru orduko ibilaldia da.", "*-ko* para la duración: de tres horas."],
+          ["Ura eraman behar duzu.", "Tienes que llevar agua."],
+          ["Ez bota zaborra mendian!", "Prohibir: *ez* + verbo."],
+          ["Jarri eguzkitako krema!", "¡Ponte crema solar!"]
+        ],
+        words: ["u31l1:w1", "u31l1:w2", "u31l2:w1", "u31l2:w2", "u31l3:w1", "u31l3:w2", "u31l4:w1", "u31l4:w2"],
+        phrases: ["u31l1:s1", "u31l2:s1", "u31l3:s1", "u31l4:s1", "u31l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u31l1", title: "Hondartzan", es: "En la playa",
+          fact: "La ola izquierda de Mundaka, en la ría de Urdaibai, es famosa entre surfistas de todo el mundo.",
+          words: [
+            ["hondartza", "playa|la playa"],
+            ["hondarra", "arena|la arena"],
+            ["olatuak", "olas|las olas"],
+            ["igeri egin", "nadar"],
+            ["eguzkitako krema", "crema solar|la crema solar"],
+            ["surfa", "surf|el surf"]
+          ],
+          sentences: [
+            ["Igeri egingo dugu?", "¿Nadamos?|¿Vamos a nadar?"],
+            ["Gaur olatu handiak daude.", "Hoy hay olas grandes."],
+            ["Jarri eguzkitako krema!", "¡Ponte crema solar!|¡Pon crema solar!"],
+            ["Zarautzen surfa egiten da.", "En Zarautz se hace surf.|En Zarautz se practica surf."],
+            ["Hondarra oso beroa dago.", "La arena está muy caliente."]
+          ]
+        },
+        {
+          id: "u31l2", title: "Portuan", es: "En el puerto",
+          fact: "Juan Sebastián Elkano, de Getaria, terminó en 1522 la primera vuelta al mundo.",
+          words: [
+            ["portua", "puerto|el puerto"],
+            ["arrantzalea", "pescador|pescadora"],
+            ["itsasontzia", "barco|el barco"],
+            ["arraina", "pescado|pez|el pescado"],
+            ["antxoa", "anchoa|la anchoa|boquerón"],
+            ["itsasargia", "faro|el faro"]
+          ],
+          sentences: [
+            ["Bermeoko portua oso ezaguna da.", "El puerto de Bermeo es muy conocido."],
+            ["Arrantzaleak goizean goiz irteten dira.", "Los pescadores salen temprano por la mañana."],
+            ["Arrain freskoa erosiko dugu.", "Compraremos pescado fresco.|Vamos a comprar pescado fresco."],
+            ["Antxoak udaberrian harrapatzen dira.", "Las anchoas se pescan en primavera."],
+            ["Itsasargira igoko gara.", "Subiremos al faro.|Vamos a subir al faro."]
+          ]
+        },
+        {
+          id: "u31l3", title: "Mendi ibilaldia", es: "Ruta por el monte",
+          fact: "En muchas cimas hay un buzón montañero (*postontzia*) donde se dejan tarjetas o se sella la cartilla. ¡Como las cimas de este camino!",
+          words: [
+            ["ibilaldia", "ruta|caminata|la ruta"],
+            ["bidezidorra", "sendero|el sendero"],
+            ["gailurra", "cima|cumbre|la cima"],
+            ["igo", "subir"],
+            ["jaitsi", "bajar"],
+            ["poliki", "despacio|poco a poco"]
+          ],
+          sentences: [
+            ["Gailurrera igoko gara.", "Subiremos a la cima.|Vamos a subir a la cumbre.|Vamos a subir a la cima."],
+            ["Bidezidor hau Gorbeiara doa.", "Este sendero va al Gorbeia."],
+            ["Hiru orduko ibilaldia da.", "Es una ruta de tres horas."],
+            ["Ura eraman behar duzu.", "Tienes que llevar agua."],
+            ["Jaitsi poliki, mesedez.", "Baja despacio, por favor.|Bajad despacio, por favor."]
+          ]
+        },
+        {
+          id: "u31l4", title: "Naturgunea", es: "Espacios naturales",
+          fact: "En la cueva de Santimamiñe, en Urdaibai, hay pinturas de bisontes y caballos de hace unos 14.000 años.",
+          words: [
+            ["parke naturala", "parque natural|el parque natural"],
+            ["basoa", "bosque|el bosque"],
+            ["harana", "valle|el valle"],
+            ["kobazuloa", "cueva|la cueva"],
+            ["ikuspegia", "vista|las vistas|panorama"],
+            ["bota", "tirar|echar"]
+          ],
+          sentences: [
+            ["Urdaibai biosfera erreserba da.", "Urdaibai es reserva de la biosfera.|Urdaibai es una reserva de la biosfera."],
+            ["Baso honetan pagoak daude.", "En este bosque hay hayas."],
+            ["Hemendik ikuspegi ederra dago.", "Desde aquí hay unas vistas preciosas.|Desde aquí la vista es preciosa."],
+            ["Kobazulo hau oso zaharra da.", "Esta cueva es muy antigua."],
+            ["Ez bota zaborra mendian!", "¡No tires basura en el monte!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 32
+    {
+      id: "u32", title: "Herriz herri", subtitle: "De pueblo en pueblo", color: "#7c2d12", beta: true,
+      tip: `**Lo que hay en el pueblo:** *…-n … dago / daude*: *Plazan frontoi bat dago* (en la plaza hay un frontón), *Kale nagusian denda asko daude*.
+
+**Días que se repiten:** *-etan*: *astelehen**etan*** (los lunes), *igande**etan*** (los domingos).
+
+**Hecho de…:** *…-z egiten da*: *ardi esnez egiten da* (se hace con leche de oveja).
+
+**De pueblo en pueblo:** *herriz herri* (y también *etxez etxe*, de casa en casa).`,
+      recap: {
+        points: [
+          ["Herriko plazan frontoi bat dago.", "*Dago* / *daude*: hay (en un lugar)."],
+          ["Astelehenetan azoka dago Gernikan.", "*-etan*: los lunes, los domingos…"],
+          ["Idiazabal gazta ardi esnez egiten da.", "*-z egiten da*: se hace con…"],
+          ["Herriz herri ibiliko gara.", "*Herriz herri*: de pueblo en pueblo."],
+          ["Zenbat balio du?", "¿Cuánto vale?"]
+        ],
+        words: ["u32l1:w1", "u32l1:w2", "u32l2:w1", "u32l2:w2", "u32l3:w1", "u32l3:w2", "u32l4:w1", "u32l4:w2"],
+        phrases: ["u32l1:s1", "u32l2:s1", "u32l3:s1", "u32l4:s1", "u32l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u32l1", title: "Herriko plaza", es: "La plaza del pueblo",
+          fact: "En casi todos los pueblos vascos la plaza reúne lo esencial: la iglesia, el ayuntamiento y el frontón, donde se juega a pelota.",
+          words: [
+            ["plaza", "plaza|la plaza"],
+            ["eliza", "iglesia|la iglesia"],
+            ["udaletxea", "ayuntamiento|el ayuntamiento"],
+            ["frontoia", "frontón|el frontón"],
+            ["kale nagusia", "calle mayor|la calle mayor"],
+            ["zaharra", "viejo|antiguo|vieja|antigua"]
+          ],
+          sentences: [
+            ["Herriko plazan frontoi bat dago.", "En la plaza del pueblo hay un frontón."],
+            ["Eliza oso zaharra da.", "La iglesia es muy antigua.|La iglesia es muy vieja."],
+            ["Udaletxea plazan dago.", "El ayuntamiento está en la plaza."],
+            ["Kale nagusian denda asko daude.", "En la calle mayor hay muchas tiendas."],
+            ["Herri hau oso polita da.", "Este pueblo es muy bonito."]
+          ]
+        },
+        {
+          id: "u32l2", title: "Azoka", es: "El mercado",
+          fact: "Gernika celebra mercado todos los lunes, y el último lunes de octubre, una gran feria agrícola que llena el pueblo.",
+          words: [
+            ["azoka", "mercado|feria|el mercado"],
+            ["baserritarra", "casero|casera|baserritarra", "quien vive en el caserío"],
+            ["barazkiak", "verduras|las verduras"],
+            ["sagarrak", "manzanas|las manzanas"],
+            ["kiloa", "kilo|el kilo"],
+            ["astelehenetan", "los lunes"]
+          ],
+          sentences: [
+            ["Astelehenetan azoka dago Gernikan.", "Los lunes hay mercado en Gernika."],
+            ["Baserritarrek barazkiak saltzen dituzte.", "Los caseros venden verduras.|Los baserritarras venden verduras."],
+            ["Sagar kilo bat, mesedez.", "Un kilo de manzanas, por favor."],
+            ["Barazki hauek oso freskoak dira.", "Estas verduras son muy frescas."],
+            ["Zenbat balio du?", "¿Cuánto vale?|¿Cuánto cuesta?"]
+          ]
+        },
+        {
+          id: "u32l3", title: "Baserria", es: "El caserío",
+          fact: "El queso Idiazabal se hace con leche cruda de oveja latxa, una raza autóctona.",
+          words: [
+            ["baserria", "caserío|el caserío"],
+            ["behia", "vaca|la vaca"],
+            ["ardia", "oveja|la oveja"],
+            ["oiloa", "gallina|la gallina"],
+            ["soroa", "prado|campo|el prado"],
+            ["artzaina", "pastor|pastora"]
+          ],
+          sentences: [
+            ["Aitonaren baserria mendian dago.", "El caserío del abuelo está en el monte."],
+            ["Artzainak ardiak zaintzen ditu.", "El pastor cuida las ovejas.|La pastora cuida las ovejas."],
+            ["Behiak soroan daude.", "Las vacas están en el prado."],
+            ["Idiazabal gazta ardi esnez egiten da.", "El queso Idiazabal se hace con leche de oveja."],
+            ["Oiloek arrautzak jartzen dituzte.", "Las gallinas ponen huevos."]
+          ]
+        },
+        {
+          id: "u32l4", title: "Bisitan", es: "De visita",
+          fact: "El Árbol de Gernika (*Gernikako Arbola*) es un roble que simboliza las libertades vascas. El actual se plantó en 2015.",
+          words: [
+            ["herriz herri", "de pueblo en pueblo"],
+            ["bisitatu", "visitar"],
+            ["gida", "guía|el guía|la guía"],
+            ["museoa", "museo|el museo"],
+            ["Erdi Arokoa", "medieval"],
+            ["harresia", "muralla|la muralla"]
+          ],
+          sentences: [
+            ["Herriz herri ibiliko gara.", "Iremos de pueblo en pueblo."],
+            ["Gernika bisitatu nahi dut.", "Quiero visitar Gernika."],
+            ["Hondarribiak harresi zaharra du.", "Hondarribia tiene una muralla antigua."],
+            ["Museoa astelehenetan itxita dago.", "El museo está cerrado los lunes."],
+            ["Herri hau Erdi Arokoa da.", "Este pueblo es medieval."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 33
+    {
+      id: "u33", title: "Turismo bulegoan", subtitle: "En la oficina de turismo", color: "#4338ca", beta: true,
+      tip: `**Pedir información:** *Non dago…?* · *…nahi nuke* · *Zein da ordutegia?* (¿cuál es el horario?).
+
+**Cómo llegar:** *Nola iritsi naiteke …-ra?* (¿cómo puedo llegar a…?). Respuestas: *zuzen* (recto), *ezkerretara* (a la izquierda), *eskuinetara* (a la derecha), *bidegurutzean* (en el cruce).
+
+**Abierto o cerrado:** *irekita* · *itxita*. ¡Ya los conoces de *Kaleko euskara*!
+
+**Para quién:** *-rentzat*: *zure amarentzat* (para tu madre).`,
+      recap: {
+        points: [
+          ["Nola iritsi naiteke Guggenheimera?", "¿Cómo puedo llegar a…?"],
+          ["Zuzen jarraitu eta gero ezkerretara.", "Recto y luego a la izquierda."],
+          ["Museoa irekita dago gaur?", "*Irekita* / *itxita*: abierto / cerrado."],
+          ["Bisita ordubete irauten du.", "*Iraun*: durar."],
+          ["Kamiseta hau zure amarentzat da.", "*-rentzat*: para (alguien)."]
+        ],
+        words: ["u33l1:w1", "u33l1:w2", "u33l2:w1", "u33l2:w2", "u33l3:w1", "u33l3:w2", "u33l4:w1", "u33l4:w2"],
+        phrases: ["u33l1:s1", "u33l2:s1", "u33l3:s1", "u33l4:s1", "u33l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u33l1", title: "Informazioa", es: "Información",
+          fact: "En Euskadi, Navarra e Iparralde la información turística suele estar en euskera además de en castellano o francés. ¡Fíjate en los carteles!",
+          words: [
+            ["turismo bulegoa", "oficina de turismo|la oficina de turismo"],
+            ["informazioa", "información|la información"],
+            ["liburuxka", "folleto|el folleto"],
+            ["doan", "gratis|gratuito"],
+            ["irekita", "abierto|abierta"],
+            ["itxita", "cerrado|cerrada"]
+          ],
+          sentences: [
+            ["Non dago turismo bulegoa?", "¿Dónde está la oficina de turismo?"],
+            ["Hiriko mapa bat nahi nuke.", "Querría un mapa de la ciudad.|Quisiera un plano de la ciudad.|Querría un plano de la ciudad."],
+            ["Liburuxka hauek doakoak dira.", "Estos folletos son gratis.|Estos folletos son gratuitos."],
+            ["Museoa irekita dago gaur?", "¿Está abierto el museo hoy?|¿El museo está abierto hoy?"],
+            ["Igandeetan itxita dago.", "Los domingos está cerrado.|Los domingos está cerrada."]
+          ]
+        },
+        {
+          id: "u33l2", title: "Nola iritsi?", es: "¿Cómo llegar?",
+          fact: "El Museo Guggenheim de Bilbao, de Frank Gehry, abrió en 1997 y cambió la imagen de la ciudad.",
+          words: [
+            ["zuzen", "recto|todo recto"],
+            ["ezkerretara", "a la izquierda"],
+            ["eskuinetara", "a la derecha"],
+            ["bigarren kalea", "la segunda calle"],
+            ["bidegurutzea", "cruce|el cruce"],
+            ["oinez", "a pie|andando"]
+          ],
+          sentences: [
+            ["Nola iritsi naiteke Guggenheimera?", "¿Cómo puedo llegar al Guggenheim?"],
+            ["Zuzen jarraitu eta gero ezkerretara.", "Sigue recto y luego a la izquierda.|Siga recto y luego a la izquierda."],
+            ["Bigarren kalea eskuinetara.", "La segunda calle a la derecha."],
+            ["Oinez hamar minutu dira.", "A pie son diez minutos.|Andando son diez minutos."],
+            ["Bidegurutzean, ezkerretara.", "En el cruce, a la izquierda."]
+          ]
+        },
+        {
+          id: "u33l3", title: "Bisita gidatua", es: "La visita guiada",
+          fact: "*Iraun* (durar) da *iraunkorra* (duradero) e *iraunkortasuna* (sostenibilidad).",
+          words: [
+            ["bisita gidatua", "visita guiada|la visita guiada"],
+            ["txartelak", "entradas|las entradas|los billetes"],
+            ["ordutegia", "horario|el horario"],
+            ["hizkuntza", "idioma|el idioma|lengua"],
+            ["hasi", "empezar"],
+            ["iraun", "durar"]
+          ],
+          sentences: [
+            ["Badago bisita gidaturik euskaraz?", "¿Hay visita guiada en euskera?"],
+            ["Bisitak ordubete irauten du.", "La visita dura una hora."],
+            ["Bisita hamaiketan hasten da.", "La visita empieza a las once."],
+            ["Bi txartel, mesedez.", "Dos entradas, por favor."],
+            ["Zein da ordutegia?", "¿Cuál es el horario?"]
+          ]
+        },
+        {
+          id: "u33l4", title: "Oroigarriak", es: "Recuerdos",
+          fact: "Al campeón se le pone una boina: por eso campeón se dice *txapelduna*, «el que tiene la txapela».",
+          words: [
+            ["oroigarria", "recuerdo|souvenir|el recuerdo"],
+            ["txapela", "boina|la boina|txapela"],
+            ["oparia", "regalo|el regalo"],
+            ["eskulana", "artesanía|la artesanía"],
+            ["kamiseta", "camiseta|la camiseta"],
+            ["poltsa", "bolsa|la bolsa"]
+          ],
+          sentences: [
+            ["Txapela bat erosiko dut.", "Compraré una boina.|Voy a comprar una boina.|Compraré una txapela."],
+            ["Oparitarako da.", "Es para regalo.|Es para regalar."],
+            ["Poltsa bat nahi duzu?", "¿Quieres una bolsa?|¿Quiere una bolsa?"],
+            ["Eskulan hau oso polita da.", "Esta artesanía es muy bonita."],
+            ["Kamiseta hau zure amarentzat da.", "Esta camiseta es para tu madre."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 34
+    {
+      id: "u34", title: "Jaiak eta ohiturak", subtitle: "Fiestas y costumbres", color: "#e11d48", beta: true,
+      tip: `**Fechas:** *uztailaren zazpian* (el 7 de julio), *abuztuaren hamabostean* (el 15 de agosto): mes + *-ren* + día + *-(e)an*.
+
+**Desear:** *Jai zoriontsuak!* (¡felices fiestas!) · *Eguberri on!* (¡feliz Navidad!) · *Urte berri on!* (¡feliz año nuevo!).
+
+**Costumbres:** *ohitura da …-tzea*: *ohitura da kantatzea* (es costumbre cantar).
+
+**Se celebra:** *ospatzen da*: *Sanferminak uztailean ospatzen dira*.`,
+      recap: {
+        points: [
+          ["Sanferminak uztailaren seian hasten dira.", "Fechas: mes + *-ren* + día + *-(e)an*."],
+          ["Jai zoriontsuak!", "¡Felices fiestas!"],
+          ["Olentzerok opariak ekartzen ditu.", "Olentzero trae los regalos en Navidad."],
+          ["Eguberri on eta urte berri on!", "¡Feliz Navidad y feliz año nuevo!"],
+          ["Inauterietan mozorrotzen gara.", "En carnaval nos disfrazamos."]
+        ],
+        words: ["u34l1:w1", "u34l1:w2", "u34l2:w1", "u34l2:w2", "u34l3:w1", "u34l3:w2", "u34l4:w1", "u34l4:w2"],
+        phrases: ["u34l1:s1", "u34l2:s1", "u34l3:s1", "u34l4:s1", "u34l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u34l1", title: "Herriko jaiak", es: "Las fiestas del pueblo",
+          fact: "Cada pueblo tiene sus fiestas patronales. En Bilbao, la *Aste Nagusia* (Semana Grande) de agosto tiene como símbolo a *Marijaia*, una muñeca gigante con los brazos en alto.",
+          words: [
+            ["jaiak", "fiestas|las fiestas"],
+            ["txupinazoa", "chupinazo|el chupinazo"],
+            ["Aste Nagusia", "Semana Grande|la Semana Grande"],
+            ["txosna", "txosna|caseta|la txosna", "barra de fiestas"],
+            ["ospatu", "celebrar"],
+            ["kalejira", "pasacalles|el pasacalles"]
+          ],
+          sentences: [
+            ["Sanferminak uztailaren seian hasten dira.", "Los Sanfermines empiezan el seis de julio."],
+            ["Jaiak txupinazoarekin hasten dira.", "Las fiestas empiezan con el chupinazo."],
+            ["Txosnetan afalduko dugu.", "Cenaremos en las txosnas.|Vamos a cenar en las txosnas."],
+            ["Kalejira plazan amaitzen da.", "El pasacalles termina en la plaza."],
+            ["Jai zoriontsuak!", "¡Felices fiestas!"]
+          ]
+        },
+        {
+          id: "u34l2", title: "Danborrada", es: "La tamborrada",
+          fact: "El 20 de enero, día de San Sebastián, Donostia toca el tambor durante 24 horas seguidas: empieza a medianoche en la plaza de la Constitución.",
+          words: [
+            ["danborra", "tambor|el tambor"],
+            ["danborrada", "tamborrada|la tamborrada"],
+            ["gauerdian", "a medianoche"],
+            ["konpainia", "compañía|la compañía", "grupo de la tamborrada"],
+            ["sukaldaria", "cocinero|cocinera"],
+            ["jo", "tocar|golpear"]
+          ],
+          sentences: [
+            ["Danborrada urtarrilaren hogeian da.", "La tamborrada es el veinte de enero."],
+            ["Gauerdian hasten da.", "Empieza a medianoche."],
+            ["Hogeita lau orduz danborra jotzen da.", "Se toca el tambor durante veinticuatro horas."],
+            ["Haurrek ere danborra jotzen dute.", "Los niños también tocan el tambor."],
+            ["Sukaldariz jantzita nago.", "Estoy vestido de cocinero.|Estoy vestida de cocinera.|Voy vestido de cocinero."]
+          ]
+        },
+        {
+          id: "u34l3", title: "Olentzero", es: "Olentzero",
+          fact: "*Olentzero* es un carbonero que baja del monte en Nochebuena con regalos. En muchos sitios le acompaña *Mari Domingi*.",
+          words: [
+            ["Gabonak", "Navidad|la Navidad|las Navidades"],
+            ["Gabon gaua", "Nochebuena|la Nochebuena"],
+            ["ikazkina", "carbonero|el carbonero"],
+            ["opariak", "regalos|los regalos"],
+            ["Eguberri on", "Feliz Navidad"],
+            ["Urte berri on", "Feliz año nuevo|Feliz año"]
+          ],
+          sentences: [
+            ["Olentzerok opariak ekartzen ditu.", "Olentzero trae los regalos.|Olentzero trae regalos."],
+            ["Olentzero ikazkina da.", "Olentzero es carbonero.|Olentzero es un carbonero."],
+            ["Gabon gauean menditik jaisten da.", "En Nochebuena baja del monte."],
+            ["Haurrek Olentzeroren kantak abesten dituzte.", "Los niños cantan canciones de Olentzero.|Los niños cantan las canciones de Olentzero."],
+            ["Eguberri on eta urte berri on!", "¡Feliz Navidad y feliz año nuevo!|¡Feliz Navidad y próspero año nuevo!"]
+          ]
+        },
+        {
+          id: "u34l4", title: "Inauteriak", es: "Carnaval",
+          fact: "En Ituren y Zubieta (Navarra), los *joaldunak* desfilan en carnaval con pieles de oveja y grandes cencerros a la espalda para despertar a la tierra.",
+          words: [
+            ["inauteriak", "carnaval|los carnavales"],
+            ["mozorroa", "disfraz|el disfraz"],
+            ["mozorrotu", "disfrazarse"],
+            ["joaldunak", "joaldunak", "llevan cencerros en carnaval"],
+            ["ohitura", "costumbre|la costumbre|tradición"],
+            ["Santa Ageda", "Santa Águeda|la víspera de Santa Águeda"]
+          ],
+          sentences: [
+            ["Inauterietan mozorrotzen gara.", "En carnaval nos disfrazamos.|En carnavales nos disfrazamos."],
+            ["Zer mozorro jantziko duzu?", "¿Qué disfraz te vas a poner?|¿De qué te vas a disfrazar?"],
+            ["Joaldunek joareak daramatzate.", "Los joaldunak llevan cencerros."],
+            ["Santa Ageda bezperan kantatzen da.", "Se canta la víspera de Santa Águeda."],
+            ["Oso ohitura zaharra da.", "Es una costumbre muy antigua.|Es una tradición muy antigua."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 35
+    {
+      id: "u35", title: "Gastronomia", subtitle: "Gastronomía", color: "#c2410c", beta: true,
+      tip: `**Cómo se hace:** *-(e)an* para el modo: *pil-pilean*, *labean* (al horno), *plantxan* (a la plancha).
+
+**De qué es:** *…-zko*: *bakailao**zko** tortilla* (tortilla de bacalao), *txokolate**zko** tarta*.
+
+**Instrucciones de receta** con el infinitivo: *Tipula txikitu* (picar la cebolla), *gatza bota* (echar sal), *egosi* (cocer).
+
+**¡Txotx!** En la sidrería, grito para ir a la *kupela* a llenar el vaso.`,
+      recap: {
+        points: [
+          ["Txotx!", "En la sidrería: ¡vamos a la kupela!"],
+          ["Bakailaoa pil-pilean egiten da.", "Modo de cocinar: *-(e)an*."],
+          ["Bakailaozko tortilla", "*-zko*: de (material, ingrediente)."],
+          ["Tipula txikitu eta olioa bota.", "Recetas con infinitivo: picar, echar…"],
+          ["Oso goxoa dago!", "¡Está muy rico!"]
+        ],
+        words: ["u35l1:w1", "u35l1:w2", "u35l2:w1", "u35l2:w2", "u35l3:w1", "u35l3:w2", "u35l4:w1", "u35l4:w2"],
+        phrases: ["u35l1:s1", "u35l2:s1", "u35l3:s1", "u35l4:s1", "u35l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u35l1", title: "Sagardotegian", es: "En la sidrería",
+          fact: "La temporada de *txotx* va de enero a abril. Al grito de *Txotx!* todos se levantan a llenar el vaso directamente de la *kupela* (barrica).",
+          words: [
+            ["sagardoa", "sidra|la sidra"],
+            ["sagardotegia", "sidrería|la sidrería"],
+            ["kupela", "barrica|kupela|la barrica"],
+            ["txuleta", "chuletón|chuleta|el chuletón"],
+            ["intxaurrak", "nueces|las nueces"],
+            ["edalontzia", "vaso|el vaso"]
+          ],
+          sentences: [
+            ["Txotx!", "¡Txotx!"],
+            ["Sagardotegira joango gara larunbatean.", "Iremos a la sidrería el sábado.|El sábado vamos a ir a la sidrería."],
+            ["Bakailaozko tortilla eta txuleta jango ditugu.", "Comeremos tortilla de bacalao y chuletón."],
+            ["Gazta intxaurrekin postrerako.", "Queso con nueces de postre.|De postre, queso con nueces."],
+            ["Ekarri edalontzia!", "¡Trae el vaso!"]
+          ]
+        },
+        {
+          id: "u35l2", title: "Euskal sukaldaritza", es: "La cocina vasca",
+          fact: "El *marmitako* era la comida de los arrantzales en el barco: patata, pimiento y bonito, cocinados en una olla (*marmita*).",
+          words: [
+            ["marmitakoa", "marmitako|el marmitako"],
+            ["bakailaoa", "bacalao|el bacalao"],
+            ["txipiroiak", "chipirones|los chipirones"],
+            ["babarrunak", "alubias|las alubias|judías"],
+            ["piperrak", "pimientos|los pimientos"],
+            ["pil-pilean", "al pil-pil"]
+          ],
+          sentences: [
+            ["Bakailaoa pil-pilean egiten da.", "El bacalao se hace al pil-pil."],
+            ["Txipiroiak bere tintan.", "Chipirones en su tinta."],
+            ["Tolosako babarrunak oso famatuak dira.", "Las alubias de Tolosa son muy famosas."],
+            ["Gaur marmitakoa egingo dut.", "Hoy haré marmitako.|Hoy voy a hacer marmitako."],
+            ["Gernikako piperrak frijituta.", "Pimientos de Gernika fritos."]
+          ]
+        },
+        {
+          id: "u35l3", title: "Gozoak", es: "Los dulces",
+          fact: "El *pastel vasco* (*etxeko bixkotxa*, *gâteau basque*) es típico de Iparralde: se rellena de crema o de mermelada de cereza negra de Itxassou.",
+          words: [
+            ["gozoak", "dulces|los dulces"],
+            ["bixkotxa", "bizcocho|el bizcocho|pastel"],
+            ["krema", "crema|la crema"],
+            ["gereziak", "cerezas|las cerezas"],
+            ["txokolatea", "chocolate|el chocolate"],
+            ["goxoa", "rico|rica|dulce"]
+          ],
+          sentences: [
+            ["Euskal pastela kremaz beteta dago.", "El pastel vasco está relleno de crema."],
+            ["Itsasuko gereziak oso ezagunak dira.", "Las cerezas de Itxassou son muy conocidas.|Las cerezas de Itsasu son muy conocidas."],
+            ["Txokolate beroa nahi dut.", "Quiero chocolate caliente.|Quiero un chocolate caliente."],
+            ["Gozo hau Gasteizkoa da.", "Este dulce es de Vitoria.|Este dulce es de Gasteiz."],
+            ["Oso goxoa dago!", "¡Está muy rico!|¡Está buenísimo!"]
+          ]
+        },
+        {
+          id: "u35l4", title: "Errezeta", es: "La receta",
+          fact: "La alta cocina vasca es famosa en el mundo: desde los años setenta, la *Nueva Cocina Vasca* renovó los platos de siempre.",
+          words: [
+            ["errezeta", "receta|la receta"],
+            ["tipula", "cebolla|la cebolla"],
+            ["baratxuria", "ajo|el ajo"],
+            ["olioa", "aceite|el aceite"],
+            ["gatza", "sal|la sal"],
+            ["egosi", "cocer|hervir"]
+          ],
+          sentences: [
+            ["Tipula eta baratxuria txikitu.", "Picar la cebolla y el ajo.|Pica la cebolla y el ajo."],
+            ["Olioa zartaginean bota.", "Echar el aceite en la sartén.|Echa el aceite en la sartén."],
+            ["Patatak hogei minutuz egosi.", "Cocer las patatas veinte minutos.|Cuece las patatas veinte minutos."],
+            ["Gatz pixka bat bota.", "Echar un poco de sal.|Echa un poco de sal."],
+            ["Errezeta hau amonarena da.", "Esta receta es de la abuela.|Esta receta es de mi abuela."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 36
+    {
+      id: "u36", title: "Herri kirolak eta pilota", subtitle: "Deporte rural y pelota", color: "#166534", beta: true,
+      tip: `**Ganar y perder:** *irabazi* · *galdu* · *berdindu* (empatar). *Nork irabazi du?* (¿quién ha ganado?).
+
+**Quien lo hace:** *-lari* / *-ari*: *pilota* → *pilotari*, *arraun* (remo) → *arraunlari*, *aizkora* (hacha) → *aizkolari*.
+
+**Animar:** *Aupa!* · *Hori da!* (¡eso es!) · *Gora …!* (¡viva…!).
+
+**Con qué:** *-z*: *eskuz* (a mano), *palaz* (con pala).`,
+      recap: {
+        points: [
+          ["Pilotariak eskuz jokatzen du.", "*-lari / -ari*: quien practica. *Eskuz*: a mano."],
+          ["Nork irabazi du?", "*Irabazi*, *galdu*, *berdindu*: ganar, perder, empatar."],
+          ["Aizkolariak enborrak mozten ditu.", "*Aizkolari*: cortador de troncos."],
+          ["Kontxako bandera irailean jokatzen da.", "Regatas de traineras en septiembre."],
+          ["Aupa, Athletic!", "Para animar: *Aupa!* · *Hori da!*"]
+        ],
+        words: ["u36l1:w1", "u36l1:w2", "u36l2:w1", "u36l2:w2", "u36l3:w1", "u36l3:w2", "u36l4:w1", "u36l4:w2"],
+        phrases: ["u36l1:s1", "u36l2:s1", "u36l3:s1", "u36l4:s1", "u36l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u36l1", title: "Pilota", es: "La pelota",
+          fact: "La *zesta-punta* (cesta punta) se exportó a América como *jai alai*, «fiesta alegre», nombre de muchos frontones de Florida y México.",
+          words: [
+            ["pilota", "pelota|la pelota"],
+            ["pilotaria", "pelotari|el pelotari"],
+            ["eskuz", "a mano"],
+            ["partida", "partido|la partida|el partido"],
+            ["irabazi", "ganar"],
+            ["galdu", "perder"]
+          ],
+          sentences: [
+            ["Pilotariak eskuz jokatzen du.", "El pelotari juega a mano."],
+            ["Partida frontoian da gaur.", "El partido es hoy en el frontón.|Hoy hay partido en el frontón."],
+            ["Nork irabazi du?", "¿Quién ha ganado?"],
+            ["Gorriak irabazi du, urdinak galdu du.", "Ha ganado el rojo, ha perdido el azul."],
+            ["Hogeita bi tantora jokatzen da.", "Se juega a veintidós tantos."]
+          ]
+        },
+        {
+          id: "u36l2", title: "Herri kirolak", es: "Deporte rural",
+          fact: "Los *herri kirolak* nacieron del trabajo en el caserío: cortar troncos, levantar piedras, segar hierba… y apostar sobre quién lo hacía mejor.",
+          words: [
+            ["aizkolaria", "aizkolari|cortador de troncos"],
+            ["harri-jasotzailea", "levantador de piedras|harrijasotzaile"],
+            ["sokatira", "soga-tira|tira de cuerda|sokatira"],
+            ["enborra", "tronco|el tronco"],
+            ["harria", "piedra|la piedra"],
+            ["indartsua", "fuerte"]
+          ],
+          sentences: [
+            ["Aizkolariak enborrak mozten ditu.", "El aizkolari corta troncos.|El aizkolari corta los troncos."],
+            ["Harri hau oso astuna da.", "Esta piedra es muy pesada."],
+            ["Sokatiran zortzi lagun daude talde bakoitzean.", "En la soga-tira hay ocho personas en cada equipo."],
+            ["Oso indartsua da!", "¡Es muy fuerte!"],
+            ["Aupa, hori da!", "¡Aúpa, eso es!|¡Vamos, eso es!"]
+          ]
+        },
+        {
+          id: "u36l3", title: "Estropadak", es: "Las regatas",
+          fact: "La Bandera de La Concha (*Kontxako bandera*) se disputa en Donostia desde 1879, los dos primeros domingos de septiembre.",
+          words: [
+            ["estropada", "regata|la regata"],
+            ["trainerua", "trainera|la trainera"],
+            ["arraunlaria", "remero|remera"],
+            ["arrauna", "remo|el remo"],
+            ["bandera", "bandera|la bandera"],
+            ["azkarra", "rápido|rápida"]
+          ],
+          sentences: [
+            ["Kontxako bandera irailean jokatzen da.", "La Bandera de La Concha se disputa en septiembre."],
+            ["Traineruak hamahiru arraunlari ditu.", "La trainera tiene trece remeros."],
+            ["Gure herriko trainerua azkarrena da.", "La trainera de nuestro pueblo es la más rápida."],
+            ["Arraunlariak oso nekatuta daude.", "Los remeros están muy cansados."],
+            ["Bandera irabazi dugu!", "¡Hemos ganado la bandera!"]
+          ]
+        },
+        {
+          id: "u36l4", title: "Futbola", es: "El fútbol",
+          fact: "El Athletic de Bilbao solo juega con futbolistas formados en Euskal Herria. Su estadio, San Mamés, es *La Catedral*.",
+          words: [
+            ["futbola", "fútbol|el fútbol"],
+            ["taldea", "equipo|el equipo"],
+            ["gola", "gol|el gol"],
+            ["zalea", "aficionado|aficionada|hincha"],
+            ["berdindu", "empatar"],
+            ["zelaia", "campo|el campo|estadio"]
+          ],
+          sentences: [
+            ["Zein taldetakoa zara?", "¿De qué equipo eres?"],
+            ["Realaren zalea naiz.", "Soy de la Real.|Soy aficionado de la Real.|Soy aficionada de la Real."],
+            ["Gola!", "¡Gol!"],
+            ["Osasunak eta Athleticek berdindu dute.", "Osasuna y el Athletic han empatado."],
+            ["Aupa, Athletic!", "¡Aúpa, Athletic!|¡Vamos, Athletic!"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 37
+    {
+      id: "u37", title: "Mitologia", subtitle: "Mitología vasca", color: "#6d28d9", beta: true,
+      tip: `**Contar un cuento:** *Behin batean…* o *Bazen behin…* (érase una vez). El final clásico: *Hala bazan ala ez bazan, sar dadila kalabazan.*
+
+**Pasado (él/ella):** *zen* (era, fue), *zuen* (tenía), *zegoen* (estaba), *bizi zen* (vivía): *Mari Anbotoko kobazuloan bizi zen*.
+
+**Dicen que:** *…omen*: *Mari Anboton bizi omen da* (dicen que Mari vive en Anboto).`,
+      recap: {
+        points: [
+          ["Behin batean…", "Érase una vez…"],
+          ["Mari Anbotoko kobazuloan bizi zen.", "*Bizi zen*: vivía."],
+          ["Lamiek urrezko orrazia zuten.", "*Zuten*: tenían. *Urrezko*: de oro."],
+          ["Mari ekaitzekin etortzen omen da.", "*Omen*: dicen que, al parecer."],
+          ["Eguzki-lorea atean jartzen da.", "La flor del sol protege la casa."]
+        ],
+        words: ["u37l1:w1", "u37l1:w2", "u37l2:w1", "u37l2:w2", "u37l3:w1", "u37l3:w2", "u37l4:w1", "u37l4:w2"],
+        phrases: ["u37l1:s1", "u37l2:s1", "u37l3:s1", "u37l4:s1", "u37l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u37l1", title: "Mari", es: "Mari",
+          fact: "*Mari* es la gran diosa de la mitología vasca. Vive en cuevas de montaña, sobre todo en Anboto, y viaja por el cielo como una bola de fuego.",
+          words: [
+            ["jainkosa", "diosa|la diosa"],
+            ["mitologia", "mitología|la mitología"],
+            ["Anboto", "Anboto|el Anboto"],
+            ["sua", "fuego|el fuego"],
+            ["zerua", "cielo|el cielo"],
+            ["omen", "dicen que|al parecer"]
+          ],
+          sentences: [
+            ["Mari euskal jainkosa da.", "Mari es una diosa vasca.|Mari es la diosa vasca."],
+            ["Mari Anbotoko kobazuloan bizi zen.", "Mari vivía en la cueva de Anboto."],
+            ["Su-bola bat bezala hegan egiten zuen.", "Volaba como una bola de fuego."],
+            ["Mari ekaitzekin etortzen omen da.", "Dicen que Mari viene con las tormentas."],
+            ["Euskal mitologia oso aberatsa da.", "La mitología vasca es muy rica."]
+          ]
+        },
+        {
+          id: "u37l2", title: "Basajauna eta lamiak", es: "Basajaun y las lamias",
+          fact: "Las *lamiak* tienen patas de pato o de cabra y se peinan junto a los ríos con un peine de oro. ¡Ay de quien se lo robe!",
+          words: [
+            ["basajauna", "basajaun|señor del bosque"],
+            ["lamia", "lamia|la lamia"],
+            ["orrazia", "peine|el peine"],
+            ["urrezkoa", "de oro"],
+            ["artzaina", "pastor|pastora"],
+            ["babestu", "proteger"]
+          ],
+          sentences: [
+            ["Basajauna basoko jauna da.", "Basajaun es el señor del bosque."],
+            ["Basajaunak artzainak babesten zituen.", "Basajaun protegía a los pastores."],
+            ["Lamiak ibaiaren ondoan bizi ziren.", "Las lamias vivían junto al río."],
+            ["Lamiek urrezko orrazia zuten.", "Las lamias tenían un peine de oro."],
+            ["Ez ukitu lamiaren orrazia!", "¡No toques el peine de la lamia!"]
+          ]
+        },
+        {
+          id: "u37l3", title: "Sorginak", es: "Las brujas",
+          fact: "*Akelarre* viene de *aker* (macho cabrío) + *larre* (prado). En 1610 la Inquisición juzgó en Logroño a decenas de personas de Zugarramurdi.",
+          words: [
+            ["sorgina", "bruja|la bruja"],
+            ["akelarrea", "aquelarre|el aquelarre"],
+            ["gaua", "noche|la noche"],
+            ["ilargia", "luna|la luna"],
+            ["eguzki-lorea", "eguzki-lore|flor del sol"],
+            ["atea", "puerta|la puerta"]
+          ],
+          sentences: [
+            ["Sorginak gauez biltzen ziren.", "Las brujas se reunían de noche."],
+            ["Zugarramurdiko kobazuloa oso ezaguna da.", "La cueva de Zugarramurdi es muy conocida."],
+            ["Ilargi betea dago gaur.", "Hoy hay luna llena."],
+            ["Eguzki-lorea atean jartzen da.", "El eguzki-lore se pone en la puerta."],
+            ["Eguzki-loreak etxea babesten du.", "El eguzki-lore protege la casa."]
+          ]
+        },
+        {
+          id: "u37l4", title: "Bazen behin", es: "Érase una vez",
+          fact: "Los cuentos vascos acaban a menudo así: *Hala bazan ala ez bazan, sar dadila kalabazan*: «si fue así o no fue así, que se meta en la calabaza».",
+          words: [
+            ["ipuina", "cuento|el cuento"],
+            ["bazen behin", "érase una vez|había una vez"],
+            ["behin batean", "una vez|érase una vez"],
+            ["kontatu", "contar"],
+            ["erregea", "rey|el rey"],
+            ["herensugea", "dragón|el dragón"]
+          ],
+          sentences: [
+            ["Bazen behin errege bat.", "Érase una vez un rey.|Había una vez un rey."],
+            ["Herensugeak zazpi buru zituen.", "El dragón tenía siete cabezas."],
+            ["Amonak ipuin bat kontatu digu.", "La abuela nos ha contado un cuento."],
+            ["Kontatu beste ipuin bat, mesedez!", "¡Cuenta otro cuento, por favor!|¡Cuéntame otro cuento, por favor!"],
+            ["Eta hala bukatu zen ipuina.", "Y así terminó el cuento.|Y así acabó el cuento."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 38
+    {
+      id: "u38", title: "Musika eta bertsoak", subtitle: "Música y bertsos", color: "#0891b2", beta: true,
+      tip: `**Tocar un instrumento:** *jo*: *txistua jotzen du* (toca el txistu), *gitarra jotzen dut*.
+
+**Cantar y bailar:** *abestu* o *kantatu* · *dantzatu* / *dantza egin*.
+
+**Me gusta + verbo:** *-tzea gustatzen zait*: *dantzatzea gustatzen zait* (me gusta bailar), *kantatzea gustatzen zaio* (le gusta cantar).
+
+**Bertsolaritza:** improvisar versos cantados con una melodía (*doinua*) y rima (*puntua*), sobre un tema (*gaia*) que se da en el momento.`,
+      recap: {
+        points: [
+          ["Txistua jotzen du.", "Tocar un instrumento: *jo*."],
+          ["Dantzatzea gustatzen zait.", "Me gusta + verbo: *-tzea gustatzen zait*."],
+          ["Txalaparta bi lagunek jotzen dute.", "La txalaparta se toca entre dos."],
+          ["Bertsolariak gaia jaso du.", "El bertsolari recibe un tema e improvisa."],
+          ["Aurreskua ohorezko dantza da.", "El aurresku es la danza de honor."]
+        ],
+        words: ["u38l1:w1", "u38l1:w2", "u38l2:w1", "u38l2:w2", "u38l3:w1", "u38l3:w2", "u38l4:w1", "u38l4:w2"],
+        phrases: ["u38l1:s1", "u38l2:s1", "u38l3:s1", "u38l4:s1", "u38l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u38l1", title: "Abestiak", es: "Canciones",
+          fact: "*Txoria txori* (Mikel Laboa, poema de Joxean Artze) es una de las canciones vascas más conocidas: habla de la libertad de un pájaro.",
+          words: [
+            ["abestia", "canción|la canción"],
+            ["abestu", "cantar"],
+            ["abeslaria", "cantante|el cantante|la cantante"],
+            ["musika", "música|la música"],
+            ["entzun", "escuchar|oír"],
+            ["ahotsa", "voz|la voz"]
+          ],
+          sentences: [
+            ["Abesti hau asko gustatzen zait.", "Esta canción me gusta mucho."],
+            ["Zer musika entzuten duzu?", "¿Qué música escuchas?"],
+            ["Abeslari horrek ahots ederra du.", "Esa cantante tiene una voz preciosa.|Ese cantante tiene una voz preciosa."],
+            ["Kantatzea gustatzen zait.", "Me gusta cantar."],
+            ["Abestu dezagun elkarrekin!", "¡Cantemos juntos!|¡Vamos a cantar juntos!"]
+          ]
+        },
+        {
+          id: "u38l2", title: "Musika tresnak", es: "Instrumentos",
+          fact: "La *txalaparta* se toca entre dos personas con palos sobre tablas de madera: un ritmo que dialoga, de un lado a otro.",
+          words: [
+            ["txalaparta", "txalaparta|la txalaparta"],
+            ["trikitixa", "trikitixa|trikiti|acordeón diatónico"],
+            ["txistua", "txistu|el txistu"],
+            ["alboka", "alboka|la alboka"],
+            ["panderoa", "pandero|pandereta|el pandero"],
+            ["jo", "tocar", "un instrumento"]
+          ],
+          sentences: [
+            ["Txalaparta bi lagunek jotzen dute.", "La txalaparta la tocan dos personas.|La txalaparta se toca entre dos."],
+            ["Txistulariak txistua jotzen du.", "El txistulari toca el txistu."],
+            ["Trikitixa eta panderoa beti elkarrekin.", "La trikitixa y el pandero, siempre juntos."],
+            ["Albokak soinu berezia du.", "La alboka tiene un sonido especial."],
+            ["Zer musika tresna jotzen duzu?", "¿Qué instrumento tocas?"]
+          ]
+        },
+        {
+          id: "u38l3", title: "Bertsolaritza", es: "Bertsolaritza",
+          fact: "La final del campeonato de bertsolaris (cada cuatro años) llena el BEC de Barakaldo con unas 15.000 personas. En 2009, Maialen Lujanbio fue la primera mujer campeona.",
+          words: [
+            ["bertsoa", "verso|bertso|el bertso"],
+            ["bertsolaria", "bertsolari|versolari"],
+            ["gaia", "tema|el tema"],
+            ["doinua", "melodía|la melodía"],
+            ["inprobisatu", "improvisar"],
+            ["txapelketa", "campeonato|el campeonato"]
+          ],
+          sentences: [
+            ["Bertsolariak gaia jaso du.", "El bertsolari ha recibido el tema.|La bertsolari ha recibido el tema."],
+            ["Bertsoak bat-batean egiten dira.", "Los bertsos se hacen de improviso.|Los bertsos se improvisan."],
+            ["Doinu ezagun bat aukeratu du.", "Ha elegido una melodía conocida."],
+            ["Txapelketa nagusia lau urtean behin da.", "El campeonato principal es una vez cada cuatro años."],
+            ["Txapeldunak txapela jantzi du.", "El campeón se ha puesto la txapela.|La campeona se ha puesto la txapela."]
+          ]
+        },
+        {
+          id: "u38l4", title: "Dantzak", es: "Danzas",
+          fact: "El *aurresku* es la danza de honor: se baila ante quien se quiere homenajear, sin darle nunca la espalda.",
+          words: [
+            ["dantza", "danza|baile|la danza"],
+            ["dantzatu", "bailar"],
+            ["dantzaria", "bailarín|bailarina|dantzari"],
+            ["aurreskua", "aurresku|el aurresku"],
+            ["ezpata-dantza", "danza de espadas|ezpata-dantza"],
+            ["plaza", "plaza|la plaza"]
+          ],
+          sentences: [
+            ["Dantzatzea gustatzen zait.", "Me gusta bailar."],
+            ["Aurreskua ohorezko dantza da.", "El aurresku es la danza de honor.|El aurresku es una danza de honor."],
+            ["Dantzariak plazan daude.", "Los dantzaris están en la plaza.|Los bailarines están en la plaza."],
+            ["Ezpata-dantzan ezpatak erabiltzen dira.", "En la ezpata-dantza se usan espadas."],
+            ["Dantzatuko duzu nirekin?", "¿Bailarás conmigo?|¿Bailas conmigo?"]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 39
+    {
+      id: "u39", title: "Esaerak", subtitle: "Refranes y expresiones", color: "#854d0e", beta: true,
+      tip: `**Refranes** (*esaera zaharrak*): cortos y con ritmo, a menudo sin verbo: *Zahar hitz, zuhur hitz.*
+
+**Expresiones con *-z*:** *buruz* (de memoria), *ahoz aho* (de boca en boca), *eskuz esku* (de mano en mano), *bihotzez* (de corazón).
+
+**Repetir para intensificar:** *poliki-poliki* (muy despacito), *goiz-goiz* (muy temprano).
+
+**«Como»:** *bezala*: *ama bezala* (como la madre).`,
+      recap: {
+        points: [
+          ["Zahar hitz, zuhur hitz.", "Refrán: lo que dicen los mayores es sabio."],
+          ["Nolako egurra, halako sua.", "Según la leña, así el fuego: de tal palo, tal astilla."],
+          ["Abesti hau buruz dakit.", "*Buruz*: de memoria."],
+          ["Bihotzez eskertzen dizut.", "*Bihotzez*: de corazón."],
+          ["Euskara, jalgi hadi plazara!", "Etxepare, 1545: ¡euskera, sal a la plaza!"]
+        ],
+        words: ["u39l1:w1", "u39l1:w2", "u39l2:w1", "u39l2:w2", "u39l3:w1", "u39l3:w2", "u39l4:w1", "u39l4:w2"],
+        phrases: ["u39l1:s1", "u39l2:s1", "u39l3:s1", "u39l4:s1", "u39l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u39l1", title: "Esaera zaharrak", es: "Refranes",
+          fact: "*Zahar hitz, zuhur hitz* (palabra vieja, palabra sabia) es el refrán que defiende a todos los refranes.",
+          words: [
+            ["esaera", "refrán|dicho|el refrán"],
+            ["zuhurra", "sabio|sabia|prudente"],
+            ["egurra", "madera|la madera|leña"],
+            ["sua", "fuego|el fuego"],
+            ["nolako… halako", "tal… cual|de tal… tal"],
+            ["bezala", "como"]
+          ],
+          sentences: [
+            ["Zahar hitz, zuhur hitz.", "Palabra vieja, palabra sabia."],
+            ["Nolako egurra, halako sua.", "Según la leña, así el fuego.|Tal leña, tal fuego.|De tal palo, tal astilla."],
+            ["Ama bezalakoa da.", "Es como su madre.|Es como la madre."],
+            ["Esaera hau ez dut ezagutzen.", "No conozco este refrán.|No conozco este dicho."],
+            ["Aitonak esaera asko daki.", "El abuelo sabe muchos refranes."]
+          ]
+        },
+        {
+          id: "u39l2", title: "Esamoldeak", es: "Expresiones",
+          fact: "*Ahoz aho* (de boca en boca) es como han llegado hasta hoy muchas canciones, cuentos y bertsos.",
+          words: [
+            ["buruz", "de memoria"],
+            ["ahoz aho", "de boca en boca"],
+            ["eskuz esku", "de mano en mano"],
+            ["bihotzez", "de corazón|de todo corazón"],
+            ["poliki-poliki", "poco a poco|despacito"],
+            ["begi-bistan", "a la vista"]
+          ],
+          sentences: [
+            ["Abesti hau buruz dakit.", "Me sé esta canción de memoria."],
+            ["Istorioa ahoz aho zabaldu zen.", "La historia se extendió de boca en boca."],
+            ["Bihotzez eskertzen dizut.", "Te lo agradezco de corazón."],
+            ["Poliki-poliki ikasten ari naiz.", "Estoy aprendiendo poco a poco."],
+            ["Mendia begi-bistan dago.", "El monte está a la vista."]
+          ]
+        },
+        {
+          id: "u39l3", title: "Hitz bereziak", es: "Palabras especiales",
+          fact: "*Auzolana* es el trabajo comunitario que hacen los vecinos juntos y sin cobrar: arreglar un camino, ayudar en la cosecha…",
+          words: [
+            ["auzolana", "auzolan|trabajo comunitario"],
+            ["bizipoza", "alegría de vivir"],
+            ["gogoa", "ganas|las ganas"],
+            ["etxekoa", "de casa|casero|uno de casa"],
+            ["zorionak", "felicidades|enhorabuena"],
+            ["jakin-mina", "curiosidad|la curiosidad"]
+          ],
+          sentences: [
+            ["Bidea auzolanean konpondu dugu.", "Hemos arreglado el camino en auzolan.|Hemos arreglado el camino entre todos los vecinos."],
+            ["Bizipoza kutsatzen du.", "Contagia alegría de vivir.|Contagia las ganas de vivir."],
+            ["Ikasteko gogoa daukat.|Ikasteko gogoa dut.", "Tengo ganas de aprender."],
+            ["Hau etxeko ogia da.", "Este es pan casero.|Esto es pan casero."],
+            ["Jakin-mina dut.", "Tengo curiosidad."]
+          ]
+        },
+        {
+          id: "u39l4", title: "Lehen liburua", es: "El primer libro",
+          fact: "El primer libro impreso en euskera es *Linguae Vasconum Primitiae* (1545), de Bernat Etxepare. En él se lee: *Euskara, jalgi hadi plazara!* (¡euskera, sal a la plaza!).",
+          words: [
+            ["liburua", "libro|el libro"],
+            ["idazlea", "escritor|escritora"],
+            ["olerkia", "poema|el poema|poesía"],
+            ["irakurri", "leer"],
+            ["argitaratu", "publicar"],
+            ["literatura", "literatura|la literatura"]
+          ],
+          sentences: [
+            ["Etxeparek idatzi zuen euskarazko lehen liburua.", "Etxepare escribió el primer libro en euskera."],
+            ["Liburua 1545ean argitaratu zen.", "El libro se publicó en 1545."],
+            ["Euskara, jalgi hadi plazara!", "¡Euskera, sal a la plaza!"],
+            ["Olerki hau oso ederra da.", "Este poema es precioso.|Este poema es muy bonito."],
+            ["Euskaraz irakurtzea gustatzen zait.", "Me gusta leer en euskera."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 40
+    {
+      id: "u40", title: "Natura eta animaliak", subtitle: "Naturaleza y animales", color: "#3f6212", beta: true,
+      tip: `**Animales:** *txakurra* (el perro), *katua* (el gato). Plural: *txakurrak*, *katuak*.
+
+**Tener mascota:** *Txakur bat dut* (tengo un perro). *Ez dut animaliarik* (no tengo animales): en negativo, *-rik*.
+
+**Dónde viven:** *basoan* (en el bosque), *itsasoan* (en el mar), *mendian* (en el monte).
+
+**Cuidar el planeta:** *birziklatu* (reciclar), *zaindu* (cuidar), *aurreztu* (ahorrar).`,
+      recap: {
+        points: [
+          ["Txakur bat dut.", "Tengo un perro."],
+          ["Ez dut animaliarik.", "En negativo: *-rik*."],
+          ["Hartzak basoan bizi dira.", "*-(e)an*: dónde viven."],
+          ["Haritza Euskal Herriko zuhaitza da.", "El roble, símbolo (Gernikako Arbola)."],
+          ["Plastikoa birziklatu behar dugu.", "*Birziklatu*: reciclar."]
+        ],
+        words: ["u40l1:w1", "u40l1:w2", "u40l2:w1", "u40l2:w2", "u40l3:w1", "u40l3:w2", "u40l4:w1", "u40l4:w2"],
+        phrases: ["u40l1:s1", "u40l2:s1", "u40l3:s1", "u40l4:s1", "u40l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u40l1", title: "Etxeko animaliak", es: "Animales de casa",
+          fact: "El *euskal artzain txakurra* (perro pastor vasco) es una raza autóctona que se usaba para guiar los rebaños de ovejas.",
+          words: [
+            ["txakurra", "perro|el perro"],
+            ["katua", "gato|el gato"],
+            ["txoria", "pájaro|el pájaro"],
+            ["arraina", "pez|el pez"],
+            ["animaliak", "animales|los animales"],
+            ["zaindu", "cuidar"]
+          ],
+          sentences: [
+            ["Txakur bat dut.|Txakur bat daukat.", "Tengo un perro."],
+            ["Katua sofan lo dago.", "El gato está dormido en el sofá.|El gato duerme en el sofá."],
+            ["Ez dut animaliarik.", "No tengo animales.|No tengo mascotas."],
+            ["Nork zaintzen du txakurra?", "¿Quién cuida al perro?"],
+            ["Txoriak kantatzen ari dira.", "Los pájaros están cantando."]
+          ]
+        },
+        {
+          id: "u40l2", title: "Basoko animaliak", es: "Animales salvajes",
+          fact: "*Otsoa* (el lobo) aparece en muchos apellidos y topónimos vascos: *Otsoa*, *Otxoa*, *Otxotorena*…",
+          words: [
+            ["otsoa", "lobo|el lobo"],
+            ["hartza", "oso|el oso"],
+            ["azeria", "zorro|el zorro"],
+            ["arranoa", "águila|el águila"],
+            ["basurdea", "jabalí|el jabalí"],
+            ["saguzarra", "murciélago|el murciélago"]
+          ],
+          sentences: [
+            ["Hartzak Pirinioetan bizi dira.", "Los osos viven en los Pirineos."],
+            ["Otsoa gauez ibiltzen da.", "El lobo anda de noche.|El lobo sale de noche."],
+            ["Arrano bat ikusi dut zeruan.", "He visto un águila en el cielo."],
+            ["Basurdeak basoan daude.", "Los jabalíes están en el bosque."],
+            ["Azeria oso azkarra da.", "El zorro es muy listo.|El zorro es muy rápido."]
+          ]
+        },
+        {
+          id: "u40l3", title: "Zuhaitzak eta loreak", es: "Árboles y flores",
+          fact: "El roble (*haritza*) es el árbol más simbólico: bajo el Árbol de Gernika se reunían las Juntas de Bizkaia.",
+          words: [
+            ["zuhaitza", "árbol|el árbol"],
+            ["haritza", "roble|el roble"],
+            ["pagoa", "haya|el haya"],
+            ["lorea", "flor|la flor"],
+            ["hostoa", "hoja|la hoja"],
+            ["belarra", "hierba|la hierba"]
+          ],
+          sentences: [
+            ["Haritza Euskal Herriko zuhaitza da.", "El roble es el árbol de Euskal Herria.|El roble es el árbol del País Vasco."],
+            ["Pagadi honetan pago asko daude.", "En este hayedo hay muchas hayas."],
+            ["Lore hauek oso politak dira.", "Estas flores son muy bonitas."],
+            ["Udazkenean hostoak horiak dira.", "En otoño las hojas son amarillas."],
+            ["Belarra oso berdea dago.", "La hierba está muy verde."]
+          ]
+        },
+        {
+          id: "u40l4", title: "Ingurumena", es: "El medio ambiente",
+          fact: "*Ingurumena* (medio ambiente) viene de *inguru*: lo que nos rodea.",
+          words: [
+            ["ingurumena", "medio ambiente|el medio ambiente"],
+            ["birziklatu", "reciclar"],
+            ["plastikoa", "plástico|el plástico"],
+            ["kutsadura", "contaminación|la contaminación"],
+            ["klima aldaketa", "cambio climático|el cambio climático"],
+            ["aurreztu", "ahorrar"]
+          ],
+          sentences: [
+            ["Plastikoa birziklatu behar dugu.", "Tenemos que reciclar el plástico.|Hay que reciclar el plástico."],
+            ["Ingurumena zaindu behar da.", "Hay que cuidar el medio ambiente."],
+            ["Hirian kutsadura handia dago.", "En la ciudad hay mucha contaminación."],
+            ["Ura aurreztu!", "¡Ahorra agua!|¡Ahorrad agua!"],
+            ["Klima aldaketa arazo larria da.", "El cambio climático es un problema grave."]
+          ]
+        }
+      ]
+    },
+    // ───────────────────────────────────────────── 41
+    {
+      id: "u41", title: "Teknologia", subtitle: "Tecnología", color: "#334155", beta: true,
+      tip: `**Órdenes (tú):** el verbo solo basta: *Gorde!* (¡guarda!), *Ireki fitxategia* (abre el archivo), *Sakatu hemen* (pulsa aquí).
+
+**Ya lo he hecho:** *-tu dut*: *gorde dut* (lo he guardado), *bidali dut*. Con plural, *ditut*: *argazkiak ezabatu ditut*.
+
+**Palabras nuevas:** muchas son vascas: *ordenagailua* (ordenador), *sagua* (ratón, ¡como el animal!), *pantaila*, *teklatua*.
+
+**IA:** *adimen artifiziala* (inteligencia artificial).`,
+      recap: {
+        points: [
+          ["Sakatu hemen.", "Órdenes: el verbo solo. *Sakatu*: pulsar."],
+          ["Fitxategia gorde dut.", "*Gorde dut*: lo he guardado."],
+          ["Argazkiak ezabatu ditut.", "Con plural: *ditut*."],
+          ["Aplikazioa eguneratu behar da.", "Hay que actualizar la aplicación."],
+          ["Adimen artifizialak itzulpena egin du.", "*Adimen artifiziala*: inteligencia artificial."]
+        ],
+        words: ["u41l1:w1", "u41l1:w2", "u41l2:w1", "u41l2:w2", "u41l3:w1", "u41l3:w2", "u41l4:w1", "u41l4:w2"],
+        phrases: ["u41l1:s1", "u41l2:s1", "u41l3:s1", "u41l4:s1", "u41l1:s2"]
+      },
+      lessons: [
+        {
+          id: "u41l1", title: "Ordenagailua", es: "El ordenador",
+          fact: "Al ratón del ordenador se le llama *sagua*, igual que al animal. ¡Y hacer clic es *klik egin*!",
+          words: [
+            ["pantaila", "pantalla|la pantalla"],
+            ["teklatua", "teclado|el teclado"],
+            ["sagua", "ratón|el ratón"],
+            ["fitxategia", "archivo|el archivo|fichero"],
+            ["gorde", "guardar"],
+            ["ezabatu", "borrar|eliminar"]
+          ],
+          sentences: [
+            ["Fitxategia gorde dut.", "He guardado el archivo."],
+            ["Ez ezabatu, mesedez!", "¡No lo borres, por favor!"],
+            ["Pantaila beltza dago.", "La pantalla está negra."],
+            ["Teklatua ez dabil.", "El teclado no funciona."],
+            ["Sakatu hemen.", "Pulsa aquí.|Haz clic aquí."]
+          ]
+        },
+        {
+          id: "u41l2", title: "Interneten", es: "En internet",
+          fact: "El dominio *.eus* existe desde 2014 para webs en euskera o sobre la cultura vasca.",
+          words: [
+            ["internet", "internet"],
+            ["webgunea", "página web|la web|sitio web"],
+            ["bilatu", "buscar"],
+            ["deskargatu", "descargar"],
+            ["esteka", "enlace|el enlace"],
+            ["sartu", "entrar"]
+          ],
+          sentences: [
+            ["Interneten bilatuko dut.", "Lo buscaré en internet.|Lo voy a buscar en internet."],
+            ["Esteka bat bidaliko dizut.", "Te enviaré un enlace.|Te mando un enlace."],
+            ["Webgune hau euskaraz dago.", "Esta web está en euskera.|Esta página está en euskera."],
+            ["Ez deskargatu fitxategi hori!", "¡No descargues ese archivo!"],
+            ["Ezin naiz sartu.", "No puedo entrar."]
+          ]
+        },
+        {
+          id: "u41l3", title: "Aplikazioak", es: "Aplicaciones",
+          fact: "Danok es una aplicación web: no hace falta tienda de aplicaciones, se instala desde el navegador.",
+          words: [
+            ["aplikazioa", "aplicación|la aplicación|app"],
+            ["instalatu", "instalar"],
+            ["eguneratu", "actualizar"],
+            ["jakinarazpena", "notificación|la notificación|aviso"],
+            ["kamera", "cámara|la cámara"],
+            ["ezarpenak", "ajustes|configuración"]
+          ],
+          sentences: [
+            ["Aplikazio hau instalatu dut.", "He instalado esta aplicación."],
+            ["Aplikazioa eguneratu behar da.", "Hay que actualizar la aplicación."],
+            ["Jakinarazpen bat jaso dut.", "He recibido una notificación."],
+            ["Ireki ezarpenak.", "Abre los ajustes.|Abre la configuración."],
+            ["Kamerak ez du funtzionatzen.", "La cámara no funciona."]
+          ]
+        },
+        {
+          id: "u41l4", title: "Adimen artifiziala", es: "Inteligencia artificial",
+          fact: "*Adimen* significa inteligencia, entendimiento. *Adimentsua* es alguien muy inteligente.",
+          words: [
+            ["adimen artifiziala", "inteligencia artificial|la inteligencia artificial"],
+            ["robota", "robot|el robot"],
+            ["itzulpena", "traducción|la traducción"],
+            ["galdetu", "preguntar"],
+            ["erantzuna", "respuesta|la respuesta"],
+            ["zuzena", "correcto|correcta"]
+          ],
+          sentences: [
+            ["Adimen artifizialak itzulpena egin du.", "La inteligencia artificial ha hecho la traducción."],
+            ["Robotari galdera bat egin diot.", "Le he hecho una pregunta al robot."],
+            ["Erantzuna ez da zuzena.", "La respuesta no es correcta."],
+            ["Itzulpenak ez dira beti onak.", "Las traducciones no siempre son buenas."],
+            ["Galdetu euskaraz!", "¡Pregunta en euskera!"]
           ]
         }
       ]

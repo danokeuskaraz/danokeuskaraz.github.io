@@ -125,6 +125,8 @@
 
   <script src="js/course.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/street.js"></script>
+  <script src="js/esaerak.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
   <script>document.getElementById("logo").outerHTML = DanokArt.logo(28);</script>
@@ -133,6 +135,21 @@
     "use strict";
     const { audioTexts, escapeHtml: esc } = window.Danok;
     const texts = audioTexts(window.COURSE);
+    // Carteles de «Kaleko euskara»: mismo texto (y nombre de audio) que usa la voz sintética.
+    const STREET_UNIT = "s";
+    for (const sg of window.DANOK_STREET || []) {
+      const text = sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase();
+      const slug = window.Danok.audioSlug(text);
+      if (slug && !texts.some((t) => t.slug === slug)) texts.push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
+    }
+    // Refranes de «Material extra».
+    const ESAERAK_UNIT = "r";
+    for (const e of window.DANOK_ESAERAK || []) {
+      const slug = window.Danok.audioSlug(e.eu);
+      if (slug && !texts.some((t) => t.slug === slug)) texts.push({ slug, text: e.eu, es: (e.eq && e.eq[0]) || e.sense[0], unit: ESAERAK_UNIT });
+    }
+    const inUnit = (t, u) => u === "" || String(t.unit) === u;
+    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
     const $ = (id) => document.getElementById(id);
     // Frases que ya tienen voz humana publicada: se pueden regrabar, pero no cuentan como pendientes.
     const humanSrc = (slug) => { const a = (window.DANOK_AUDIO || {})[slug]; return a && a.kind === "human" ? a.src : ""; };
@@ -158,7 +175,7 @@
 
     function computeView() {
       const u = $("unit").value;
-      view = texts.filter((t) => u === "" || t.unit === +u);
+      view = texts.filter((t) => inUnit(t, u));
       // Empieza por la primera frase sin grabar.
       const first = view.findIndex((t) => !covered(t));
       idx = first < 0 ? 0 : first;
@@ -169,6 +186,7 @@
       const left = view.length - done;
       $("count").textContent = left ? `Faltan ${left} de ${view.length}` : `¡${view.length} de ${view.length}! 🎉`;
       $("bar").style.width = `${view.length ? (done / view.length) * 100 : 0}%`;
+      unitLabels();
       const cur = view[idx];
       $("focus").classList.toggle("hidden", !cur);
       if (cur) {
@@ -180,7 +198,19 @@
       }
       $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : humanSrc(t.slug) ? "human" : ""}">${recs[t.slug] ? "✓" : humanSrc(t.slug) ? "🗣️" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}${!recs[t.slug] && humanSrc(t.slug) ? " · ya tiene voz humana" : ""}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
     }
-    $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("");
+    $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("")
+      + (texts.some((t) => t.unit === STREET_UNIT) ? `<option value="${STREET_UNIT}">${unitName(STREET_UNIT)}</option>` : "")
+      + (texts.some((t) => t.unit === ESAERAK_UNIT) ? `<option value="${ESAERAK_UNIT}">${unitName(ESAERAK_UNIT)}</option>` : "");
+    // Cada unidad dice en el desplegable si ya está completa o cuántas le faltan,
+    // para encontrar los huecos sin entrar una a una.
+    function unitLabels() {
+      const status = (list) => { const left = list.filter((t) => !covered(t)).length; return left ? `faltan ${left}` : "✓ completa"; };
+      for (const o of $("unit").options) {
+        const list = texts.filter((t) => inUnit(t, o.value));
+        const name = o.value === "" ? "Todas" : unitName(o.value);
+        o.textContent = `${name} — ${status(list)}`;
+      }
+    }
     try { $("unit").value = localStorage.getItem("danok:rec:unit") ?? "0"; $("consent").checked = localStorage.getItem("danok:rec:consent") === "1"; } catch (e) {}
     $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok:rec:unit", $("unit").value); } catch (e) {} computeView(); render(); });
     $("consent").addEventListener("change", () => { try { localStorage.setItem("danok:rec:consent", $("consent").checked ? "1" : ""); } catch (e) {} });

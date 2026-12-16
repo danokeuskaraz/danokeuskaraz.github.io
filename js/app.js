@@ -4,8 +4,12 @@
 
   const { normalize, audioSlug, flatten, miniMarkdown, escapeHtml: esc, levenshtein, localize } = window.Danok;
   const COURSE = window.COURSE;
+  /* Novedades en pruebas: lo marcado con BETA (o las unidades con beta: true) solo se ve
+     en la web de pruebas (/dev/), en local o con ?beta. */
+  const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const AUDIO = window.DANOK_AUDIO || {};
   const STREET = window.DANOK_STREET || [];
+  const ESAERAK = window.DANOK_ESAERAK || [];
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
 
@@ -36,6 +40,8 @@
   const savedLang = (() => { try { return (JSON.parse(localStorage.getItem(storeOf(PROFILES.active)) || "{}") || {}).lang; } catch (e) { return null; } })() || nameLang;
   const LANG = LANGS.includes(savedLang) ? savedLang : "es";
   if (LANG !== "es") localize(COURSE, window.DANOK_LANGS[LANG]);
+  // Unidades nuevas (beta: true): en producción solo se ven en castellano o cuando su idioma ya las tiene traducidas.
+  if (!BETA) COURSE.units = COURSE.units.filter((u) => !u.beta || LANG === "es" || (((window.DANOK_LANGS[LANG] || {}).units || {})[u.id]));
   const STR = Object.assign({}, UI_ALL.es || {}, UI_ALL[LANG] || {});
   /** Texto de la interfaz en el idioma elegido. t("unit", { n: 3 }) → "Unidad 3". */
   const t = (key, vars) => String(STR[key] != null ? STR[key] : key).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
@@ -61,12 +67,9 @@
   /* Repaso espaciado: cada elemento está en una «caja»; acertar lo sube y lo espacia más
      (días hasta el próximo repaso), fallar lo devuelve a la caja 1 (mañana). */
   const SRS_DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
-  /* Novedades en pruebas: condicionar con BETA lo que solo deba verse en la web de pruebas
-     (/dev/), en local o con ?beta. (Ahora mismo no hay ninguna.) */
-  const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const defaults = () => ({
     v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0, week: null,
-    unlockAll: false, sound: true, autoplay: true
+    unlockAll: false, sound: true, autoplay: true, level: "normal", part: {}
   });
   const state = (() => {
     try { return migrate(JSON.parse(localStorage.getItem(STORE) || "{}")); }
@@ -95,6 +98,8 @@
     s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
     { const w = obj(r.week); if (day(w.w)) s.week = { w: w.w, l: num(w.l), r: num(w.r), done: w.done === true }; }
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
+    if (["soft", "normal", "hard"].includes(r.level)) s.level = r.level;
+    for (const [k, v] of Object.entries(obj(r.part))) if (key(k) && v === 1) s.part[k] = 1;
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
     if (typeof r.name === "string") s.name = cleanName(r.name);
     if (r.nameAsked === true) s.nameAsked = true;
@@ -176,6 +181,7 @@
 
   const ICON = {
     flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c.7 3.3-1.2 5.2-2.8 7C7.7 11.2 6.5 12.9 6.5 15.3a5.5 5.5 0 0 0 11 0c0-1.9-.7-3.4-1.7-4.6-.1 1.4-.8 2.4-1.7 2.9.2-4-.6-8.1-2.1-11.1z"/></svg>',
+    extra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h10l4 4v14H5zm9 1.5V8h3.5zM8 11h8v1.6H8zm0 3.2h8v1.6H8zm0 3.2h5v1.6H8z"/></svg>',
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.4 1.2 4.3 2.5.9-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
     share: '<svg class="inline-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',
@@ -396,7 +402,7 @@
     return buildEx(item, r < 0.6 ? "es2eu" : "eu2es", allPool);
   }
 
-  function lessonExercises(lesson) {
+  function lessonExercises(lesson, part = 0) {
     const W = lesson.wordItems, S = lesson.sentenceItems;
     const wordPool = items.filter((i) => i.kind === "word" && i.lesson.index <= lesson.index + 1);
     const allPool = items.filter((i) => i.lesson.index <= lesson.index + 1);
@@ -414,6 +420,9 @@
     // Un dictado al final, cuando ya se han visto las palabras: una frase corta si la hay.
     const dict = dictEx(pick(S.filter((x) => x.eu[0].length <= 30 && audioFor(x.eu[0]))) || pick(W.filter((x) => audioFor(x.eu[0]))));
 
+    // Píldoras (beta): 1 = las palabras nuevas; 2 = las frases, el dictado y lo de antes.
+    if (part === 1) return [intro[0], intro[1], intro[2], intro[3], match, ...intro.slice(4), rev[0], typed].filter(Boolean);
+    if (part === 2) return [sent[0], back1, sent[1], sent[2], rev[1], sent[3], ...sent.slice(4), dict, back2].filter(Boolean);
     return [
       intro[0], intro[1], sent[0], intro[2], intro[3], match, sent[1],
       ...intro.slice(4), sent[2], rev[0], back1, sent[3], typed, rev[1], ...sent.slice(4), dict, back2
@@ -603,13 +612,18 @@
   /* ───────────────────────── Sesión de ejercicios ───────────────────────── */
 
   const MAX_HEARTS = 5;
+  /** Exigencia (beta): suave = sin vidas; normal = 5 y se recupera una cada 4 aciertos seguidos; exigente = 3. */
+  const LEVEL = () => state.level;
+  const heartsMax = () => ({ soft: Infinity, hard: 3 })[LEVEL()] || MAX_HEARTS;
+  const pillOf = (lesson) => (state.part[lesson.id] ? 2 : 1);
   let S = null;
 
   function startSession(kind, lesson) {
-    const ex = kind === "lesson" ? lessonExercises(lesson) : kind === "street" ? streetExercises() : practiceExercises();
+    const part = kind === "lesson" ? pillOf(lesson) : 0;
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" ? streetExercises() : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
-    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: MAX_HEARTS, firstTry: 0, wrong: 0, ctrl: null, answered: false };
+    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false };
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -624,7 +638,7 @@
           <button class="icon-btn" data-act="quit" aria-label="${t("quit")}">${ICON.close}</button>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${S.total}" aria-valuenow="${S.solved}"><i style="width:${(S.solved / S.total) * 100}%"></i></div>
           <button class="icon-btn autoplay-btn ${state.autoplay ? "on" : ""}" data-act="toggle-autoplay" aria-pressed="${state.autoplay}" aria-label="${t("autoplay")}" title="${t("autoplay")}">${state.autoplay ? ICON.speaker : ICON.speakerOff}</button>
-          <div class="hearts" aria-label="${t("hearts", { n: S.hearts })}">${ICON.heart}<b>${S.hearts}</b></div>
+          ${Number.isFinite(S.hearts) ? `<div class="hearts" aria-label="${t("hearts", { n: S.hearts })}">${ICON.heart}<b>${S.hearts}</b></div>` : ""}
         </div>
         <div class="s-body" id="ex"></div>
         <div class="s-foot" id="foot">
@@ -675,9 +689,18 @@
       let extra = "";
       if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
       else if (res.other) extra = `<p>${t("otherWay")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      // Dictado: la frase dictada y su traducción, aunque se haya escrito bien.
+      if (ex.type === "dict") extra = (extra || `<p class="fb-answer">${esc(res.correct)}</p>`) + (res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : "");
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
       S.solved++;
       if (!ex.failed) S.firstTry++;
+      // Exigencia normal: cuatro aciertos seguidos devuelven una vida.
+      if (LEVEL() === "normal" && ++S.run % 4 === 0 && S.hearts < MAX_HEARTS) {
+        S.hearts++;
+        const h = document.querySelector(".hearts");
+        if (h) { h.querySelector("b").textContent = S.hearts; h.classList.remove("hit"); h.classList.add("gain"); }
+        fb.insertAdjacentHTML("beforeend", `<p class="fb-heart">${ICON.heart} ${esc(t("heartBack"))}</p>`);
+      }
       if (key && (S.kind !== "lesson" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
       if (key && (S.kind !== "lesson" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
@@ -692,9 +715,13 @@
         ${res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : ""}
         <p class="fb-again">${t("againSoon")}</p>`;
       S.wrong++;
-      S.hearts = Math.max(0, S.hearts - 1);
-      document.querySelector(".hearts b").textContent = S.hearts;
-      document.querySelector(".hearts").classList.add("hit");
+      S.run = 0;
+      if (Number.isFinite(S.hearts)) {
+        S.hearts = Math.max(0, S.hearts - 1);
+        document.querySelector(".hearts b").textContent = S.hearts;
+        document.querySelector(".hearts").classList.remove("gain");
+        document.querySelector(".hearts").classList.add("hit");
+      }
       if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
       if (key && ex.item.lesson && isDone(ex.item.lesson)) srsAnswer(key, false);
       save();
@@ -721,7 +748,7 @@
       <div class="center">
         <div class="big-mascot">${ART.betizu("sad", 110)}</div>
         <h2>${t("noHearts")}</h2>
-        <p class="muted">${t("noHeartsText")}</p>
+        <p class="muted">${t("noHeartsText")}${S && S.part ? " " + t("noHeartsPill") : ""}</p>
         <div class="stack">
           <button class="btn primary big" data-act="retry">${t("retry")}</button>
           <button class="btn ghost" data-act="home">${t("quit")}</button>
@@ -735,7 +762,7 @@
   function summitCard(l, first) {
     const sm = l.summit;
     if (!sm) return "";
-    const last = l.index === lessons.length - 1;
+    const last = l.index === lessons.length - 1 || sm.m === 2428;
     return `
       <div class="summit">
         <div class="summit-art" aria-hidden="true">${ART.mountains()}<span class="flag"></span></div>
@@ -744,7 +771,7 @@
           <b class="summit-name">${esc(sm.name)} <span>${fmtM(sm.m)}</span></b>
           <span class="muted small">${first ? esc(t("summitReached")) : t("summitAgain")} · ${esc(sm.where)}</span>
           ${sm.note ? `<p class="small">${miniMarkdown(sm.note, esc).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
-          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t("summitLast")}</p>` : ""}
+          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t(sm.m === 2428 ? "summitLast" : "summitLastWorld")}</p>` : ""}
         </div>
       </div>`;
   }
@@ -756,6 +783,8 @@
 
   function finishSession() {
     const s = S;
+    if (s.kind === "lesson" && s.part === 1) return finishPill(s);
+    if (s.kind === "lesson") delete state.part[s.lesson.id];
     const acc = Math.round((s.firstTry / s.total) * 100);
     let xp = s.kind === "lesson" ? 10 : 8;
     if (s.wrong === 0) xp += 5;
@@ -808,6 +837,40 @@
           ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
         <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : `data-act="home"`}>${t("continue")}</button></div>
+      </div>`;
+    app.querySelector(".s-foot .btn").focus();
+  }
+
+  /** Primera píldora hecha: XP, racha y paso directo a la segunda. */
+  function finishPill(s) {
+    const acc = Math.round((s.firstTry / s.total) * 100);
+    const xp = 5 + (s.wrong === 0 ? 2 : 0);
+    state.xp += xp;
+    const day = dayStr();
+    state.history[day] = (state.history[day] || 0) + xp;
+    state.part[s.lesson.id] = 1;
+    const bumped = bumpStreak();
+    save();
+    persist();
+    sfx("done");
+    S = null;
+    app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          <div class="big-mascot">${ART.betizu("happy", 120)}</div>
+          <h1>${esc(t("pillDone"))}</h1>
+          <p class="muted">${t("pillDoneText")}</p>
+          <div class="result-stats">
+            <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
+            <div class="rstat acc"><span>${t("accuracy")}</span><b>${acc}%</b></div>
+            <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
+          </div>
+          ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
+        </div>
+        <div class="s-foot stack">
+          <button class="btn primary big" data-start="${s.lesson.id}">${t("pillNext")}</button>
+          <button class="btn ghost" data-act="home">${t("pillLater")}</button>
+        </div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
   }
@@ -949,6 +1012,7 @@
           <button class="speaker xl" data-say="${esc(item.eu[0])}" aria-label="${t("listen")}">${ICON.speaker}</button>
           <button class="speaker slow" data-say-slow="${esc(item.eu[0])}" aria-label="${t("listenSlow")}">${ICON.turtle}</button>
         </div>
+        ${/\?\s*$/.test(item.eu[0]) ? `<p class="dict-mark">❓ ${esc(t("dictQ"))}</p>` : /!\s*$/.test(item.eu[0]) ? `<p class="dict-mark">❗ ${esc(t("dictExcl"))}</p>` : ""}
         <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("dictHere")}"></textarea>
         <button class="link-btn" data-act="type-hint">${t("tooHard")}</button>
         <button class="link-btn" data-act="cant-listen">${t("cantListen")}</button>`;
@@ -1140,7 +1204,7 @@
   function nav(active) {
     const due = dueItems().length;
     const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}</button>`;
-    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
+    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
   /* Primera vez: elegir el idioma desde el que se aprende. */
@@ -1342,12 +1406,13 @@
               <div class="nodes">
                 ${u.lessons.map((l, i) => {
                   const st = isDone(l) ? "done" : l === next && isUnlocked(l) ? "current" : isUnlocked(l) ? "open" : "locked";
+                  const half = st !== "done" && state.part[l.id] ? " half" : "";
                   const icon = st === "done" ? ICON.check : st === "locked" ? ICON.lock : `<span class="num">${l.indexInUnit + 1}</span>`;
                   const x = NODE_X[i % NODE_X.length];
                   return `
                     <div class="node-wrap" style="--x:${x}px">
                       ${st === "current" ? `<div class="peek ${x > 0 ? "left" : "right"}">${ART.betizu("neutral", 58)}<span class="peek-say">${esc(doneCount ? withName(UI.continue) : withName(UI.start))}</span></div>` : ""}
-                      <button class="node ${st}" data-lesson="${l.id}" aria-label="${t("lesson", { n: l.index + 1 })}: ${esc(l.title)}">${icon}</button>
+                      <button class="node ${st}${half}" data-lesson="${l.id}" aria-label="${t("lesson", { n: l.index + 1 })}: ${esc(l.title)}">${icon}</button>
                       <div class="node-label">${esc(l.title)}${l.summit ? `<small>${st === "done" ? "▲ " : ""}${esc(l.summit.name)} · ${fmtM(l.summit.m)}</small>` : ""}</div>
                     </div>`;
                 }).join("")}
@@ -1430,7 +1495,8 @@
           ${l.wordItems.map((w) => `<span class="chip" title="${esc(w.es[0])}"><b>${esc(w.eu[0])}</b> ${esc(w.es[0])}</span>`).join("")}
         </div>
         ${d ? `<p class="muted small">${d.count === 1 ? t("doneOnce") : t("doneTimes", { n: d.count })} · ${t("best", { n: d.best })}</p>` : ""}
-        <button class="btn primary big" data-start="${l.id}">${d ? t("repeatLesson") : t("start")} <span class="pill">+${d ? 10 : 15} XP</span></button>
+        <p class="pill-step"><b>${t("pillOf", { n: pillOf(l) })}</b> · ${t(pillOf(l) === 1 ? "pillWords" : "pillSentences")} · ${t("pillMin")}</p>
+        <button class="btn primary big" data-start="${l.id}">${pillOf(l) === 2 ? t("pillNext") : d ? t("repeatLesson") : t("start")} <span class="pill">+${pillOf(l) === 1 ? 5 : d ? 10 : 15} XP</span></button>
       </div>`);
   }
 
@@ -1508,7 +1574,6 @@
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
           </div>
-          ${streetCard()}
           ${recapUnits.length ? `
           <div class="card">
             <h3>${esc(UI.recap)} <span class="muted">· ${t("recapCard")}</span></h3>
@@ -1567,8 +1632,8 @@
           ${(() => { const h = highestSummit(); return `
           <div class="card summits-card">
             <h3>Mendiak · ${t("yourSummits")}</h3>
-            <div class="alt-bar"><i style="width:${h ? (h.m / 2428) * 100 : 0}%"></i></div>
-            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t("lastSummit") : ""}</p>
+            <div class="alt-bar"><i style="width:${h ? (h.m / ((lessons[lessons.length - 1].summit || {}).m || 2428)) * 100 : 0}%"></i></div>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t((lessons[lessons.length - 1].summit || {}).m > 2428 ? "lastSummitWorld" : "lastSummit") : ""}</p>
           </div>`; })()}
           <div class="card">
             <h3>${t("thisWeek")}</h3>
@@ -1583,6 +1648,10 @@
               <select data-setlang>${LANGS.map((c) => `<option value="${c}" ${c === LANG ? "selected" : ""}>${esc(LANG_INFO[c][0])}</option>`).join("")}</select>
             </label>
             ${LANG !== "es" ? `<p class="small muted">${t("langBeta")}</p>` : ""}` : ""}
+            <label class="lang-row"><span>${t("level")}</span>
+              <select data-setlevel>${["soft", "normal", "hard"].map((v) => `<option value="${v}" ${state.level === v ? "selected" : ""}>${esc(t("level_" + v))}</option>`).join("")}</select>
+            </label>
+            <p class="small muted level-sub">${t("levelSub_" + state.level)}</p>
             ${toggle("sound", t("sound"))}
             ${toggle("autoplay", t("autoplay"))}
             ${toggle("unlockAll", t("unlockAll"), t("unlockAllSub"))}
@@ -1643,6 +1712,66 @@
   }
   function hideSheet() { document.querySelectorAll(".sheet-wrap").forEach((w) => w.remove()); }
 
+  /* ───────────────────────── Material extra (beta) ───────────────────────── */
+
+  const LI = Math.max(0, ["es", "en", "fr", "it", "de", "ar"].indexOf(LANG));
+  const inLang = (arr) => (arr && (arr[LI] != null ? arr[LI] : null));
+
+  function renderExtra() {
+    const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <div class="card hero">
+            <h2>${t("extraTitle")}</h2>
+            <p>${t("extraText")}</p>
+          </div>
+          ${streetCard()}
+          ${ESAERAK.length ? `
+          <div class="card esaera-card">
+            <h3>📜 Esaera zaharrak <span class="muted">· ${t("esaerakSub")}</span></h3>
+            ${sample ? `<p class="esaera-sample" dir="ltr" lang="eu">«${esc(sample.eu)}»</p>` : ""}
+            <p class="small">${t("esaerakText")}</p>
+            <button class="btn primary big" data-go="esaerak">${t("esaerakGo")}</button>
+            <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
+          </div>` : ""}
+          <div class="card soon-card">
+            <h3>🎶 Kantak <span class="muted">· ${t("kantakSub")}</span></h3>
+            <p class="small muted">${t("kantakSoon")}</p>
+          </div>
+        </main>
+        ${nav("extra")}
+      </div>`;
+  }
+
+  function renderEsaerak() {
+    const L = (arr) => inLang(arr);
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <button class="link-btn back-link" data-go="extra">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
+          <div class="card hero">
+            <h2>📜 Esaera zaharrak</h2>
+            <p>${t("esaerakIntro")}</p>
+          </div>
+          ${ESAERAK.map((e) => {
+            const eq = L(e.eq);
+            return `
+          <div class="card esaera">
+            <div class="esaera-head" dir="ltr">${speakerBtn(e.eu)}<b lang="eu">${esc(e.eu)}</b></div>
+            <p class="kicker">${t("wordByWord")}</p>
+            <div class="gloss" dir="ltr">${e.gl.map(([eu, tr]) => `<span class="gl"><b lang="eu">${esc(eu)}</b><small>${esc(L(tr) || tr[0])}</small></span>`).join("")}</div>
+            ${eq ? `<p class="esaera-eq"><span class="kicker">${t("equivalent")}</span> ${esc(eq)}</p>` : ""}
+            <p class="esaera-sense small muted">${eq ? "" : `<span class="kicker">${t("meaningIs")}</span> `}${esc(L(e.sense) || e.sense[0])}</p>
+          </div>`; }).join("")}
+          <p class="small muted center">${t("esaerakSource")}</p>
+        </main>
+        ${nav("extra")}
+      </div>`;
+  }
+
   /* ───────────────────────── Navegación y eventos ───────────────────────── */
 
   // La vista actual se guarda en una variable; la URL (#/...) solo se actualiza
@@ -1659,6 +1788,8 @@
     if (h === "sesion" && S) return renderSession();
     S = null;
     if (h === "repaso") renderReview();
+    else if (h === "extra") renderExtra();
+    else if (h === "esaerak") renderEsaerak();
     else if (h === "perfil") renderProfile();
     else renderHome();
     window.scrollTo(0, 0);
@@ -1830,6 +1961,13 @@
 
   document.addEventListener("change", (e) => {
     if (e.target.matches && e.target.matches("[data-setlang]")) return setLang(e.target.value);
+    if (e.target.matches && e.target.matches("[data-setlevel]")) {
+      state.level = ["soft", "normal", "hard"].includes(e.target.value) ? e.target.value : "normal";
+      save();
+      const sub = document.querySelector(".level-sub");
+      if (sub) sub.textContent = t("levelSub_" + state.level);
+      return;
+    }
     const k = e.target.dataset && e.target.dataset.setting;
     if (!k) return;
     state[k] = e.target.checked;
@@ -1869,7 +2007,7 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
+    window.__danok = { renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
   }
 
   view = hashView();
