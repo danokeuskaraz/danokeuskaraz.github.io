@@ -132,6 +132,8 @@
   <script>
   (function () {
     "use strict";
+    // Las unidades en pruebas (beta) solo se graban desde la web de pruebas.
+    if (!/^\/dev\//.test(location.pathname) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.COURSE.units = window.COURSE.units.filter((u) => !u.beta);
     const { audioTexts, escapeHtml: esc } = window.Danok;
     const texts = audioTexts(window.COURSE);
     const $ = (id) => document.getElementById(id);
@@ -170,6 +172,7 @@
       const left = view.length - done;
       $("count").textContent = left ? `Faltan ${left} de ${view.length}` : `¡${view.length} de ${view.length}! 🎉`;
       $("bar").style.width = `${view.length ? (done / view.length) * 100 : 0}%`;
+      unitLabels();
       const cur = view[idx];
       $("focus").classList.toggle("hidden", !cur);
       if (cur) {
@@ -182,6 +185,16 @@
       $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : humanSrc(t.slug) ? "human" : ""}">${recs[t.slug] ? "✓" : humanSrc(t.slug) ? "🗣️" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}${!recs[t.slug] && humanSrc(t.slug) ? " · ya tiene voz humana" : ""}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
     }
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("");
+    // Cada unidad dice en el desplegable si ya está completa o cuántas le faltan,
+    // para encontrar los huecos sin entrar una a una.
+    function unitLabels() {
+      const status = (list) => { const left = list.filter((t) => !covered(t)).length; return left ? `faltan ${left}` : "✓ completa"; };
+      for (const o of $("unit").options) {
+        const list = o.value === "" ? texts : texts.filter((t) => t.unit === +o.value);
+        const name = o.value === "" ? "Todas" : `${+o.value + 1}. ${window.COURSE.units[+o.value].title}`;
+        o.textContent = `${name} — ${status(list)}`;
+      }
+    }
     try { $("unit").value = localStorage.getItem("danok-dev:rec:unit") ?? "0"; $("consent").checked = localStorage.getItem("danok-dev:rec:consent") === "1"; } catch (e) {}
     $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok-dev:rec:unit", $("unit").value); } catch (e) {} computeView(); render(); });
     $("consent").addEventListener("change", () => { try { localStorage.setItem("danok-dev:rec:consent", $("consent").checked ? "1" : ""); } catch (e) {} });

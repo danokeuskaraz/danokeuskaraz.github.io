@@ -4,6 +4,10 @@
 
   const { normalize, audioSlug, flatten, miniMarkdown, escapeHtml: esc, levenshtein, localize } = window.Danok;
   const COURSE = window.COURSE;
+  /* Novedades en pruebas: lo marcado con BETA (o las unidades con beta: true) solo se ve
+     en la web de pruebas (/dev/), en local o con ?beta. */
+  const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
+  if (!BETA) COURSE.units = COURSE.units.filter((u) => !u.beta);
   const AUDIO = window.DANOK_AUDIO || {};
   const STREET = window.DANOK_STREET || [];
 
@@ -61,9 +65,6 @@
   /* Repaso espaciado: cada elemento está en una «caja»; acertar lo sube y lo espacia más
      (días hasta el próximo repaso), fallar lo devuelve a la caja 1 (mañana). */
   const SRS_DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
-  /* Novedades en pruebas: condicionar con BETA lo que solo deba verse en la web de pruebas
-     (/dev/), en local o con ?beta. (Ahora mismo no hay ninguna.) */
-  const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const defaults = () => ({
     v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0, week: null,
     unlockAll: false, sound: true, autoplay: true
@@ -735,7 +736,7 @@
   function summitCard(l, first) {
     const sm = l.summit;
     if (!sm) return "";
-    const last = l.index === lessons.length - 1;
+    const last = l.index === lessons.length - 1 || sm.m === 2428;
     return `
       <div class="summit">
         <div class="summit-art" aria-hidden="true">${ART.mountains()}<span class="flag"></span></div>
@@ -744,7 +745,7 @@
           <b class="summit-name">${esc(sm.name)} <span>${fmtM(sm.m)}</span></b>
           <span class="muted small">${first ? esc(t("summitReached")) : t("summitAgain")} · ${esc(sm.where)}</span>
           ${sm.note ? `<p class="small">${miniMarkdown(sm.note, esc).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
-          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t("summitLast")}</p>` : ""}
+          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t(sm.m === 2428 ? "summitLast" : "summitLastWorld")}</p>` : ""}
         </div>
       </div>`;
   }
@@ -1567,8 +1568,8 @@
           ${(() => { const h = highestSummit(); return `
           <div class="card summits-card">
             <h3>Mendiak · ${t("yourSummits")}</h3>
-            <div class="alt-bar"><i style="width:${h ? (h.m / 2428) * 100 : 0}%"></i></div>
-            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t("lastSummit") : ""}</p>
+            <div class="alt-bar"><i style="width:${h ? (h.m / ((lessons[lessons.length - 1].summit || {}).m || 2428)) * 100 : 0}%"></i></div>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t((lessons[lessons.length - 1].summit || {}).m > 2428 ? "lastSummitWorld" : "lastSummit") : ""}</p>
           </div>`; })()}
           <div class="card">
             <h3>${t("thisWeek")}</h3>
