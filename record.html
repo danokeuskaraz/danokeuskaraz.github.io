@@ -41,6 +41,7 @@
     .round { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
     .round svg { width: 24px; height: 24px; }
     .round:disabled { opacity: .35; cursor: default; }
+    .linkish { border: 0; background: none; color: var(--primary, #c2410c); font: inherit; font-weight: 700; padding: 0 4px; cursor: pointer; }
     .hint { color: var(--muted); font-size: .85rem; margin-top: 12px; min-height: 1.3em; }
     .list { list-style: none; padding: 0; margin: 0 0 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
     .list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); cursor: pointer; }
@@ -173,7 +174,15 @@
     $("next").addEventListener("click", () => { if (busy()) return; idx = Math.min(view.length - 1, idx + 1); render(); });
 
     /* ── Grabación ── */
-    let stream = null, mr = null;
+    let stream = null, mr = null, lastSlug = null, player = null;
+    // Reproduce con el micrófono ya soltado: en iPhone, con el micro abierto, el sonido
+    // sale bajísimo por el auricular de llamadas.
+    function playBlob(b) {
+      if (!b) return;
+      try { if (player) { player.pause(); URL.revokeObjectURL(player.src); } } catch (e) {}
+      player = new Audio(URL.createObjectURL(b));
+      player.play().catch(() => { $("hint").innerHTML = `<span class="err">Este navegador no puede reproducir la grabación, pero está guardada y se enviará bien.</span>`; });
+    }
     const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
     const ext = (type) => type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
     const recording = () => !!(mr && mr.state === "recording");
@@ -193,12 +202,15 @@
       rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
       rec.onstop = async () => {
         document.body.classList.remove("recording");
+        try { stream.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
+        stream = null;
         const blob = new Blob(parts, { type: rec.mimeType || mime || "audio/webm" });
         // Solo se descartan los toques accidentales: los monosílabos («bai», «ez») son válidos.
         if (!blob.size || Date.now() - t0 < 350) { $("hint").textContent = "No se ha grabado nada. Pulsa, di la frase y vuelve a pulsar."; return; }
         recs[cur.slug] = blob;
         await put(cur.slug, blob);
-        $("hint").textContent = `Guardado: «${cur.text}»`;
+        lastSlug = cur.slug;
+        $("hint").innerHTML = `Guardado: «${esc(cur.text)}» <button class="linkish" id="playLast">▶ Escúchala</button>`;
         // Pasa a la siguiente sin grabar; las grabadas siguen en la lista para repetirlas.
         const at = view.indexOf(cur);
         if (at === idx) { const nx = view.findIndex((t, i) => i > at && !recs[t.slug]); idx = nx < 0 ? Math.min(view.length - 1, at + 1) : nx; }
@@ -218,7 +230,8 @@
       const r = mr; setTimeout(() => { stopping = false; if (r.state === "recording") r.stop(); }, 300);
     }
     $("rec").addEventListener("click", () => stopping ? null : recording() ? stop() : start());
-    $("play").addEventListener("click", () => { const b = recs[view[idx].slug]; if (b) new Audio(URL.createObjectURL(b)).play(); });
+    $("play").addEventListener("click", () => playBlob(recs[view[idx].slug]));
+    $("hint").addEventListener("click", (e) => { if (e.target.id === "playLast") playBlob(recs[lastSlug]); });
     $("del").addEventListener("click", async () => { const cur = view[idx]; delete recs[cur.slug]; await del(cur.slug); render(); });
     document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); $("rec").click(); } if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
 
