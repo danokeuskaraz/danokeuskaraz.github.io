@@ -606,3 +606,4 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .back-tag .badge svg { width: 13px; height: 13px; }
 .recap-screen .result-body { align-items: stretch; justify-content: flex-start; max-width: 560px; margin: 0 auto; width: 100%; }
 .recap-screen .recap .kicker { color: var(--c); opacity: 1; }
+[dir=rtl] .recap-points span :is(em, strong) { unicode-bidi: isolate; direction: ltr; }

@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.16f",
+  version: "2026.12.16g",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -245,6 +245,17 @@ El verbo suele ir **al final**: *Ni Jon naiz* (Yo soy Jon). El pronombre se pued
 Los nombres llevan normalmente el artículo **-a** pegado al final: *ikaslea* (el estudiante). En plural es **-ak**: *ikasleak*.
 
 Para decir de dónde eres se añade **-koa** al lugar: *Bilbokoa naiz* (soy de Bilbao).`,
+      recap: {
+        points: [
+          ["Ni naiz · zu zara · hura da", "El verbo *izan* (ser) va al final: *Ni Jon naiz*. El pronombre se puede omitir: *Jon naiz*."],
+          ["gu gara · zuek zarete · haiek dira", "Las formas de plural de *izan*: somos, sois, son."],
+          ["ikaslea → ikasleak", "El artículo va pegado al final: *-a* en singular y *-ak* en plural. No hay género: *ikaslea* es «el estudiante» y «la estudiante»."],
+          ["Bilbokoa naiz · Nongoa zara?", "Para decir de dónde eres se añade *-koa* al lugar (en plural, *-koak*)."],
+          ["Nire izena Jon da · Zein da zure izena?", "*Nire* (mi) y *zure* (tu) van delante del nombre."]
+        ],
+        words: ["u2l1:w1", "u2l1:w2", "u2l1:w3", "u2l1:w4", "u2l2:w3", "u2l2:w5", "u2l3:w1", "u2l4:w7"],
+        phrases: ["u2l2:s2", "u2l2:s1", "u2l3:s1", "u2l3:s2", "u2l4:s1"]
+      },
       lessons: [
         {
           id: "u2l1", title: "Ni naiz", es: "Yo soy",
@@ -339,6 +350,17 @@ Para decir de dónde eres se añade **-koa** al lugar: *Bilbokoa naiz* (soy de B
 Del 11 al 20 casi todos empiezan por *hama-* / *heme-* (diez + …): *hamaika, hamabi, hamahiru… hogei*.
 
 Para la edad se usa una frase fija: *Zenbat urte dituzu?* (¿Cuántos años tienes?) — *Hogei urte ditut* (Tengo veinte años).`,
+      recap: {
+        points: [
+          ["kafe bat · bi kafe", "*Bat* (uno) va detrás del nombre; los demás números, delante."],
+          ["hiru lagun · lau ikasle", "Con un número, el nombre va sin *-a* ni *-ak*."],
+          ["hamaika · hamabi · … · hemeretzi · hogei", "Del 11 al 19 empiezan por *hama-* o *heme-*; el 20 es *hogei*."],
+          ["Zenbat urte dituzu? — Hogei urte ditut.", "La edad se dice con *… urte ditut*: «tengo … años»."],
+          ["Bost eta bost hamar dira.", "Para sumar: *eta* (y) y *dira* (son)."]
+        ],
+        words: ["u3l1:w1", "u3l1:w2", "u3l1:w3", "u3l2:w5", "u3l3:w1", "u3l4:w5", "u3l3:w6", "u3l4:w6"],
+        phrases: ["u3l1:s1", "u3l1:s2", "u3l3:s5", "u3l4:s1", "u3l4:s3"]
+      },
       lessons: [
         {
           id: "u3l1", title: "Bat, bi, hiru", es: "Del 1 al 5",
@@ -430,6 +452,17 @@ Para la edad se usa una frase fija: *Zenbat urte dituzu?* (¿Cuántos años tien
 - una chica dice *neba* (hermano) y *ahizpa* (hermana)
 
 Plural: *-a* → *-ak*: *semea* (el hijo) → *semeak* (los hijos). *Seme-alabak* = hijos e hijas.`,
+      recap: {
+        points: [
+          ["Hau nire ama da · Hauek nire gurasoak dira", "*Hau* es «este, esta» y *hauek*, «estos, estas»."],
+          ["nire · zure · bere · gure · zuen", "Los posesivos van delante del nombre: *gure aitona*, *zuen alaba*."],
+          ["anaia · arreba / neba · ahizpa", "Un chico dice *anaia* (hermano) y *arreba* (hermana); una chica, *neba* (hermano) y *ahizpa* (hermana)."],
+          ["semea → semeak · seme-alabak", "El plural se hace con *-ak*. *Seme-alabak* son los hijos y las hijas."],
+          ["Ni ere Bilbokoa naiz.", "*Ere* (también) va detrás de la palabra a la que se refiere."]
+        ],
+        words: ["u4l1:w1", "u4l1:w2", "u4l1:w5", "u4l2:w1", "u4l2:w4", "u4l3:w1", "u4l3:w2", "u4l4:w1"],
+        phrases: ["u4l1:s1", "u4l1:s3", "u4l2:s4", "u4l3:s3", "u4l4:s4"]
+      },
       lessons: [
         {
           id: "u4l1", title: "Ama eta aita", es: "Madre y padre",
@@ -526,6 +559,17 @@ Plural: *-a* → *-ak*: *semea* (el hijo) → *semeak* (los hijos). *Seme-alabak
 - nombres de lugar: **-n** tras vocal (*Bilbon*, *Donostian*), **-en** tras consonante (*Gasteizen*)
 
 **Negación:** *ez* va delante del verbo y el verbo se adelanta: *Ez nago etxean* (No estoy en casa).`,
+      recap: {
+        points: [
+          ["nago · zaude · dago · gaude · zaudete · daude", "El verbo *egon* (estar): estoy, estás, está, estamos, estáis, están."],
+          ["etxean · kalean · eskolan · lanean", "«En» un sitio: *-an*; si la palabra acaba en *-a*, solo *-n*; tras consonante, *-ean*."],
+          ["Bilbon · Donostian · Gasteizen", "Con nombres de lugar: *-n* tras vocal y *-en* tras consonante."],
+          ["Ez nago etxean.", "*Ez* va delante del verbo, y el verbo se adelanta."],
+          ["Pozik nago · Nekatuta zaude?", "Cómo estás también se dice con *egon*: *pozik*, *nekatuta*, *gaixorik*…"]
+        ],
+        words: ["u5l1:w1", "u5l1:w6", "u5l1:w7", "u5l1:w5", "u5l2:w1", "u5l2:w3", "u5l4:w1", "u5l4:w2"],
+        phrases: ["u5l1:s1", "u5l1:s2", "u5l3:s2", "u5l3:s1", "u5l2:s5"]
+      },
       lessons: [
         {
           id: "u5l1", title: "Non zaude?", es: "¿Dónde estás?",
@@ -618,6 +662,17 @@ Con estos verbos (los que tienen objeto), el sujeto lleva **-k** (se llama *erga
 - *zu* → **zuk**: *Zuk zer nahi duzu?* (¿Tú qué quieres?)
 
 Recuerda: *bat* va detrás (*sagar bat*, una manzana) y los demás números delante y sin *-a* (*bi sagar*).`,
+      recap: {
+        points: [
+          ["Kafea nahi dut · Zer nahi duzu?", "Para pedir: *… nahi dut* (quiero) y *… nahi duzu?* (¿quieres?)."],
+          ["Nik ardoa nahi dut · Zuk zer nahi duzu?", "Con los verbos que tienen objeto, el sujeto lleva *-k*: *ni* → *nik*, *zu* → *zuk*."],
+          ["sagar bat · bi sagar", "*Bat* va detrás; los demás números, delante y sin *-a*."],
+          ["Ardoa ala garagardoa?", "En las preguntas para elegir, «o» es *ala*; en las demás frases, *edo*."],
+          ["Kontua, mesedez · Zenbat da?", "Para pedir la cuenta y preguntar cuánto es."]
+        ],
+        words: ["u6l1:w1", "u6l2:w1", "u6l3:w3", "u6l3:w4", "u6l1:w4", "u6l1:w6", "u6l2:w6", "u6l4:w2"],
+        phrases: ["u6l1:s3", "u6l1:s2", "u6l3:s1", "u6l2:s2", "u6l4:s1"]
+      },
       lessons: [
         {
           id: "u6l1", title: "Kafea, mesedez", es: "Pedir bebidas",
@@ -709,6 +764,17 @@ Recuerda: *bat* va detrás (*sagar bat*, una manzana) y los demás números dela
 Para preguntar cómo es algo o alguien: *Nolakoa da?* (¿Cómo es?).
 
 **El tiempo:** *bero egiten du* (hace calor), *hotz egiten du* (hace frío), *euria ari du* (está lloviendo).`,
+      recap: {
+        points: [
+          ["etxe handia · txakur beltza", "El adjetivo va detrás del nombre, y el artículo *-a* solo una vez, al final del grupo."],
+          ["etxe handiak", "En plural, *-ak* también va al final del grupo."],
+          ["Etxea zuria da · Zure lagunak jatorrak dira", "Con *da* y *dira*, el adjetivo lleva *-a* o *-ak*."],
+          ["Nolakoa da?", "Para preguntar cómo es algo o alguien."],
+          ["Bero egiten du · Hotz egiten du · Euria ari du", "El tiempo: hace calor, hace frío, está lloviendo."]
+        ],
+        words: ["u7l1:w1", "u7l1:w2", "u7l1:w5", "u7l1:w6", "u7l2:w1", "u7l2:w2", "u7l2:w3", "u7l4:w1"],
+        phrases: ["u7l3:s1", "u7l3:s2", "u7l2:s1", "u7l4:s1", "u7l4:s3"]
+      },
       lessons: [
         {
           id: "u7l1", title: "Koloreak", es: "Colores",
@@ -801,6 +867,17 @@ Para preguntar cómo es algo o alguien: *Nolakoa da?* (¿Cómo es?).
 Los verbos con objeto usan *dut / duzu / du*; los que no tienen objeto, *naiz / zara / da*.
 
 **Hacia dónde:** *-ra*: *etxera* (a casa), *lanera* (al trabajo).`,
+      recap: {
+        points: [
+          ["astelehena · asteartea · … · igandea", "Para decir cuándo se añade *-(e)an*: *astelehenean* (el lunes), *igandean* (el domingo)."],
+          ["goizean · arratsaldean · gauean", "Por la mañana, por la tarde, por la noche."],
+          ["Euskara ikasten dut · Lan egiten dut", "Presente habitual: verbo con *-tzen* / *-ten* + *dut* si tiene objeto."],
+          ["Zazpietan jaikitzen naiz · Lanera joaten naiz", "Si el verbo no tiene objeto, va con *naiz* / *zara* / *da*."],
+          ["etxera · lanera", "Hacia dónde: *-ra*."]
+        ],
+        words: ["u8l1:w1", "u8l2:w3", "u8l2:w4", "u8l1:w5", "u8l2:w5", "u8l3:w4", "u8l4:w3", "u8l4:w4"],
+        phrases: ["u8l1:s1", "u8l3:s1", "u8l3:s2", "u8l4:s1", "u8l4:s2"]
+      },
       lessons: [
         {
           id: "u8l1", title: "Astelehena", es: "Lunes a jueves",
@@ -893,6 +970,17 @@ Ojo: *hiru* → *hirurak*, *lau* → *laurak*, *hamar* → *hamarrak*.
 **Y cuarto, y media, menos cuarto:** *eta laurden*, *eta erdiak*, *laurden gutxi*: *Hirurak eta erdiak dira* (Son las tres y media), *Laurak laurden gutxi dira* (Son las cuatro menos cuarto).
 
 **¿A qué hora?** *Zer ordutan?* — con **-etan**: *zazpietan* (a las siete), *hamarretan* (a las diez); pero *ordu batean* (a la una).`,
+      recap: {
+        points: [
+          ["Zer ordu da? — Ordu bata da.", "La una va en singular, con *da*."],
+          ["Ordu biak dira · Hirurak dira", "Las demás horas, en plural, con *-ak* y *dira*. Ojo: *hirurak*, *laurak*, *hamarrak*."],
+          ["eta laurden · eta erdiak · laurden gutxi", "Y cuarto, y media, menos cuarto: *Seiak eta erdiak dira*."],
+          ["Zer ordutan? — Zazpietan.", "«A las…» se dice con *-etan*; pero «a la una» es *ordu batean*."],
+          ["Beti goiz jaikitzen naiz.", "*Beti* (siempre), *batzuetan* (a veces), *goiz* (temprano), *berandu* (tarde)."]
+        ],
+        words: ["u9l1:w1", "u9l2:w7", "u9l2:w4", "u9l2:w5", "u9l3:w5", "u9l4:w1", "u9l4:w2", "u9l4:w3"],
+        phrases: ["u9l1:s1", "u9l1:s3", "u9l2:s1", "u9l3:s1", "u9l4:s1"]
+      },
       lessons: [
         {
           id: "u9l1", title: "Zer ordu da?", es: "¿Qué hora es?",
@@ -991,6 +1079,17 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
 **A alguien:** *-(r)i*: *Aitari futbola gustatzen zaio* (A mi padre le gusta el fútbol).
 
 **Preferir:** *nahiago dut* (prefiero).`,
+      recap: {
+        points: [
+          ["Musika gustatzen zait", "Lo que gusta es el sujeto: *zait* (me), *zaizu* (te), *zaio* (le)."],
+          ["Sagarrak gustatzen zaizkit", "Si lo que gusta es plural: *zaizkit* (me gustan), *zaizkizu* (te gustan)."],
+          ["Kafea ez zait gustatzen.", "En negativo, *ez zait* va delante de *gustatzen*."],
+          ["Irakurtzea gustatzen zait", "Para las actividades, el verbo lleva *-tzea* / *-tea*."],
+          ["Nik mendia nahiago dut.", "*Nahiago dut* es «prefiero» y *nahiago duzu*, «prefieres»."]
+        ],
+        words: ["u10l1:w1", "u10l1:w2", "u10l1:w4", "u10l4:w5", "u10l4:w6", "u10l4:w3", "u10l3:w1", "u10l3:w6"],
+        phrases: ["u10l1:s2", "u10l1:s4", "u10l2:s2", "u10l3:s2", "u10l4:s1"]
+      },
       lessons: [
         {
           id: "u10l1", title: "Gustatzen zait", es: "Me gusta",
@@ -1083,6 +1182,17 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
 - *ohe azpian* — debajo de la cama
 - *etxe barruan* — dentro de casa
 - *egongelaren ondoan* — al lado del salón (con *-(r)en*, «de»)`,
+      recap: {
+        points: [
+          ["Ohe bat dago · Hiru logela daude", "«Hay» se dice con *egon*: *dago* con una cosa, *daude* con varias."],
+          ["Bai, badago.", "Así se responde que sí hay."],
+          ["Ez dago ogirik · Ez dago urik", "«No hay»: el nombre lleva *-(r)ik*."],
+          ["mahai gainean · ohe azpian · etxe barruan", "Encima, debajo, dentro: van detrás del nombre, que no lleva *-a*."],
+          ["egongelaren ondoan", "«Al lado de»: el nombre lleva *-(r)en* (de)."]
+        ],
+        words: ["u11l1:w1", "u11l1:w2", "u11l1:w3", "u11l1:w4", "u11l2:w2", "u11l2:w4", "u11l3:w5", "u11l4:w5"],
+        phrases: ["u11l1:s3", "u11l1:s1", "u11l3:s1", "u11l4:s1", "u11l4:s2"]
+      },
       lessons: [
         {
           id: "u11l1", title: "Nire etxea", es: "Mi casa",
@@ -1171,6 +1281,17 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
 **Más grande / más pequeño:** *-ago*: *handiagoa*, *txikiagoa*, *merkeagoa* (más barato).
 
 **Pedir con educación:** *nahi nuke* (querría, me gustaría) es más suave que *nahi dut* (quiero): *Hau probatu nahi nuke* (Querría probarme esto).`,
+      recap: {
+        points: [
+          ["Zenbat balio du? · Zenbat da?", "Para preguntar el precio."],
+          ["kamiseta hau · kamiseta hori · oinetako horiek", "*Hau*, *hori* y *hura* van detrás del nombre, que no lleva *-a*."],
+          ["handiagoa · txikiagoa", "Para comparar se añade *-ago* (más): *handiagoa*, «más grande»."],
+          ["Kamiseta hau probatu nahi nuke.", "*Nahi nuke* (querría) es más amable que *nahi dut* (quiero)."],
+          ["txartelarekin · eskudirutan", "Para pagar: con tarjeta o en efectivo."]
+        ],
+        words: ["u12l1:w3", "u12l1:w4", "u12l2:w1", "u12l2:w2", "u12l2:w3", "u12l2:w4", "u12l4:w3", "u12l4:w6"],
+        phrases: ["u12l1:s1", "u12l1:s5", "u12l3:s2", "u12l4:s1", "u12l4:s2"]
+      },
       lessons: [
         {
           id: "u12l1", title: "Dendan", es: "En la tienda",
@@ -1264,6 +1385,17 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
 **En qué medio:** *-z*: *autobusez* (en autobús), *trenez* (en tren), *autoz* (en coche), *oinez* (a pie).
 
 **Direcciones:** *eskuinera* (a la derecha), *ezkerrera* (a la izquierda), *zuzen* (recto).`,
+      recap: {
+        points: [
+          ["Bilbora · etxera · Gasteizera", "Hacia dónde: *-ra* (tras consonante, *-era*)."],
+          ["Bilbotik · lanetik · Gasteiztik", "Desde dónde: *-tik*."],
+          ["noa · zoaz · doa", "*Joan* (ir), ahora: voy, vas, va."],
+          ["nator · zatoz · dator", "*Etorri* (venir): vengo, vienes, viene."],
+          ["autobusez · trenez · oinez", "En qué medio: *-z*."]
+        ],
+        words: ["u13l1:w1", "u13l2:w1", "u13l4:w1", "u13l4:w2", "u13l4:w3", "u13l4:w4", "u13l4:w5", "u13l3:w6"],
+        phrases: ["u13l1:s1", "u13l1:s2", "u13l2:s1", "u13l3:s1", "u13l4:s1"]
+      },
       lessons: [
         {
           id: "u13l1", title: "Nora zoaz?", es: "¿Adónde vas?",
@@ -1359,6 +1491,17 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
 **¿Qué te pasa?** — *Zer gertatzen zaizu?*
 
 **Hábitos** con el presente habitual: *kirola egiten dut* (hago deporte), *lo egiten dut* (duermo), *jaten dut* (como), *edaten dut* (bebo).`,
+      recap: {
+        points: [
+          ["dut · duzu · du", "Tener: tengo, tienes, tiene."],
+          ["Begi urdinak ditut.", "Si lo que tienes es plural: *ditut*, *dituzu*, *ditu*."],
+          ["Buruko mina dut.", "«Me duele…»: parte del cuerpo + *-ko mina dut*."],
+          ["Zer gertatzen zaizu?", "Para preguntar qué le pasa a alguien."],
+          ["Egunero kirola egiten dut.", "Los hábitos, con el presente habitual: *egiten dut*, *jaten dut*, *edaten dut*."]
+        ],
+        words: ["u14l1:w1", "u14l1:w2", "u14l1:w4", "u14l2:w1", "u14l3:w2", "u14l3:w3", "u14l3:w5", "u14l4:w1"],
+        phrases: ["u14l3:s1", "u14l2:s1", "u14l3:s2", "u14l3:s4", "u14l4:s1"]
+      },
       lessons: [
         {
           id: "u14l1", title: "Gorputza", es: "El cuerpo",
@@ -1452,6 +1595,17 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
 - con *naiz* → **nintzen**: *Atzo Bilbora joan nintzen* (Ayer fui a Bilbao)
 - con *dut* → **nuen**: *Atzo lan egin nuen* (Ayer trabajé)
 - *zu*: *zinen* / *zenuen*; *hura*: *zen* / *zuen*`,
+      recap: {
+        points: [
+          ["Gaur lan egin dut", "Lo que has hecho hoy: participio + *dut* si hay objeto…"],
+          ["Gaur Bilbora joan naiz", "…y + *naiz* si no lo hay, como con *joan* o *etorri*."],
+          ["ikasi · erosi · jan · egin · joan · etorri", "Los participios suelen acabar en *-tu*, *-i* o *-n*."],
+          ["Atzo Donostiara joan nintzen.", "Para ayer o antes, *naiz* pasa a *nintzen*…"],
+          ["Atzo lan asko egin nuen.", "…y *dut* pasa a *nuen*."]
+        ],
+        words: ["u15l3:w1", "u15l3:w2", "u15l2:w5", "u15l2:w6", "u15l1:w1", "u15l2:w1", "u15l3:w5", "u15l3:w3"],
+        phrases: ["u15l1:s1", "u15l1:s2", "u15l3:s4", "u15l3:s1", "u15l4:s4"]
+      },
       lessons: [
         {
           id: "u15l1", title: "Zer egin duzu?", es: "¿Qué has hecho?",
@@ -1544,6 +1698,17 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
 **Planes:** *…-ko asmoa dut* (tengo intención de…, pienso…): *Udan hondartzara joateko asmoa dut*.
 
 **Cuándo:** *bihar* (mañana), *datorren astean* (la semana que viene), *udan* (en verano), *neguan* (en invierno).`,
+      recap: {
+        points: [
+          ["ikasiko dut · etorriko naiz", "Futuro: participio + *-ko* + *dut* / *naiz*."],
+          ["joango naiz · egingo dut", "Si el participio acaba en *-n*, se añade *-go*."],
+          ["Udan hondartzara joateko asmoa dut.", "Planes: *…-ko asmoa dut* (pienso…, tengo intención de…)."],
+          ["bihar · datorren astean · udan · neguan", "Cuándo: mañana, la semana que viene, en verano, en invierno."],
+          ["Pixkanaka ikasten ari naiz.", "*Ari naiz* es «estar haciendo algo»: *ikasten ari naiz*, «estoy aprendiendo»."]
+        ],
+        words: ["u16l2:w1", "u16l2:w3", "u16l3:w1", "u16l3:w4", "u16l3:w5", "u16l4:w1", "u16l4:w4", "u16l4:w5"],
+        phrases: ["u16l1:s2", "u16l1:s1", "u16l2:s4", "u16l3:s5", "u16l4:s1"]
+      },
       lessons: [
         {
           id: "u16l1", title: "Bihar", es: "Mañana",
