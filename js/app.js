@@ -994,18 +994,43 @@
     if (view === "" && !app.querySelector(".install")) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
   });
   window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); });
+  const canOfferInstall = () => !SINGLE && !isStandalone() && !!(installEvent || isIos || inApp);
+  const installHow = () => installEvent ? t("installText")
+    : inApp ? t("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
+    : t({ chrome: "installIosChrome", firefox: "installIosFirefox", edge: "installIosEdge" }[iosBrowser] || "installIos", { share: ICON.share });
+  /* Pantalla grande, una vez al día como mucho, al abrir Danok en el navegador. */
+  const SHEET_KEY = "danok:install-sheet";
+  function maybeInstallSheet() {
+    if (!canOfferInstall() || document.querySelector(".sheet-wrap")) return;
+    try { if (localStorage.getItem(SHEET_KEY) === dayStr()) return; localStorage.setItem(SHEET_KEY, dayStr()); } catch (e) { return; }
+    installSheet();
+  }
+  function installSheet() {
+    showSheet(`
+      <div class="install-sheet">
+        <div class="big-mascot">${ART.betizu("wow", 76)}</div>
+        <h2>Instalatu Danok!</h2>
+        <p class="lead">${t("installWhy")}</p>
+        ${isIos && !inApp ? `<p class="warn">⚠️ ${t("installIosNote")}</p>` : ""}
+        <div class="install-steps">
+          <p><b>${installHow()}</b></p>
+          ${installEvent || inApp ? "" : `<p>${t("installThen")}</p>`}
+        </div>
+        <div class="stack">
+          ${installEvent ? `<button class="btn primary big" data-act="install">📲 ${t("installBtn")}</button>` : ""}
+          <button class="btn ghost" data-act="close-sheet">${t("installContinue")}</button>
+        </div>
+      </div>`, { modal: true });
+  }
   function installBanner() {
-    if (SINGLE || isStandalone()) return "";
+    if (!canOfferInstall()) return "";
     try { const d = +localStorage.getItem(INSTALL_KEY) || 0; if (Date.now() - d < 14 * 864e5) return ""; } catch (e) { /* */ }
-    if (!installEvent && !isIos && !inApp) return "";
-    const how = installEvent ? t("installText")
-      : inApp ? t("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
-      : t({ chrome: "installIosChrome", firefox: "installIosFirefox", edge: "installIosEdge" }[iosBrowser] || "installIos", { share: ICON.share });
+    const how = installHow();
     return `
       <div class="news install">${ART.betizu("happy", 52)}<div>
         <b>Instalatu Danok!</b>
-        <span>${how}</span>
-        ${installEvent ? `<button class="btn primary" data-act="install">${t("installBtn")}</button>` : ""}
+        <span>${t("installShort")}</span>
+        <button class="btn primary" data-act="install-sheet">📲 ${t("installHowBtn")}</button>
       </div><button class="icon-btn" data-act="install-later" aria-label="${t("close")}">×</button></div>`;
   }
 
@@ -1064,6 +1089,7 @@
         ${nav("")}
       </div>`;
     drawTrails();
+    setTimeout(maybeInstallSheet, 600);
     const cur = app.querySelector(".node.current");
     if (cur && doneCount) cur.scrollIntoView({ block: "center" });
     watchJump();
@@ -1391,8 +1417,10 @@
         S.queue[0] = back;
         return renderSession();
       }
+      case "install-sheet": return installSheet();
       case "install": {
         const ev = installEvent; if (!ev) return;
+        hideSheet();
         ev.prompt();
         (ev.userChoice || Promise.resolve({})).then((c) => { installEvent = null; if (c.outcome === "accepted") app.querySelector(".install")?.remove(); }).catch(() => {});
         return;
