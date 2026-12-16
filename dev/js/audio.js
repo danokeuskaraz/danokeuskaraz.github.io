@@ -1963,9 +1963,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "doan": {
-  "src": "audio/tts/doan.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/doan.mp3",
+  "kind": "human",
+  "b": 6429,
+  "by": "Betizu"
  },
  "doinu-ezagun-bat-aukeratu-du": {
   "src": "audio/tts/doinu-ezagun-bat-aukeratu-du.mp3",
@@ -3045,9 +3046,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "farmazia": {
-  "src": "audio/tts/farmazia.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/farmazia.mp3",
+  "kind": "human",
+  "b": 7437,
+  "by": "Betizu"
  },
  "filma-zortzi-eta-erdietan-hasten-da": {
   "src": "audio/tts/filma-zortzi-eta-erdietan-hasten-da.mp3",
@@ -4430,9 +4432,10 @@ window.DANOK_AUDIO = {
   "b": 14112
  },
  "hondartza": {
-  "src": "audio/tts/hondartza.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hondartza.mp3",
+  "kind": "human",
+  "b": 6861,
+  "by": "Betizu"
  },
  "hondartzara-noa-eta-zu": {
   "src": "audio/tts/hondartzara-noa-eta-zu.mp3",
@@ -4647,9 +4650,10 @@ window.DANOK_AUDIO = {
   "b": 14832
  },
  "igogailua": {
-  "src": "audio/tts/igogailua.mp3",
-  "kind": "tts",
-  "b": 11952
+  "src": "audio/human/igogailua.mp3",
+  "kind": "human",
+  "b": 7149,
+  "by": "Betizu"
  },
  "ikasi-dut": {
   "src": "audio/tts/ikasi-dut.mp3",
@@ -4743,9 +4747,10 @@ window.DANOK_AUDIO = {
   "b": 11664
  },
  "informazioa": {
-  "src": "audio/tts/informazioa.mp3",
-  "kind": "tts",
-  "b": 12960
+  "src": "audio/human/informazioa.mp3",
+  "kind": "human",
+  "b": 8013,
+  "by": "Betizu"
  },
  "ingeniaria": {
   "src": "audio/tts/ingeniaria.mp3",
@@ -4864,14 +4869,16 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "irekita": {
-  "src": "audio/tts/irekita.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/irekita.mp3",
+  "kind": "human",
+  "b": 6429,
+  "by": "Betizu"
  },
  "irteera": {
-  "src": "audio/tts/irteera.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/irteera.mp3",
+  "kind": "human",
+  "b": 6861,
+  "by": "Betizu"
  },
  "irtenbidea": {
   "src": "audio/tts/irtenbidea.mp3",
@@ -4964,9 +4971,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "itxita": {
-  "src": "audio/tts/itxita.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/itxita.mp3",
+  "kind": "human",
+  "b": 6285,
+  "by": "Betizu"
  },
  "itzulpena": {
   "src": "audio/tts/itzulpena.mp3",
@@ -5249,9 +5257,10 @@ window.DANOK_AUDIO = {
   "by": "Betizu"
  },
  "kale-nagusia": {
-  "src": "audio/tts/kale-nagusia.mp3",
-  "kind": "tts",
-  "b": 12096
+  "src": "audio/human/kale-nagusia.mp3",
+  "kind": "human",
+  "b": 8013,
+  "by": "Betizu"
  },
  "kale-nagusian-denda-asko-daude": {
   "src": "audio/tts/kale-nagusian-denda-asko-daude.mp3",
@@ -5708,9 +5717,10 @@ window.DANOK_AUDIO = {
   "b": 30960
  },
  "larrialdiak": {
-  "src": "audio/tts/larrialdiak.mp3",
-  "kind": "tts",
-  "b": 12096
+  "src": "audio/human/larrialdiak.mp3",
+  "kind": "human",
+  "b": 8301,
+  "by": "Betizu"
  },
  "larrialdietako-zenbakia-112-da": {
   "src": "audio/tts/larrialdietako-zenbakia-112-da.mp3",
@@ -7015,9 +7025,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "ordutegia": {
-  "src": "audio/tts/ordutegia.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/ordutegia.mp3",
+  "kind": "human",
+  "b": 7581,
+  "by": "Betizu"
  },
  "oroigarria": {
   "src": "audio/tts/oroigarria.mp3",
@@ -7133,9 +7144,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "ospitalea": {
-  "src": "audio/tts/ospitalea.mp3",
-  "kind": "tts",
-  "b": 12528
+  "src": "audio/human/ospitalea.mp3",
+  "kind": "human",
+  "b": 7437,
+  "by": "Betizu"
  },
  "ospitalean-egiten-dut-lan": {
   "src": "audio/tts/ospitalean-egiten-dut-lan.mp3",
@@ -7504,9 +7516,10 @@ window.DANOK_AUDIO = {
   "b": 12960
  },
  "sarrera": {
-  "src": "audio/tts/sarrera.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/sarrera.mp3",
+  "kind": "human",
+  "b": 7149,
+  "by": "Betizu"
  },
  "sarrerak-erosiko-ditut": {
   "src": "audio/tts/sarrerak-erosiko-ditut.mp3",
@@ -8090,9 +8103,10 @@ window.DANOK_AUDIO = {
   "b": 15552
  },
  "udaletxea": {
-  "src": "audio/tts/udaletxea.mp3",
-  "kind": "tts",
-  "b": 11376
+  "src": "audio/human/udaletxea.mp3",
+  "kind": "human",
+  "b": 7581,
+  "by": "Betizu"
  },
  "udan-atzerrira-bidaiatuko-dut": {
   "src": "audio/tts/udan-atzerrira-bidaiatuko-dut.mp3",
