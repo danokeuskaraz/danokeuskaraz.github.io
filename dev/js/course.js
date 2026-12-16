@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.18",
+  version: "2026.12.18b",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -205,7 +205,7 @@ window.COURSE = {
     ["Himalchuli", 7893, "Nepal", ""],
     ["Gasherbrum IV", 7932, "Pakistan", ""],
     ["Annapurna II", 7937, "Nepal", ""],
-    ["Shishapangma", 8027, "Tibet", "El primero de los catorce ochomiles. Aquí cerró Edurne Pasaban en 2010 sus catorce: la primera mujer en lograrlo."],
+    ["Shishapangma", 8027, "Tibet", "El más bajo de los catorce ochomiles. Aquí cerró Edurne Pasaban en 2010 sus catorce: la primera mujer en lograrlo."],
     ["Gasherbrum II", 8035, "Pakistan", ""],
     ["Broad Peak", 8051, "Pakistan", ""],
     ["Gasherbrum I", 8080, "Pakistan", ""],
@@ -213,7 +213,7 @@ window.COURSE = {
     ["Nanga Parbat", 8126, "Pakistan", ""],
     ["Manaslu", 8163, "Nepal", ""],
     ["Dhaulagiri", 8167, "Nepal", ""],
-    ["Cho Oyu", 8188, "Nepal · Tibet", "Juanito Oiarzabal, de Gasteiz, completó los catorce ochomiles en 1999."],
+    ["Cho Oyu", 8188, "Nepal · Tibet", "El primer ochomil de Juanito Oiarzabal, de Gasteiz, en 1985. En 1999 completaría los catorce."],
     ["Makalu", 8485, "Nepal · Tibet", ""],
     ["Lhotse", 8516, "Nepal · Tibet", ""],
     ["Kangchenjunga", 8586, "Nepal · India", ""],
