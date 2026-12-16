@@ -140,7 +140,12 @@
       </div>`;
   }
   const isUnlocked = (l) => state.unlockAll || l.index === 0 || isDone(l) || isDone(lessons[l.index - 1]);
-  const nextLesson = () => lessons.find((l) => !isDone(l)) || null;
+  // «Donde voy»: la siguiente a la lección más avanzada que se ha hecho (repetir una antigua o
+  // intercalar lecciones nuevas no hace retroceder). Al final del curso, el primer hueco que quede.
+  const nextLesson = () => {
+    const last = lessons.reduce((m, l) => (isDone(l) ? l.index : m), -1);
+    return lessons[last + 1] || lessons.find((l) => !isDone(l)) || null;
+  };
   const unitDone = (u) => u.lessons.every(isDone);
   const ITEM = new Map(items.map((i) => [i.key, i]));
   const learnedWords = () => items.filter((i) => i.kind === "word" && isDone(i.lesson));
