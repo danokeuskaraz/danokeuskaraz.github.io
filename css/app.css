@@ -569,3 +569,5 @@ textarea.code { width: 100%; font-family: ui-monospace, monospace; font-size: .8
 .name-card .btn.ghost { margin-top: 4px; }
 .autoplay-btn { color: var(--muted); }
 .autoplay-btn.on { color: var(--primary); }
+.install .btn.primary { align-self: flex-start; margin-top: 8px; padding: 8px 18px; }
+svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.1em; height: 1.1em; vertical-align: -0.2em; color: var(--blue); }

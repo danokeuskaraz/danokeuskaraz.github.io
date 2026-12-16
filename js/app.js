@@ -160,6 +160,7 @@
     flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c.7 3.3-1.2 5.2-2.8 7C7.7 11.2 6.5 12.9 6.5 15.3a5.5 5.5 0 0 0 11 0c0-1.9-.7-3.4-1.7-4.6-.1 1.4-.8 2.4-1.7 2.9.2-4-.6-8.1-2.1-11.1z"/></svg>',
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.4 1.2 4.3 2.5.9-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+    share: '<svg class="inline-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>',
     speakerOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16.5 9.5 5 5m0-5-5 5"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -975,6 +976,31 @@
     go("");
   }
 
+  /* ───────────────────────── Instalar la app ───────────────────────── */
+  // Si ya se abre instalada (pantalla de inicio / escritorio) no se ofrece nada.
+  // Android y ordenador: el navegador da el evento beforeinstallprompt y basta un botón.
+  // iPhone/iPad: no hay API, así que se explica el paso de «Añadir a pantalla de inicio».
+  const INSTALL_KEY = "danok:install-dismissed";
+  const isStandalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installEvent = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); installEvent = e;
+    if (view === "" && !app.querySelector(".install")) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
+  });
+  window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); });
+  function installBanner() {
+    if (SINGLE || isStandalone()) return "";
+    try { const d = +localStorage.getItem(INSTALL_KEY) || 0; if (Date.now() - d < 14 * 864e5) return ""; } catch (e) { /* */ }
+    if (!installEvent && !isIos) return "";
+    return `
+      <div class="news install">${ART.betizu("happy", 52)}<div>
+        <b>Instalatu Danok!</b>
+        <span>${installEvent ? t("installText") : t("installIos", { share: ICON.share })}</span>
+        ${installEvent ? `<button class="btn primary" data-act="install">${t("installBtn")}</button>` : ""}
+      </div><button class="icon-btn" data-act="install-later" aria-label="${t("close")}">×</button></div>`;
+  }
+
   function renderHome() {
     if (!state.lang) return renderLangPicker();
     if (!state.nameAsked) return renderNamePicker();
@@ -984,6 +1010,7 @@
       <div class="screen home">
         ${topbar()}
         <main class="path">
+          ${installBanner()}
           ${newLessons && doneCount ? `
             <div class="news">${ART.betizu("wow", 52)}<div><b>Berriak! ${newLessons === 1 ? t("newLesson1") : t("newLessons", { n: newLessons })}</b><span>${t("newKeep")}</span></div><button class="icon-btn" data-act="news-ok" aria-label="${t("close")}">×</button></div>` : ""}
           ${doneCount === 0 ? `
@@ -1356,6 +1383,15 @@
         S.queue[0] = back;
         return renderSession();
       }
+      case "install": {
+        const ev = installEvent; if (!ev) return;
+        ev.prompt();
+        (ev.userChoice || Promise.resolve({})).then((c) => { installEvent = null; if (c.outcome === "accepted") app.querySelector(".install")?.remove(); }).catch(() => {});
+        return;
+      }
+      case "install-later":
+        try { localStorage.setItem(INSTALL_KEY, String(Date.now())); } catch (e) { /* */ }
+        return act.closest(".install").remove();
       case "toggle-autoplay": {
         state.autoplay = !state.autoplay; save();
         act.classList.toggle("on", state.autoplay);
