@@ -1,0 +1,1281 @@
+/* Danok — app para aprender euskera. Sin dependencias ni servidor. */
+(function () {
+  "use strict";
+
+  const { normalize, audioSlug, flatten, miniMarkdown, escapeHtml: esc, levenshtein, localize } = window.Danok;
+  const COURSE = window.COURSE;
+  const AUDIO = window.DANOK_AUDIO || {};
+
+  /* ───────────────────────── Idioma de origen ───────────────────────── */
+
+  // Idiomas disponibles: castellano (el original) y los que tengan traducción cargada.
+  const UI_ALL = window.DANOK_UI || {};
+  const LANG_INFO = window.DANOK_UI_LANGS || { es: ["Español", "ltr"] };
+  const LANGS = Object.keys(LANG_INFO).filter((c) => c === "es" || ((window.DANOK_LANGS || {})[c] && UI_ALL[c]));
+  // Si el navegador no deja guardar datos (visores incrustados), el idioma elegido
+  // se recuerda en window.name, que sobrevive a la recarga de la página.
+  const nameLang = (() => { try { const m = /(?:^|;)danok-lang:([a-z]{2})(?:;|$)/.exec(window.name || ""); return m && m[1]; } catch (e) { return null; } })();
+  const savedLang = (() => { try { return (JSON.parse(localStorage.getItem("danok:v1") || "{}") || {}).lang; } catch (e) { return null; } })() || nameLang;
+  const LANG = LANGS.includes(savedLang) ? savedLang : "es";
+  if (LANG !== "es") localize(COURSE, window.DANOK_LANGS[LANG]);
+  const STR = Object.assign({}, UI_ALL.es || {}, UI_ALL[LANG] || {});
+  /** Texto de la interfaz en el idioma elegido. t("unit", { n: 3 }) → "Unidad 3". */
+  const t = (key, vars) => String(STR[key] != null ? STR[key] : key).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (LANG_INFO[LANG] || [])[1] || "ltr";
+
+  const { lessons, items } = flatten(COURSE);
+  const UI = COURSE.ui;
+  const ART = window.DanokArt;
+  const app = document.getElementById("app");
+  const SINGLE = !!document.documentElement.dataset.single;
+
+  /* ───────────────────────── Estado guardado en el navegador ───────────────────────── */
+
+  const STORE = "danok:v1";
+  /*
+   * El progreso se guarda en el propio móvil (localStorage) y se identifica por
+   * los ids estables de lecciones ("u3l2") y elementos ("u3l2:w4"). Por eso las
+   * actualizaciones (correcciones, lecciones nuevas) no lo borran: nunca hay que
+   * cambiar ni reutilizar un id. Lo que deje de existir se conserva sin usar.
+   */
+  const SCHEMA = 2;
+  const defaults = () => ({
+    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seenLessons: 0,
+    unlockAll: false, sound: true, autoplay: true
+  });
+  const state = (() => {
+    try { return migrate(JSON.parse(localStorage.getItem(STORE) || "{}")); }
+    catch (e) { return defaults(); }
+  })();
+
+  /** Adapta un progreso antiguo (o importado) al formato actual. */
+  function migrate(raw) {
+    // Todo se convierte a su tipo: un código de copia pegado puede venir manipulado.
+    const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const num = (x) => (Number.isFinite(+x) ? Math.max(0, Math.floor(+x)) : 0);
+    const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
+    const day = (x) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null);
+    const key = (k) => /^[\w:.-]{1,40}$/.test(k);
+    const s = defaults();
+    for (const [k, d] of Object.entries(obj(r.done))) {
+      if (!key(k) || !d) continue;
+      const o = obj(d);
+      s.done[k] = { count: Math.max(1, num(o.count)), best: Math.min(100, num(o.best)), last: day(o.last) || undefined };
+    }
+    for (const [k, n] of Object.entries(obj(r.mistakes))) if (key(k) && num(n)) s.mistakes[k] = num(n);
+    for (const [k, n] of Object.entries(obj(r.history))) if (day(k) && num(n)) s.history[k] = num(n);
+    s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
+    for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
+    if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
+    s.seenLessons = r.v >= 2 ? (Number.isFinite(+r.seenLessons) ? Math.floor(+r.seenLessons) : 0) : (Object.keys(s.done).length ? -1 : 0);
+    return s;
+  }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
+
+  const dayStr = (d = new Date()) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return dayStr(d); };
+  const streakNow = () => (state.lastDay === dayStr() || state.lastDay === daysAgo(1)) ? state.streak : 0;
+  function bumpStreak() {
+    const today = dayStr();
+    if (state.lastDay === today) return false;
+    state.streak = state.lastDay === daysAgo(1) ? state.streak + 1 : 1;
+    state.lastDay = today;
+    return true;
+  }
+
+  const isDone = (l) => !!state.done[l.id];
+
+  /** Pide al navegador que no borre los datos por falta de espacio. */
+  const persist = () => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { /* */ } };
+
+  /* Novedades: si una actualización trae lecciones nuevas, se avisa una vez. */
+  let newLessons = 0;
+  if (state.seenLessons > 0 && lessons.length > state.seenLessons) newLessons = lessons.length - state.seenLessons;
+  if (state.seenLessons !== lessons.length) { state.seenLessons = lessons.length; save(); }
+
+  /** Bloque para pedir comentarios y saber si hay interés en más niveles. */
+  function feedbackBlock(intro) {
+    const c = COURSE.contact || {};
+    const ig = (c.instagram || "").replace(/^@/, "");
+    const links = [
+      c.email ? `<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Danok: comentarios")}">✉️ ${esc(c.email)}</a>` : "",
+      ig ? `<a class="btn ghost" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">📷 @${esc(ig)}</a>` : ""
+    ].join("");
+    return `
+      <div class="feedback">
+        <div class="feedback-head">${ART.txakur("happy", 52)}<b>Zure iritzia behar dugu!</b></div>
+        <p>${intro || ""}${t("feedbackText")}</p>
+        ${links ? `<div class="stack">${links}</div>` : `<p class="small muted">${t("contactSoon")}</p>`}
+      </div>`;
+  }
+  const isUnlocked = (l) => state.unlockAll || l.index === 0 || isDone(l) || isDone(lessons[l.index - 1]);
+  const nextLesson = () => lessons.find((l) => !isDone(l)) || null;
+  const learnedWords = () => items.filter((i) => i.kind === "word" && isDone(i.lesson));
+
+  /* ───────────────────────── Utilidades ───────────────────────── */
+
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const sample = (a, n) => shuffle(a).slice(0, Math.max(0, n));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const uniqBy = (a, f) => { const s = new Set(); return a.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); };
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  const ICON = {
+    flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c.7 3.3-1.2 5.2-2.8 7C7.7 11.2 6.5 12.9 6.5 15.3a5.5 5.5 0 0 0 11 0c0-1.9-.7-3.4-1.7-4.6-.1 1.4-.8 2.4-1.7 2.9.2-4-.6-8.1-2.1-11.1z"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.4 1.2 4.3 2.5.9-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    turtle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 15c0-4 3-7 7-7s7 3 7 7H5zm15-3h1.5a1.5 1.5 0 0 1 0 3H20zM6 16h3v3H6zm9 0h3v3h-3z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3zm2 14v1a1 1 0 0 0 1 1h9v-2z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>',
+    path: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 3 8l9 5 9-5zM5 12.2V16l7 4 7-4v-3.8l-7 3.9z"/></svg>',
+    repeat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5z"/></svg>'
+  };
+
+  /* ───────────────────────── Audio ───────────────────────── */
+
+  let euVoice = null;
+  function pickVoice() {
+    try { euVoice = speechSynthesis.getVoices().find((v) => /^eu\b|^eu[-_]/i.test(v.lang)) || null; } catch (e) { euVoice = null; }
+  }
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+
+  const audioFor = (text) => AUDIO[audioSlug(text)] || null;
+  const canSpeak = (text) => !!audioFor(text) || !!euVoice;
+  let playing = null;
+  function speak(text, slow) {
+    const a = audioFor(text);
+    if (playing) { playing.pause(); playing = null; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (a) {
+      const el = new Audio(a.src);
+      el.playbackRate = slow ? 0.7 : 1;
+      el.preservesPitch = true;
+      playing = el;
+      const fallback = () => { if (playing === el) { playing = null; if (euVoice) speakTts(text, slow); } };
+      el.onerror = fallback;
+      el.play().catch((e) => { if (!e || e.name !== "NotAllowedError") fallback(); });
+    } else if (euVoice) speakTts(text, slow);
+  }
+  function speakTts(text, slow) {
+    {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = euVoice; u.lang = euVoice.lang; u.rate = slow ? 0.6 : 0.95;
+      speechSynthesis.speak(u);
+    }
+  }
+  const speakerBtn = (text, cls = "") => canSpeak(text)
+    ? `<button class="speaker ${cls}" data-say="${esc(text)}" aria-label="${t("listen")}">${ICON.speaker}</button>` : "";
+
+  let actx = null;
+  function sfx(kind) {
+    if (!state.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = { ok: [660, 990], bad: [280, 200], done: [523, 659, 784, 1047], tap: [880] }[kind];
+      notes.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = kind === "bad" ? "triangle" : "sine";
+        o.frequency.value = f;
+        const t = actx.currentTime + i * (kind === "done" ? 0.11 : 0.09);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(kind === "tap" ? 0.04 : 0.14, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        o.connect(g).connect(actx.destination);
+        o.start(t); o.stop(t + 0.22);
+      });
+    } catch (e) { /* sin audio */ }
+  }
+
+  /* ───────────────────────── Pistas al tocar palabras ───────────────────────── */
+
+  const gloss = new Map();
+  for (const it of items) {
+    if (it.kind !== "word") continue;
+    for (const e of it.eu) {
+      const k = normalize(e);
+      if (!gloss.has(k)) gloss.set(k, it.es.slice(0, 3).join(" · ") + (it.hint ? ` (${it.hint})` : ""));
+    }
+  }
+
+  /** Devuelve HTML de una frase en euskera donde cada palabra conocida muestra su traducción al tocarla. */
+  function hinted(text) {
+    const toks = text.split(/\s+/);
+    const out = [];
+    for (let i = 0; i < toks.length;) {
+      let matched = 0;
+      for (let n = Math.min(4, toks.length - i); n >= 1; n--) {
+        const phrase = toks.slice(i, i + n).join(" ");
+        const g = gloss.get(normalize(phrase));
+        if (g) { out.push(`<span class="hw" tabindex="0" data-hint="${esc(g)}">${esc(phrase)}</span>`); matched = n; break; }
+      }
+      if (!matched) { out.push(esc(toks[i])); matched = 1; }
+      i += matched;
+    }
+    return out.join(" ");
+  }
+
+  let pop = null;
+  function showHint(el) {
+    hideHint();
+    pop = document.createElement("div");
+    pop.className = "hint-pop";
+    pop.textContent = el.dataset.hint;
+    document.body.appendChild(pop);
+    const r = el.getBoundingClientRect();
+    const pw = pop.offsetWidth;
+    const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+    pop.style.left = `${left}px`;
+    pop.style.top = `${r.bottom + window.scrollY + 8}px`;
+  }
+  function hideHint() { if (pop) { pop.remove(); pop = null; } }
+
+  /* ───────────────────────── Generación de ejercicios ───────────────────────── */
+
+  const TILE_PUNCT = /[¿?¡!.,;:"“”„«»‹›()…؟،؛]/g;
+  const isProper = (t) => (COURSE.properNouns || []).some((p) => t.startsWith(p));
+  function tileTokens(text) {
+    const toks = text.replace(TILE_PUNCT, " ").split(/\s+/).filter(Boolean);
+    if (toks.length && !isProper(toks[0])) toks[0] = toks[0].charAt(0).toLowerCase() + toks[0].slice(1);
+    return toks;
+  }
+
+  const textOf = (item, lang) => (lang === "eu" ? item.eu[0] : item.es[0]);
+
+  /** Ordena candidatos por cercanía a la lección (misma lección, misma unidad, resto). */
+  function byProximity(pool, lesson) {
+    const same = [], unit = [], rest = [];
+    for (const p of pool) {
+      if (p.lesson === lesson) same.push(p);
+      else if (p.lesson.unit === lesson.unit) unit.push(p);
+      else rest.push(p);
+    }
+    return [...shuffle(same), ...shuffle(unit), ...shuffle(rest)];
+  }
+
+  function mcEx(item, dir, isNew, pool) {
+    const optLang = dir === "eu2es" ? "es" : "eu";
+    const accepted = new Set((optLang === "es" ? item.es : item.eu).map(normalize));
+    // El texto de la pregunta tampoco puede ser respuesta válida de otra opción
+    // («¿Cómo se dice "son"?» no puede ofrecer *zarete*, que es «sois|son»).
+    const promptLang = optLang === "es" ? "eu" : "es";
+    const prompt = normalize(item[promptLang][0]);
+    const cands = byProximity(pool.filter((p) => p !== item), item.lesson)
+      .filter((p) => !(optLang === "es" ? p.es : p.eu).some((t) => accepted.has(normalize(t))))
+      .filter((p) => !p[promptLang].some((t) => normalize(t) === prompt));
+    const distractors = uniqBy(cands, (p) => normalize(textOf(p, optLang))).slice(0, 3);
+    return { type: "mc", item, dir, isNew, options: shuffle([item, ...distractors]) };
+  }
+
+  function matchEx(lesson, pool) {
+    let pairs = uniqBy(uniqBy(shuffle(lesson.wordItems), (w) => normalize(w.es[0])), (w) => normalize(w.eu[0])).slice(0, 5);
+    if (pairs.length < 4) {
+      const more = byProximity(pool.filter((p) => !pairs.includes(p)), lesson);
+      pairs = uniqBy(uniqBy([...pairs, ...more], (w) => normalize(w.es[0])), (w) => normalize(w.eu[0])).slice(0, 4);
+    }
+    if (pairs.length < 3) return null;
+    return { type: "match", item: null, pairs };
+  }
+
+  function tokenPool(pool, lang) {
+    const set = new Map();
+    for (const p of pool) for (const t of tileTokens(textOf(p, lang))) {
+      const k = normalize(t);
+      if (k && !set.has(k)) set.set(k, t);
+    }
+    return [...set.values()];
+  }
+
+  function buildEx(item, dir, pool, listen = false) {
+    const lang = dir === "es2eu" ? "eu" : "es";
+    const tokens = tileTokens(textOf(item, lang));
+    const inAnswer = new Set(tokens.map(normalize));
+    const near = byProximity(pool.filter((p) => p !== item), item.lesson);
+    const candidates = tokenPool(near, lang).filter((t) => !inAnswer.has(normalize(t)));
+    const nDistract = Math.max(2, Math.min(5, 8 - tokens.length));
+    const distract = candidates.slice(0, nDistract * 3);
+    const tiles = shuffle([...tokens, ...sample(distract, nDistract)]).map((text, id) => ({ id, text }));
+    return { type: listen ? "listen" : "build", item, dir, tiles, answers: lang === "eu" ? item.eu : item.es };
+  }
+
+  const typeEx = (item) => (item ? { type: "type", item, dir: "es2eu", answers: item.eu } : null);
+
+  function exForItem(item, wordPool, allPool) {
+    if (item.kind === "word") {
+      const r = Math.random();
+      if (r < 0.35) return mcEx(item, "eu2es", false, wordPool);
+      if (r < 0.7) return mcEx(item, "es2eu", false, wordPool);
+      return typeEx(item);
+    }
+    const r = Math.random();
+    if (r < 0.25 && canSpeak(item.eu[0])) return buildEx(item, "es2eu", allPool, true);
+    return buildEx(item, r < 0.6 ? "es2eu" : "eu2es", allPool);
+  }
+
+  function lessonExercises(lesson) {
+    const W = lesson.wordItems, S = lesson.sentenceItems;
+    const wordPool = items.filter((i) => i.kind === "word" && i.lesson.index <= lesson.index + 1);
+    const allPool = items.filter((i) => i.lesson.index <= lesson.index + 1);
+    const prevS = items.filter((i) => i.kind === "sentence" && i.lesson.index < lesson.index);
+
+    const intro = W.map((w) => mcEx(w, "eu2es", true, wordPool));
+    const sent = S.map((s, i) => {
+      const r = i % 3;
+      if (r === 2 && canSpeak(s.eu[0])) return buildEx(s, "es2eu", allPool, true);
+      return buildEx(s, r === 1 ? "eu2es" : "es2eu", allPool);
+    });
+    const match = W.length >= 3 ? matchEx(lesson, wordPool) : null;
+    const rev = sample(W, 2).map((w) => mcEx(w, "es2eu", false, wordPool));
+    const typed = typeEx(pick(W.filter((w) => w.eu[0].length <= 18)) || W[0]);
+    const review = sample(prevS, lesson.index > 0 ? 2 : 0).map((s) => buildEx(s, Math.random() < 0.5 ? "es2eu" : "eu2es", allPool));
+
+    return [
+      intro[0], intro[1], sent[0], intro[2], intro[3], match, sent[1],
+      ...intro.slice(4), sent[2], rev[0], sent[3], typed, rev[1], ...sent.slice(4), ...review
+    ].filter(Boolean);
+  }
+
+  function practiceExercises() {
+    const doneItems = items.filter((i) => isDone(i.lesson));
+    if (!doneItems.length) return null;
+    const wordPool = doneItems.filter((i) => i.kind === "word");
+    // Selección ponderada: lo que más se falla aparece más.
+    const bag = doneItems.map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) }));
+    bag.sort((a, b) => b.w - a.w);
+    return bag.slice(0, 10).map(({ i }) => exForItem(i, wordPool, doneItems)).filter(Boolean);
+  }
+
+  /** Vuelve a generar un ejercicio fallado (fichas barajadas de nuevo). */
+  function regenerate(ex) {
+    if (ex.type === "build" || ex.type === "listen") return { ...ex, tiles: shuffle(ex.tiles).map((t, id) => ({ id, text: t.text })) };
+    if (ex.type === "mc") return { ...ex, isNew: false, options: shuffle(ex.options) };
+    return { ...ex };
+  }
+
+  /* Todas las palabras que aparecen en el curso, por idioma: una "errata" que
+     forma otra palabra real (nago/dago, zara/gara) no es una errata, es un error. */
+  const KNOWN = { eu: new Set(), es: new Set() };
+  for (const it of items) for (const lang of ["eu", "es"]) for (const t of it[lang]) for (const w of normalize(t).split(" ")) if (w) KNOWN[lang].add(w);
+
+  /** Comprueba una respuesta escrita contra las alternativas aceptadas. */
+  function judge(input, answers, lang = "eu") {
+    const u = normalize(input);
+    if (!u) return { ok: false };
+    const norms = answers.map(normalize);
+    const exact = norms.indexOf(u);
+    if (exact >= 0) return { ok: true, other: exact > 0 };
+    const uw = u.split(" ");
+    for (const a of norms) {
+      const tol = a.length >= 12 ? 2 : a.length >= 4 ? 1 : 0;
+      if (!tol || levenshtein(u, a) > tol) continue;
+      const aw = a.split(" ");
+      // Si la palabra distinta es otra palabra del curso, no se perdona.
+      const realWord = uw.length === aw.length && uw.some((w, i) => w !== aw[i] && w.length > 0 && KNOWN[lang].has(w));
+      if (!realWord) return { ok: true, typo: true };
+    }
+    return { ok: false };
+  }
+
+  /* ───────────────────────── Sesión de ejercicios ───────────────────────── */
+
+  const MAX_HEARTS = 5;
+  let S = null;
+
+  function startSession(kind, lesson) {
+    const ex = kind === "lesson" ? lessonExercises(lesson) : practiceExercises();
+    if (!ex || !ex.length) { toast(t("needLesson")); return; }
+    hideSheet();
+    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: MAX_HEARTS, firstTry: 0, wrong: 0, ctrl: null, answered: false };
+    setUrl("sesion");
+    view = "sesion";
+    renderSession();
+  }
+
+  function renderSession() {
+    const ex = S.queue[0];
+    S.answered = false;
+    app.innerHTML = `
+      <div class="screen session">
+        <div class="s-top">
+          <button class="icon-btn" data-act="quit" aria-label="${t("quit")}">${ICON.close}</button>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${S.total}" aria-valuenow="${S.solved}"><i style="width:${(S.solved / S.total) * 100}%"></i></div>
+          <div class="hearts" aria-label="${t("hearts", { n: S.hearts })}">${ICON.heart}<b>${S.hearts}</b></div>
+        </div>
+        <div class="s-body" id="ex"></div>
+        <div class="s-foot" id="foot">
+          <div class="fb" id="fb"></div>
+          <button class="btn primary big" id="check" disabled>${t("check")}</button>
+        </div>
+      </div>`;
+    const body = document.getElementById("ex");
+    S.ctrl = RENDER[ex.type](ex, body);
+    updateCheck();
+    body.querySelector(".autofocus")?.focus();
+  }
+
+  function updateCheck() {
+    const b = document.getElementById("check");
+    if (!b || S.answered) return;
+    b.disabled = !(S.ctrl && S.ctrl.ready());
+    b.style.visibility = S.ctrl && S.ctrl.hideCheck ? "hidden" : "";
+  }
+
+  function onCheck() {
+    if (!S) return;
+    if (S.answered) { if (Date.now() - (S.settledAt || 0) < 350) return; return nextExercise(); }
+    if (!S.ctrl.ready()) return;
+    settle(S.ctrl.check());
+  }
+
+  function settle(res) {
+    const ex = S.queue[0];
+    S.answered = true;
+    S.settledAt = Date.now();
+    document.getElementById("ex").classList.add("locked");
+    const foot = document.getElementById("foot");
+    const fb = document.getElementById("fb");
+    const btn = document.getElementById("check");
+    btn.disabled = false;
+    btn.style.visibility = "";
+    btn.textContent = t("continue");
+    const key = ex.item && ex.item.key;
+
+    if (res.ok) {
+      sfx("ok");
+      foot.classList.add("ok");
+      let extra = "";
+      if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      else if (res.other) extra = `<p>${t("otherWay")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
+      S.solved++;
+      if (!ex.failed) S.firstTry++;
+      if (key && S.kind === "practice" && state.mistakes[key]) {
+        state.mistakes[key]--;
+        if (!state.mistakes[key]) delete state.mistakes[key];
+      }
+      S.queue.shift();
+    } else {
+      sfx("bad");
+      foot.classList.add("bad");
+      fb.innerHTML = `<div class="fb-title">${ART.betizu("sad", 46)}<span>${esc(UI.wrong)}</span></div>
+        <p>${t("correctAnswer")}</p><p class="fb-answer">${esc(res.correct)}</p>
+        ${res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : ""}
+        <p class="fb-again">${t("againSoon")}</p>`;
+      S.wrong++;
+      S.hearts = Math.max(0, S.hearts - 1);
+      document.querySelector(".hearts b").textContent = S.hearts;
+      document.querySelector(".hearts").classList.add("hit");
+      if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
+      save();
+      const again = regenerate(ex);
+      again.failed = true;
+      S.queue.shift();
+      // Vuelve enseguida (tras dos ejercicios), no al final de la lección.
+      S.queue.splice(Math.min(2, S.queue.length), 0, again);
+    }
+    document.querySelector(".bar i").style.width = `${(S.solved / S.total) * 100}%`;
+    if (res.say && canSpeak(res.say) && res.ok) speak(res.say);
+    btn.focus();
+  }
+
+  function nextExercise() {
+    if (S.hearts <= 0) return outOfHearts();
+    if (!S.queue.length) return finishSession();
+    renderSession();
+  }
+
+  function outOfHearts() {
+    showSheet(`
+      <div class="center">
+        <div class="big-mascot">${ART.betizu("sad", 110)}</div>
+        <h2>${t("noHearts")}</h2>
+        <p class="muted">${t("noHeartsText")}</p>
+        <div class="stack">
+          <button class="btn primary big" data-act="retry">${t("retry")}</button>
+          <button class="btn ghost" data-act="home">${t("quit")}</button>
+        </div>
+      </div>`, { modal: true });
+  }
+
+  const fmtM = (m) => `\u2066${String(m).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} m\u2069`;
+
+  /** Tarjeta de la cima coronada al terminar una lección. */
+  function summitCard(l, first) {
+    const sm = l.summit;
+    if (!sm) return "";
+    const last = l.index === lessons.length - 1;
+    return `
+      <div class="summit">
+        <div class="summit-art" aria-hidden="true">${ART.mountains()}<span class="flag"></span></div>
+        <div class="summit-txt">
+          <div class="kicker">${esc(first ? UI.summit : UI.summitReached)} · ${l.index + 1}/${lessons.length}</div>
+          <b class="summit-name">${esc(sm.name)} <span>${fmtM(sm.m)}</span></b>
+          <span class="muted small">${first ? esc(t("summitReached")) : t("summitAgain")} · ${esc(sm.where)}</span>
+          ${sm.note ? `<p class="small">${miniMarkdown(sm.note, esc).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
+          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t("summitLast")}</p>` : ""}
+        </div>
+      </div>`;
+  }
+
+  function highestSummit() {
+    const d = lessons.filter((l) => isDone(l) && l.summit);
+    return d.length ? d.reduce((a, b) => (b.summit.m > a.summit.m ? b : a)).summit : null;
+  }
+
+  function finishSession() {
+    const s = S;
+    const acc = Math.round((s.firstTry / s.total) * 100);
+    let xp = s.kind === "lesson" ? 10 : 8;
+    if (s.wrong === 0) xp += 5;
+    state.xp += xp;
+    const day = dayStr();
+    state.history[day] = (state.history[day] || 0) + xp;
+    const firstTime = s.kind === "lesson" && !state.done[s.lesson.id];
+    if (s.kind === "lesson") {
+      const prev = state.done[s.lesson.id] || { count: 0, best: 0 };
+      state.done[s.lesson.id] = { count: prev.count + 1, best: Math.max(prev.best, acc), last: day };
+    }
+    const bumped = bumpStreak();
+    save();
+    persist();
+    sfx("done");
+    S = null;
+    const title = s.kind === "lesson" ? UI.lessonDone : UI.reviewDone || "Errepasoa eginda!";
+    // Primera vez: el primer dato de la lección; al repetirla, los siguientes.
+    const fact = s.kind === "lesson"
+      ? (s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
+      : pick(lessons.filter(isDone).flatMap((l) => l.facts).concat([""]));
+    const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
+    app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          <div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
+          <div class="big-mascot">${ART.betizu("wow", 132)}</div>
+          <h1>${esc(title)}</h1>
+          <p class="muted">${sub}</p>
+          <div class="result-stats">
+            <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
+            <div class="rstat acc"><span>${t("accuracy")}</span><b>${acc}%</b></div>
+            <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
+          </div>
+          ${s.kind === "lesson" ? summitCard(s.lesson, firstTime) : ""}
+          ${fact ? `
+            <div class="fact">
+              <div class="fact-head"><span class="fact-dog">${ART.txakur("happy", 44)}</span><span><b>${esc(UI.didYouKnow || "Ba al zenekien?")}</b><span class="muted">${t("didYouKnow")}</span></span></div>
+              ${miniMarkdown(fact, esc)}
+            </div>` : ""}
+          ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
+          ${s.kind === "lesson" && firstTime && lessons.every(isDone) ? feedbackBlock() : ""}
+        </div>
+        <div class="s-foot"><button class="btn primary big" data-act="home">${t("continue")}</button></div>
+      </div>`;
+    app.querySelector("[data-act=home]").focus();
+  }
+
+  /* ───────────────────────── Tipos de ejercicio ───────────────────────── */
+
+  const RENDER = {
+    mc(ex, body) {
+      const { item, dir } = ex;
+      const optLang = dir === "eu2es" ? "es" : "eu";
+      const title = dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
+      const prompt = dir === "eu2es"
+        ? `<div class="prompt-row">${speakerBtn(item.eu[0], "round")}<div class="prompt-word">${hinted(item.eu[0])}</div></div>
+           ${ex.isNew ? `<p class="new-tip"><span class="badge">${t("newWord")}</span> ${t("tapWord")}</p>` : ""}`
+        : (item.hint ? `<p class="muted center">${esc(item.hint)}</p>` : "");
+      body.innerHTML = `
+        <h2 class="ex-title">${title}</h2>
+        ${prompt}
+        <div class="options">
+          ${ex.options.map((o, i) => `
+            <button class="opt" data-i="${i}">
+              <kbd>${i + 1}</kbd>
+              <span class="opt-text">${esc(textOf(o, optLang))}${optLang === "es" && o.hint ? `<small>${esc(o.hint)}</small>` : ""}</span>
+            </button>`).join("")}
+        </div>`;
+      let sel = -1;
+      const choose = (i) => {
+        if (S.answered) return;
+        sel = i;
+        body.querySelectorAll(".opt").forEach((b, j) => b.classList.toggle("sel", j === i));
+        if (optLang === "eu") speak(ex.options[i].eu[0]);
+        sfx("tap");
+        updateCheck();
+      };
+      body.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.i)));
+      if (dir === "eu2es" && state.autoplay && canSpeak(item.eu[0])) { const s = S; setTimeout(() => { if (S === s && S.queue[0] === ex) speak(item.eu[0]); }, 250); }
+      return {
+        ready: () => sel >= 0,
+        key: (k) => { const n = parseInt(k, 10); if (n >= 1 && n <= ex.options.length) choose(n - 1); },
+        check: () => {
+          const ok = ex.options[sel] === item;
+          const btns = body.querySelectorAll(".opt");
+          btns[ex.options.indexOf(item)].classList.add("right");
+          if (!ok) btns[sel].classList.add("wrong");
+          return { ok, correct: textOf(item, optLang), meaning: dir === "es2eu" ? "" : `${item.eu[0]} = ${item.es[0]}`, say: item.eu[0] };
+        }
+      };
+    },
+
+    build(ex, body, listen = false) {
+      const { item, dir } = ex;
+      const fromText = dir === "es2eu" ? item.es[0] : item.eu[0];
+      const head = listen
+        ? `<h2 class="ex-title">${t("listenBuild")}</h2>
+           <div class="listen-row">
+             <button class="speaker xl" data-say="${esc(item.eu[0])}" aria-label="${t("listen")}">${ICON.speaker}</button>
+             <button class="speaker slow" data-say-slow="${esc(item.eu[0])}" aria-label="${t("listenSlow")}">${ICON.turtle}</button>
+           </div>
+           <button class="link-btn" data-act="cant-listen">${t("cantListen")}</button>`
+        : `<h2 class="ex-title">${dir === "es2eu" ? t("toBasque") : t("toSource")}</h2>
+           <div class="prompt-row">
+             ${dir === "eu2es" ? speakerBtn(item.eu[0], "round") : ""}
+             <div class="bubble">${dir === "eu2es" ? hinted(fromText) : esc(fromText)}</div>
+           </div>`;
+      body.innerHTML = `${head}
+        <div class="answer-area" id="ans" aria-label="${t("yourAnswer")}"></div>
+        <div class="bank" id="bank">
+          ${ex.tiles.map((t) => `<button class="tile" data-id="${t.id}">${esc(t.text)}</button>`).join("")}
+        </div>`;
+      const ans = body.querySelector("#ans");
+      const chosen = [];
+      const draw = () => {
+        ans.innerHTML = chosen.map((id) => `<button class="tile in" data-id="${id}">${esc(ex.tiles[id].text)}</button>`).join("");
+        body.querySelectorAll("#bank .tile").forEach((b) => b.classList.toggle("used", chosen.includes(+b.dataset.id)));
+        updateCheck();
+      };
+      body.querySelector("#bank").addEventListener("click", (e) => {
+        const b = e.target.closest(".tile");
+        if (!b || S.answered || b.classList.contains("used")) return;
+        chosen.push(+b.dataset.id); sfx("tap"); draw();
+      });
+      ans.addEventListener("click", (e) => {
+        const b = e.target.closest(".tile");
+        if (!b || S.answered) return;
+        chosen.splice(chosen.indexOf(+b.dataset.id), 1); draw();
+      });
+      const cant = body.querySelector("[data-act=cant-listen]");
+      if (cant) cant.addEventListener("click", () => {
+        S.queue[0] = Object.assign(buildEx(item, "es2eu", items.filter((i) => i.lesson.index <= item.lesson.index + 1)), { failed: ex.failed });
+        renderSession();
+      });
+      if ((listen || (dir === "eu2es" && state.autoplay)) && canSpeak(item.eu[0])) { const s = S; setTimeout(() => { if (S === s && S.queue[0] === ex) speak(item.eu[0]); }, 300); }
+      return {
+        ready: () => chosen.length > 0,
+        key: (k) => {
+          if (k === "Backspace" && chosen.length) { chosen.pop(); draw(); }
+        },
+        check: () => {
+          const text = chosen.map((id) => ex.tiles[id].text).join(" ");
+          const r = judge(text, ex.answers, dir === "eu2es" ? "es" : "eu");
+          const ok = r.ok && !r.typo;
+          return {
+            ok, other: r.other, correct: ex.answers[0],
+            meaning: dir === "es2eu" ? (listen ? item.es[0] : "") : "",
+            say: item.eu[0]
+          };
+        }
+      };
+    },
+
+    listen(ex, body) { return RENDER.build(ex, body, true); },
+
+    type(ex, body) {
+      const { item } = ex;
+      body.innerHTML = `
+        <h2 class="ex-title">${t("writeBasque")}</h2>
+        <div class="prompt-row"><div class="bubble">${esc(item.es[0])}${item.hint ? ` <small>(${esc(item.hint)})</small>` : ""}</div></div>
+        <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("writeHere")}"></textarea>`;
+      const ta = body.querySelector("textarea");
+      ta.addEventListener("input", updateCheck);
+      ta.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onCheck(); } });
+      return {
+        ready: () => ta.value.trim().length > 0,
+        check: () => {
+          ta.disabled = true;
+          const r = judge(ta.value, ex.answers, "eu");
+          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], say: item.eu[0] };
+        }
+      };
+    },
+
+    match(ex, body) {
+      const left = shuffle(ex.pairs), right = shuffle(ex.pairs);
+      body.innerHTML = `
+        <h2 class="ex-title">${t("matchWords")}</h2>
+        <div class="match">
+          <div class="col">${left.map((p, i) => `<button class="tile m" data-side="l" data-i="${i}">${esc(p.eu[0])}</button>`).join("")}</div>
+          <div class="col">${right.map((p, i) => `<button class="tile m" data-side="r" data-i="${i}">${esc(p.es[0])}${p.hint ? `<small>${esc(p.hint)}</small>` : ""}</button>`).join("")}</div>
+        </div>`;
+      let selL = null, selR = null, matched = 0, errors = 0;
+      const btn = (side, i) => body.querySelector(`[data-side="${side}"][data-i="${i}"]`);
+      body.querySelector(".match").addEventListener("click", (e) => {
+        const b = e.target.closest(".tile");
+        if (!b || b.classList.contains("done") || S.answered) return;
+        const i = +b.dataset.i;
+        if (b.dataset.side === "l") {
+          selL = i; speak(left[i].eu[0]);
+          body.querySelectorAll('[data-side="l"]').forEach((x) => x.classList.toggle("sel", x === b));
+        } else {
+          selR = i;
+          body.querySelectorAll('[data-side="r"]').forEach((x) => x.classList.toggle("sel", x === b));
+        }
+        if (selL === null || selR === null) return;
+        const L = btn("l", selL), R = btn("r", selR);
+        if (left[selL] === right[selR]) {
+          sfx("tap");
+          [L, R].forEach((x) => { x.classList.remove("sel"); x.classList.add("done"); });
+          matched++;
+          if (matched === ex.pairs.length) { const s = S; setTimeout(() => { if (S === s && !s.answered) settle({ ok: true }); }, 250); }
+        } else {
+          errors++;
+          sfx("bad");
+          [L, R].forEach((x) => { x.classList.remove("sel"); x.classList.add("wrong"); setTimeout(() => x.classList.remove("wrong"), 450); });
+          if (left[selL].key) state.mistakes[left[selL].key] = (state.mistakes[left[selL].key] || 0) + 1;
+        }
+        selL = selR = null;
+      });
+      return { ready: () => false, hideCheck: true, check: () => ({ ok: true }) };
+    }
+  };
+
+  /* ───────────────────────── Copia del progreso ───────────────────────── */
+
+  const backupCode = () => "DANOK1:" + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+
+  function parseBackup(text) {
+    const t = String(text || "").trim();
+    if (!t) return null;
+    try {
+      const json = t.startsWith("DANOK1:") ? decodeURIComponent(escape(atob(t.slice(7).replace(/\s+/g, "")))) : t;
+      const data = JSON.parse(json);
+      return data && typeof data === "object" && data.done && typeof data.done === "object" ? data : null;
+    } catch (e) { return null; }
+  }
+
+  function backupSheet() {
+    showSheet(`
+      <h2>${t("backup")}</h2>
+      <p class="muted small">${t("backupText")}</p>
+      <textarea id="code" class="code" readonly rows="5">${esc(backupCode())}</textarea>
+      <div class="stack">
+        <button class="btn primary big" data-act="copy-code">${t("copyCode")}</button>
+        <button class="btn ghost" data-act="download-code">${t("download")}</button>
+      </div>`);
+  }
+
+  function downloadBackup() {
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `danok-progreso-${dayStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (e) { toast(t("downloadFail")); }
+  }
+
+  function restoreSheet() {
+    showSheet(`
+      <h2>${t("restore")}</h2>
+      <p class="muted small">${t("restoreText")}</p>
+      <textarea id="code" class="code" rows="5" placeholder="DANOK1:…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <label class="btn ghost file-btn">${t("chooseFile")}<input type="file" id="code-file" accept=".json,application/json,text/plain" hidden></label>
+      <button class="btn primary big" data-act="restore-yes">${t("restoreBtn")}</button>`);
+    document.getElementById("code-file").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) f.text().then((t) => { document.getElementById("code").value = t; restoreFrom(t); });
+    });
+  }
+
+  function restoreFrom(text) {
+    const data = parseBackup(text);
+    if (!data) return toast(t("badCode"));
+    const next = migrate(data);
+    for (const k of Object.keys(state)) delete state[k];
+    Object.assign(state, next, { seenLessons: lessons.length });
+    save();
+    persist();
+    hideSheet();
+    toast(t("restored", { n: lessons.filter(isDone).length }));
+    go("");
+  }
+
+  /* ───────────────────────── Pantallas principales ───────────────────────── */
+
+  const NODE_X = [0, 46, 0, -46];
+
+  function topbar() {
+    return `
+      <header class="topbar">
+        <div class="brand">${ART.logo(34)}<span class="wordmark">${esc(COURSE.title)}</span></div>
+        <div class="stats">
+          <span class="stat streak ${streakNow() ? "" : "off"}" title="${t("streakTitle")}">${ICON.flame}<b>${streakNow()}</b></span>
+          <span class="stat xp" title="${t("xpTitle")}">${ICON.bolt}<b>${state.xp}</b></span>
+        </div>
+      </header>`;
+  }
+
+  function nav(active) {
+    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span></button>`;
+    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
+  }
+
+  /* Primera vez: elegir el idioma desde el que se aprende. */
+  if (!state.lang && nameLang && LANGS.includes(nameLang)) state.lang = nameLang;
+  if (!state.lang && (Object.keys(state.done).length || LANGS.length < 2)) { state.lang = "es"; save(); }
+  const browserLang = (() => { try { return (navigator.language || "es").slice(0, 2).toLowerCase(); } catch (e) { return "es"; } })();
+
+  function renderLangPicker() {
+    const guess = LANGS.includes(browserLang) ? browserLang : "es";
+    const title = (UI_ALL[guess] || UI_ALL.es || {}).chooseLang || "";
+    app.innerHTML = `
+      <div class="screen">
+        <main class="page lang-page">
+          <div class="hello-row">
+            <div class="hello-mascot">${ART.betizu("happy", 96)}</div>
+            <div class="bubble-say"><b>Kaixo! Betizu naiz.</b><span dir="auto">${esc(title)}</span></div>
+          </div>
+          <div class="lang-list">
+            ${[guess, ...LANGS.filter((c) => c !== guess)].map((c) => `
+              <button class="lang-btn ${c === guess ? "on" : ""}" data-lang="${c}" dir="${LANG_INFO[c][1]}" lang="${c}">
+                <b>${esc(LANG_INFO[c][0])}</b><span>Euskara · ${esc((UI_ALL[c] || {}).navLearn || "")}</span>
+              </button>`).join("")}
+          </div>
+        </main>
+      </div>`;
+  }
+
+  function setLang(code) {
+    if (!LANGS.includes(code)) return;
+    const changed = code !== LANG;
+    state.lang = code;
+    save();
+    try { window.name = `danok-lang:${code}`; } catch (e) { /* */ }
+    if (changed) { try { location.reload(); return; } catch (e) { /* sigue abajo */ } }
+    go("");
+  }
+
+  function renderHome() {
+    if (!state.lang) return renderLangPicker();
+    const next = nextLesson();
+    const doneCount = lessons.filter(isDone).length;
+    app.innerHTML = `
+      <div class="screen home">
+        ${topbar()}
+        <main class="path">
+          ${newLessons && doneCount ? `
+            <div class="news">${ART.betizu("wow", 52)}<div><b>Berriak! ${newLessons === 1 ? t("newLesson1") : t("newLessons", { n: newLessons })}</b><span>${t("newKeep")}</span></div><button class="icon-btn" data-act="news-ok" aria-label="${t("close")}">×</button></div>` : ""}
+          ${doneCount === 0 ? `
+            <div class="hello">
+              <div class="hello-row">
+                <div class="hello-mascot">${ART.betizu("happy", 96)}</div>
+                <div class="bubble-say"><b>${esc(UI.betizuHello)}</b><span>${esc(UI.betizuHelp)}</span></div>
+              </div>
+              <p>${t("intro", { n: lessons.length, tagline: `<i>${esc(COURSE.tagline)}</i>` })}</p>
+            </div>` : ""}
+          ${COURSE.units.map((u) => `
+            <section class="unit" style="--c:${u.color}">
+              <div class="unit-head">
+                <div class="unit-deco">${ART.mountains()}</div>
+                <div>
+                  <div class="kicker">${t("unit", { n: u.index + 1 })}</div>
+                  <h2>${esc(u.title)}</h2>
+                  <p>${esc(u.subtitle)}</p>
+                </div>
+                <button class="guide-btn" data-guide="${u.id}">${ICON.book}<span>${esc(UI.guide)}</span></button>
+              </div>
+              <div class="nodes">
+                ${u.lessons.map((l, i) => {
+                  const st = isDone(l) ? "done" : l === next && isUnlocked(l) ? "current" : isUnlocked(l) ? "open" : "locked";
+                  const icon = st === "done" ? ICON.check : st === "locked" ? ICON.lock : `<span class="num">${l.indexInUnit + 1}</span>`;
+                  const x = NODE_X[i % NODE_X.length];
+                  return `
+                    <div class="node-wrap" style="--x:${x}px">
+                      ${st === "current" ? `<div class="peek ${x > 0 ? "left" : "right"}">${ART.betizu("neutral", 58)}<span class="peek-say">${esc(doneCount ? UI.continue : UI.start)}</span></div>` : ""}
+                      <button class="node ${st}" data-lesson="${l.id}" aria-label="${t("lesson", { n: l.index + 1 })}: ${esc(l.title)}">${icon}</button>
+                      <div class="node-label">${esc(l.title)}${l.summit ? `<small>${st === "done" ? "▲ " : ""}${esc(l.summit.name)} · ${fmtM(l.summit.m)}</small>` : ""}</div>
+                    </div>`;
+                }).join("")}
+              </div>
+            </section>`).join("")}
+          <div class="path-end">
+            ${lessons.every(isDone)
+              ? feedbackBlock(`<b>Zorionak, mendizale!</b> ${t("allDone")} `)
+              : `<p>${t("pathEnd")}</p>`}
+          </div>
+        </main>
+        ${next ? `<button class="jump" data-act="jump" hidden>${ICON.arrow}<span>${t("goNext")}</span></button>` : ""}
+        ${nav("")}
+      </div>`;
+    drawTrails();
+    const cur = app.querySelector(".node.current");
+    if (cur && doneCount) cur.scrollIntoView({ block: "center" });
+    watchJump();
+  }
+
+  /* Botón «Mi siguiente lección»: aparece cuando la lección que toca no está en pantalla. */
+  let jumpObs = null;
+  function watchJump() {
+    if (jumpObs) { jumpObs.disconnect(); jumpObs = null; }
+    const btn = app.querySelector(".jump"), cur = app.querySelector(".node.current");
+    if (!btn || !cur || !("IntersectionObserver" in window)) return;
+    jumpObs = new IntersectionObserver(([e]) => {
+      btn.hidden = e.isIntersecting;
+      btn.classList.toggle("up", e.boundingClientRect.top < 0);
+    });
+    jumpObs.observe(cur);
+  }
+
+  /** Dibuja el sendero de monte que une las lecciones de cada unidad. */
+  function drawTrails() {
+    app.querySelectorAll(".nodes").forEach((box) => {
+      const b = box.getBoundingClientRect();
+      const pts = [...box.querySelectorAll(".node")].map((n) => {
+        const r = n.getBoundingClientRect();
+        return [r.left + r.width / 2 - b.left, r.top + r.height / 2 - b.top];
+      });
+      if (pts.length < 2) return;
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        const my = (y0 + y1) / 2;
+        d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`;
+      }
+      const svg = `<svg class="trail" width="${b.width}" height="${b.height}" viewBox="0 0 ${b.width} ${b.height}" aria-hidden="true"><path d="${d}"/></svg>`;
+      box.querySelector(".trail")?.remove();
+      box.insertAdjacentHTML("afterbegin", svg);
+    });
+  }
+
+  /** Lección bloqueada: ofrece activar «Desbloquear todas las lecciones». */
+  function lockedSheet(l) {
+    showSheet(`
+      <div class="center">
+        <div class="big-mascot">${ART.betizu("wow", 96)}</div>
+        <h2>${t("lockedTitle")}</h2>
+        <p class="muted">${t("lockedLesson")}</p>
+        <p class="muted">${t("lockedAsk")}</p>
+        <div class="stack">
+          <button class="btn primary big" data-unlock="${l.id}">${t("unlockAll")}</button>
+          <button class="btn ghost" data-act="close-sheet">${t("notNow")}</button>
+        </div>
+      </div>`);
+  }
+
+  function lessonSheet(l) {
+    if (!isUnlocked(l)) return lockedSheet(l);
+    const d = state.done[l.id];
+    showSheet(`
+      <div class="lesson-sheet" style="--c:${l.unit.color}">
+        <div class="kicker">${t("unit", { n: l.unit.index + 1 })} · ${t("lesson", { n: l.indexInUnit + 1 })}</div>
+        <h2>${esc(l.title)}</h2>
+        <p class="muted">${esc(l.es)}</p>
+        <div class="chips">
+          ${l.wordItems.map((w) => `<span class="chip" title="${esc(w.es[0])}"><b>${esc(w.eu[0])}</b> ${esc(w.es[0])}</span>`).join("")}
+        </div>
+        ${d ? `<p class="muted small">${d.count === 1 ? t("doneOnce") : t("doneTimes", { n: d.count })} · ${t("best", { n: d.best })}</p>` : ""}
+        <button class="btn primary big" data-start="${l.id}">${d ? t("repeatLesson") : t("start")} <span class="pill">+${d ? 10 : 15} XP</span></button>
+      </div>`);
+  }
+
+  function guideSheet(u) {
+    const words = u.lessons.flatMap((l) => l.wordItems);
+    showSheet(`
+      <div class="guide" style="--c:${u.color}">
+        <div class="kicker">${t("unit", { n: u.index + 1 })} · ${esc(UI.guide)}</div>
+        <h2>${esc(u.title)} <span class="muted">· ${esc(u.subtitle)}</span></h2>
+        <div class="guide-intro">${ART.txakur("happy", 64)}<div class="bubble-say small"><b>${esc(UI.guideHello)}</b><span>${t("guideIntro")}</span></div></div>
+        <div class="tip">${miniMarkdown(u.tip, esc)}</div>
+        <h3>${t("vocab")}</h3>
+        <ul class="vocab">
+          ${words.map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></li>`).join("")}
+        </ul>
+      </div>`);
+  }
+
+  function renderReview() {
+    const learned = learnedWords();
+    const pending = Object.keys(state.mistakes).filter((k) => state.mistakes[k] > 0).length;
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <div class="card hero">
+            <h2>${esc(UI.review)}</h2>
+            <p>${t("reviewText")}</p>
+            ${pending ? `<p class="small">${pending === 1 ? t("toReinforce1") : t("toReinforce", { n: `<b>${pending}</b>` })}</p>` : ""}
+            <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
+            ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
+          </div>
+          <div class="card">
+            <h3>Hiztegia <span class="muted">· ${t("yourWords", { n: learned.length })}</span></h3>
+            ${learned.length ? `
+              <input class="search" type="search" placeholder="${t("search")}" aria-label="${t("searchWord")}">
+              <ul class="vocab" id="vocab">
+                ${learned.map((w) => `<li data-q="${esc(normalize(w.eu.join(" ") + " " + w.es.join(" ")))}">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}</span></li>`).join("")}
+              </ul>` : `<p class="muted">${t("noWords")}</p>`}
+          </div>
+        </main>
+        ${nav("repaso")}
+      </div>`;
+    const q = app.querySelector(".search");
+    if (q) q.addEventListener("input", () => {
+      const v = normalize(q.value);
+      app.querySelectorAll("#vocab li").forEach((li) => { li.hidden = v && !li.dataset.q.includes(v); });
+    });
+  }
+
+  function renderProfile() {
+    const done = lessons.filter(isDone).length;
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(); d.setDate(d.getDate() - (6 - i));
+      return { label: ["ig", "al", "ar", "az", "og", "or", "lr"][d.getDay()], xp: state.history[dayStr(d)] || 0 };
+    });
+    const maxXp = Math.max(20, ...week.map((w) => w.xp));
+    const audioVals = Object.values(AUDIO);
+    const human = audioVals.filter((a) => a.kind === "human").length;
+    const tts = audioVals.length - human;
+    const voices = [...new Set(audioVals.map((a) => a.by).filter(Boolean))];
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <div class="grid4">
+            <div class="card stat-card"><span class="ic streak">${ICON.flame}</span><b>${streakNow()}</b><span>${t("streakDaysLabel")}</span></div>
+            <div class="card stat-card"><span class="ic xp">${ICON.bolt}</span><b>${state.xp}</b><span>${t("xpTotal")}</span></div>
+            <div class="card stat-card"><span class="ic done">${ICON.check}</span><b>${done}/${lessons.length}</b><span>${t("lessonsLabel")}</span></div>
+            <div class="card stat-card"><span class="ic words">${ICON.book}</span><b>${learnedWords().length}</b><span>${t("wordsLabel")}</span></div>
+          </div>
+          ${(() => { const h = highestSummit(); return `
+          <div class="card summits-card">
+            <h3>Mendiak · ${t("yourSummits")}</h3>
+            <div class="alt-bar"><i style="width:${h ? (h.m / 2428) * 100 : 0}%"></i></div>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t("lastSummit") : ""}</p>
+          </div>`; })()}
+          <div class="card">
+            <h3>${t("thisWeek")}</h3>
+            <div class="week">
+              ${week.map((w) => `<div class="day"><div class="col"><i style="height:${(w.xp / maxXp) * 100}%"></i></div><span>${w.label}</span><small>${w.xp || ""}</small></div>`).join("")}
+            </div>
+          </div>
+          <div class="card settings">
+            <h3>${t("settings")}</h3>
+            ${LANGS.length > 1 ? `
+            <label class="lang-row"><span>${t("language")}</span>
+              <select data-setlang>${LANGS.map((c) => `<option value="${c}" ${c === LANG ? "selected" : ""}>${esc(LANG_INFO[c][0])}</option>`).join("")}</select>
+            </label>
+            ${LANG !== "es" ? `<p class="small muted">${t("langBeta")}</p>` : ""}` : ""}
+            ${toggle("sound", t("sound"))}
+            ${toggle("autoplay", t("autoplay"))}
+            ${toggle("unlockAll", t("unlockAll"), t("unlockAllSub"))}
+            <p class="small muted audio-status">
+              ${t("audioStatus", { h: human, s: tts })} ${euVoice ? t("deviceVoice") : t("noDeviceVoice")}
+            </p>
+          </div>
+          <div class="card">
+            <h3>${t("help")}</h3>
+            ${SINGLE ? `<p class="small muted">${t("helpSingle")}</p>` : `
+            <a class="row-link" href="review.html${state.lang && state.lang !== "es" ? "?lang=" + state.lang : ""}">${t("reviewTexts")}</a>
+            <a class="row-link" href="record.html">${t("recordAudio")}</a>`}
+            ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
+          </div>
+          <div class="card">
+            <h3>${t("progress")}</h3>
+            <p class="small muted">${t("progressText")}</p>
+            <div class="stack">
+              <button class="btn ghost" data-act="backup">${t("backup")}</button>
+              <button class="btn ghost" data-act="restore">${t("restore")}</button>
+            </div>
+          </div>
+          <div class="card">${feedbackBlock()}</div>
+          <p class="small muted center">Danok · ${esc(COURSE.version || "")}</p>
+          <button class="btn danger-ghost" data-act="reset">${t("reset")}</button>
+        </main>
+        ${nav("perfil")}
+      </div>`;
+  }
+
+  function toggle(key, label, sub) {
+    return `
+      <label class="toggle">
+        <span><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</span>
+        <input type="checkbox" data-setting="${key}" ${state[key] ? "checked" : ""}>
+        <i aria-hidden="true"></i>
+      </label>`;
+  }
+
+  /* ───────────────────────── Hojas (modales) ───────────────────────── */
+
+  function showSheet(html, opts = {}) {
+    hideSheet();
+    const wrap = document.createElement("div");
+    wrap.className = "sheet-wrap" + (opts.modal ? " modal" : "");
+    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${opts.modal ? "" : `<button class="icon-btn sheet-close" data-act="close-sheet" aria-label="${t("close")}">${ICON.close}</button>`}${html}</div>`;
+    wrap.addEventListener("click", (e) => { if (e.target === wrap && !opts.modal) hideSheet(); });
+    document.body.appendChild(wrap);
+    requestAnimationFrame(() => wrap.classList.add("open"));
+    wrap.querySelector(".btn")?.focus({ preventScroll: true });
+  }
+  function hideSheet() { document.querySelectorAll(".sheet-wrap").forEach((w) => w.remove()); }
+
+  /* ───────────────────────── Navegación y eventos ───────────────────────── */
+
+  // La vista actual se guarda en una variable; la URL (#/...) solo se actualiza
+  // cuando el navegador lo permite (en visores incrustados no se puede).
+  let view = "";
+  const hashView = () => { try { return location.hash.replace(/^#\/?/, ""); } catch (e) { return view; } };
+  function setUrl(v) { try { if (location.hash !== "#/" + v) history.pushState(null, "", "#/" + v); } catch (e) { /* visor sin historial */ } }
+  function go(v) { view = v; setUrl(v); route(); }
+  function onUrlChange() { const h = hashView(); if (h !== view) { view = h; route(); } }
+
+  function route() {
+    hideSheet(); hideHint();
+    const h = view;
+    if (h === "sesion" && S) return renderSession();
+    S = null;
+    if (h === "repaso") renderReview();
+    else if (h === "perfil") renderProfile();
+    else renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  function quitSession() {
+    showSheet(`
+      <div class="center">
+        <h2>${t("quitTitle")}</h2>
+        <p class="muted">${t("quitText")}</p>
+        <div class="stack">
+          <button class="btn primary big" data-act="close-sheet">${t("keepLearning")}</button>
+          <button class="btn ghost danger" data-act="home">${t("quit")}</button>
+        </div>
+      </div>`, { modal: true });
+  }
+
+  document.addEventListener("click", (e) => {
+    const tg = e.target;
+    const hw = tg.closest(".hw");
+    if (hw) { e.stopPropagation(); return pop && pop.textContent === hw.dataset.hint ? hideHint() : showHint(hw); }
+    hideHint();
+
+    const say = tg.closest("[data-say]");
+    if (say) { e.stopPropagation(); return speak(say.dataset.say); }
+    const slow = tg.closest("[data-say-slow]");
+    if (slow) return speak(slow.dataset.saySlow, true);
+
+    const goto = tg.closest("[data-go]");
+    if (goto) return go(goto.dataset.go);
+    const un = tg.closest("[data-unlock]");
+    if (un) {
+      state.unlockAll = true; save(); hideSheet(); toast(t("unlocked"));
+      if (view === "") { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
+      return lessonSheet(lessons.find((l) => l.id === un.dataset.unlock));
+    }
+    const node = tg.closest("[data-lesson]");
+    if (node) return lessonSheet(lessons.find((l) => l.id === node.dataset.lesson));
+    const lb = tg.closest("[data-lang]");
+    if (lb) return setLang(lb.dataset.lang);
+    const g = tg.closest("[data-guide]");
+    if (g) return guideSheet(COURSE.units.find((u) => u.id === g.dataset.guide));
+    const st = tg.closest("[data-start]");
+    if (st) return startSession("lesson", lessons.find((l) => l.id === st.dataset.start));
+    if (tg.closest("#check")) return onCheck();
+
+    const act = tg.closest("[data-act]");
+    if (!act) return;
+    switch (act.dataset.act) {
+      case "close-sheet": return hideSheet();
+      case "jump": return app.querySelector(".node.current")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      case "quit": return quitSession();
+      case "home": hideSheet(); S = null; return go("");
+      case "retry": { const s = S; hideSheet(); return startSession(s.kind, s.lesson); }
+      case "practice": return startSession("practice");
+      case "reset":
+        return showSheet(`
+          <div class="center">
+            <h2>${t("resetTitle")}</h2>
+            <p class="muted">${t("resetText")}</p>
+            <div class="stack">
+              <button class="btn ghost" data-act="close-sheet">${t("cancel")}</button>
+              <button class="btn primary big danger-fill" data-act="reset-yes">${t("resetYes")}</button>
+            </div>
+          </div>`, { modal: true });
+      case "news-ok": newLessons = 0; return act.closest(".news").remove();
+      case "backup": return backupSheet();
+      case "copy-code": {
+        const ta = document.getElementById("code");
+        const manual = () => {
+          ta.removeAttribute("readonly"); ta.focus(); ta.setSelectionRange(0, ta.value.length);
+          let done = false;
+          try { done = document.execCommand("copy"); } catch (e) { done = false; }
+          ta.setAttribute("readonly", "");
+          toast(done ? t("copied") : t("copyFail"));
+        };
+        try { navigator.clipboard.writeText(ta.value).then(() => toast(t("copied")), manual); } catch (e) { manual(); }
+        return;
+      }
+      case "download-code": return downloadBackup();
+      case "restore": return restoreSheet();
+      case "restore-yes": return restoreFrom(document.getElementById("code").value);
+      case "reset-yes":
+        {
+          const keep = { lang: state.lang, seenLessons: lessons.length };
+          for (const k of Object.keys(state)) delete state[k];
+          Object.assign(state, defaults(), keep);
+          save();
+          go("");
+        }
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.matches && e.target.matches("[data-setlang]")) return setLang(e.target.value);
+    const k = e.target.dataset && e.target.dataset.setting;
+    if (!k) return;
+    state[k] = e.target.checked;
+    save();
+    if (k === "unlockAll") toast(state[k] ? t("unlocked") : t("lockedOrder"));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { hideHint(); if (document.querySelector(".sheet-wrap:not(.modal)")) hideSheet(); return; }
+    if (!S || document.querySelector(".sheet-wrap")) return;
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    // Enter sobre otro botón (opción, ficha, salir…) hace lo de ese botón.
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("button, a, [tabindex]") && e.target.id !== "check") return;
+    if (e.key === "Enter") { e.preventDefault(); onCheck(); return; }
+    if (!S.answered && S.ctrl && S.ctrl.key) S.ctrl.key(e.key);
+  });
+
+  window.addEventListener("hashchange", onUrlChange);
+  window.addEventListener("resize", () => { if (app.querySelector(".home")) drawTrails(); });
+  window.addEventListener("popstate", onUrlChange);
+  window.addEventListener("scroll", hideHint, { passive: true });
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !document.documentElement.dataset.single) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  // Solo para pruebas automáticas (?debug en la URL).
+  if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
+    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, lessons, items, state };
+  }
+
+  view = hashView();
+  if (view === "sesion") view = "";
+  route();
+})();

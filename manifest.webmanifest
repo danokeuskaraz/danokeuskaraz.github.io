@@ -1,0 +1,19 @@
+{
+  "name": "Danok · Euskara danontzat",
+  "short_name": "Danok",
+  "description": "Aprende euskera poco a poco: lecciones cortas, gratis y para todos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6EF",
+  "theme_color": "#C2541F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
