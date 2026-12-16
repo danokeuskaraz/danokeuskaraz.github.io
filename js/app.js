@@ -993,7 +993,25 @@
     e.preventDefault(); installEvent = e;
     if (view === "" && !app.querySelector(".install")) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
   });
-  window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); });
+  window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); count("instalada", true); });
+
+  /* ───────────────────────── Contador anónimo (GoatCounter) ───────────────────────── */
+  // Sin cookies ni datos personales: solo cuántas visitas, instalaciones (Android/ordenador;
+  // iPhone no avisa) y aperturas de la app instalada (una por día y dispositivo, iPhone incluido).
+  // Solo en la web pública, nunca en local, en el artefacto ni en pruebas.
+  function count(path, event) {
+    if (location.hostname !== "danokeuskaraz.github.io" || /[?&]debug\b/.test(location.search)) return;
+    try {
+      const q = new URLSearchParams({ p: path, t: event ? path : document.title, e: event ? "true" : "false",
+        s: `${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd: Math.random().toString(36).slice(2) });
+      new Image().src = `https://danok.goatcounter.com/count?${q}`;
+    } catch (e) { /* sin contador no pasa nada */ }
+  }
+  count("/", false);
+  if (isStandalone()) {
+    const day = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem("danok:opened-day") !== day) { localStorage.setItem("danok:opened-day", day); count("abierta-instalada", true); } } catch (e) { /* */ }
+  }
   const canOfferInstall = () => !SINGLE && !isStandalone() && !!(installEvent || isIos || inApp);
   const installHow = () => installEvent ? t("installText")
     : inApp ? t("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
