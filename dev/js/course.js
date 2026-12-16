@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.17d",
+  version: "2026.12.17e",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -2738,14 +2738,14 @@ Si lo que hay que hacer es plural, *ditut*: *ontziak garbitu behar **ditut*** (t
           fact: "Las sociedades gastronómicas (*txokoak*) son clubes donde los socios cocinan y comen juntos. La más antigua de Donostia es de 1870.",
           words: [
             ["sukaldea", "cocina|la cocina"],
-            ["kozinatu", "cocinar|guisar"],
+            ["sukaldatu", "cocinar"],
             ["janaria prestatu", "preparar la comida|hacer la comida"],
             ["hozkailua", "nevera|frigorífico|la nevera"],
             ["labea", "horno|el horno"],
             ["zartagina", "sartén|la sartén"]
           ],
           sentences: [
-            ["Gaur nik kozinatuko dut.", "Hoy cocinaré yo.|Hoy voy a cocinar yo."],
+            ["Gaur nik sukaldatuko dut.", "Hoy cocinaré yo.|Hoy voy a cocinar yo."],
             ["Esnea hozkailuan dago.", "La leche está en la nevera.|La leche está en el frigorífico."],
             ["Oilaskoa labean dago.", "El pollo está en el horno."],
             ["Janaria prestatu behar dugu.", "Tenemos que preparar la comida.|Tenemos que hacer la comida."],
@@ -3052,7 +3052,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
         },
         {
           id: "u28l3", title: "Sare sozialak", es: "Redes sociales",
-          fact: "*Sare* es «red»: la de pescar, la de internet y la de las redes sociales.",
+          fact: "Danok también está en las redes: búscanos como *danok.euskaraz* y comparte lo que aprendes.",
           words: [
             ["sare sozialak", "redes sociales|las redes sociales"],
             ["jarraitu", "seguir"],
@@ -3062,7 +3062,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["atsegin dut", "me gusta", "en redes"]
           ],
           sentences: [
-            ["Sare sozialak erabiltzen dituzu?", "¿Usas redes sociales?|¿Utilizas las redes sociales?"],
+            ["Danok sare sozialetan jarraitzen duzu?", "¿Sigues a Danok en las redes sociales?"],
             ["Bideo hau partekatuko dut.", "Compartiré este vídeo.|Voy a compartir este vídeo."],
             ["Iruzkin polita idatzi duzu.", "Has escrito un comentario bonito."],
             ["Argazki hau asko gustatzen zait.", "Esta foto me gusta mucho."],
@@ -3747,7 +3747,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Bakailaoa pil-pilean egiten da.", "El bacalao se hace al pil-pil."],
-            ["Txipiroiak beren tintan.", "Chipirones en su tinta."],
+            ["Txipiroiak bere tintan.", "Chipirones en su tinta."],
             ["Tolosako babarrunak oso famatuak dira.", "Las alubias de Tolosa son muy famosas."],
             ["Gaur marmitakoa egingo dut.", "Hoy haré marmitako.|Hoy voy a hacer marmitako."],
             ["Gernikako piperrak frijituta.", "Pimientos de Gernika fritos."]
@@ -3905,7 +3905,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
         points: [
           ["Behin batean…", "Érase una vez…"],
           ["Mari Anbotoko kobazuloan bizi zen.", "*Bizi zen*: vivía."],
-          ["Laminek urrezko orrazia zuten.", "*Zuten*: tenían. *Urrezko*: de oro."],
+          ["Lamiek urrezko orrazia zuten.", "*Zuten*: tenían. *Urrezko*: de oro."],
           ["Mari ekaitzekin etortzen omen da.", "*Omen*: dicen que, al parecer."],
           ["Eguzki-lorea atean jartzen da.", "La flor del sol protege la casa."]
         ],
@@ -3933,11 +3933,11 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ]
         },
         {
-          id: "u37l2", title: "Basajauna eta laminak", es: "Basajaun y las lamias",
-          fact: "Las *laminak* (lamias) tienen patas de pato o de cabra y se peinan junto a los ríos con un peine de oro. ¡Ay de quien se lo robe!",
+          id: "u37l2", title: "Basajauna eta lamiak", es: "Basajaun y las lamias",
+          fact: "Las *lamiak* tienen patas de pato o de cabra y se peinan junto a los ríos con un peine de oro. ¡Ay de quien se lo robe!",
           words: [
             ["basajauna", "basajaun|señor del bosque"],
-            ["lamina", "lamia|la lamia|lamina"],
+            ["lamia", "lamia|la lamia"],
             ["orrazia", "peine|el peine"],
             ["urrezkoa", "de oro"],
             ["artzaina", "pastor|pastora"],
@@ -3946,9 +3946,9 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Basajauna basoko jauna da.", "Basajaun es el señor del bosque."],
             ["Basajaunak artzainak babesten zituen.", "Basajaun protegía a los pastores."],
-            ["Laminak ibaiaren ondoan bizi ziren.", "Las lamias vivían junto al río."],
-            ["Laminek urrezko orrazia zuten.", "Las lamias tenían un peine de oro."],
-            ["Ez ukitu laminaren orrazia!", "¡No toques el peine de la lamia!"]
+            ["Lamiak ibaiaren ondoan bizi ziren.", "Las lamias vivían junto al río."],
+            ["Lamiek urrezko orrazia zuten.", "Las lamias tenían un peine de oro."],
+            ["Ez ukitu lamiaren orrazia!", "¡No toques el peine de la lamia!"]
           ]
         },
         {
@@ -4037,7 +4037,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "La *txalaparta* se toca entre dos personas con palos sobre tablas de madera: un ritmo que dialoga, de un lado a otro.",
           words: [
             ["txalaparta", "txalaparta|la txalaparta"],
-            ["trikitia", "trikiti|trikitixa|acordeón diatónico"],
+            ["trikitixa", "trikitixa|trikiti|acordeón diatónico"],
             ["txistua", "txistu|el txistu"],
             ["alboka", "alboka|la alboka"],
             ["panderoa", "pandero|pandereta|el pandero"],
@@ -4046,7 +4046,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           sentences: [
             ["Txalaparta bi lagunek jotzen dute.", "La txalaparta la tocan dos personas.|La txalaparta se toca entre dos."],
             ["Txistulariak txistua jotzen du.", "El txistulari toca el txistu."],
-            ["Trikitia eta panderoa beti elkarrekin.", "La trikitixa y el pandero, siempre juntos."],
+            ["Trikitixa eta panderoa beti elkarrekin.", "La trikitixa y el pandero, siempre juntos."],
             ["Albokak soinu berezia du.", "La alboka tiene un sonido especial."],
             ["Zer musika tresna jotzen duzu?", "¿Qué instrumento tocas?"]
           ]
@@ -4104,7 +4104,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
       recap: {
         points: [
           ["Zahar hitz, zuhur hitz.", "Refrán: lo que dicen los mayores es sabio."],
-          ["Nolako egurra, halako ezpala.", "De tal palo, tal astilla."],
+          ["Nolako egurra, halako sua.", "Según la leña, así el fuego: de tal palo, tal astilla."],
           ["Abesti hau buruz dakit.", "*Buruz*: de memoria."],
           ["Bihotzez eskertzen dizut.", "*Bihotzez*: de corazón."],
           ["Euskara, jalgi hadi plazara!", "Etxepare, 1545: ¡euskera, sal a la plaza!"]
@@ -4120,13 +4120,13 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["esaera", "refrán|dicho|el refrán"],
             ["zuhurra", "sabio|sabia|prudente"],
             ["egurra", "madera|la madera|leña"],
-            ["ezpala", "astilla|la astilla"],
+            ["sua", "fuego|el fuego"],
             ["nolako… halako", "tal… cual|de tal… tal"],
             ["bezala", "como"]
           ],
           sentences: [
             ["Zahar hitz, zuhur hitz.", "Palabra vieja, palabra sabia."],
-            ["Nolako egurra, halako ezpala.", "De tal palo, tal astilla.|Tal madera, tal astilla."],
+            ["Nolako egurra, halako sua.", "Según la leña, así el fuego.|Tal leña, tal fuego.|De tal palo, tal astilla."],
             ["Ama bezalakoa da.", "Es como su madre.|Es como la madre."],
             ["Esaera hau ez dut ezagutzen.", "No conozco este refrán.|No conozco este dicho."],
             ["Aitonak esaera asko daki.", "El abuelo sabe muchos refranes."]

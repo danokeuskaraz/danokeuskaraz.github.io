@@ -5233,6 +5233,10 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/nolako-egurra-halako-ezpala.mp3",
   "kind": "tts"
  },
+ "nolako-egurra-halako-sua": {
+  "src": "audio/tts/nolako-egurra-halako-sua.mp3",
+  "kind": "tts"
+ },
  "nolako-halako": {
   "src": "audio/tts/nolako-halako.mp3",
   "kind": "tts"

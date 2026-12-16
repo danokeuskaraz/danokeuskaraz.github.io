@@ -127,6 +127,7 @@
   <script src="js/course.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/street.js"></script>
+  <script src="js/esaerak.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
   <script>document.getElementById("logo").outerHTML = DanokArt.logo(28);</script>
@@ -144,8 +145,14 @@
       const slug = window.Danok.audioSlug(text);
       if (slug && !texts.some((t) => t.slug === slug)) texts.push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
     }
+    // Refranes de «Material extra».
+    const ESAERAK_UNIT = "r";
+    for (const e of window.DANOK_ESAERAK || []) {
+      const slug = window.Danok.audioSlug(e.eu);
+      if (slug && !texts.some((t) => t.slug === slug)) texts.push({ slug, text: e.eu, es: (e.eq && e.eq[0]) || e.sense[0], unit: ESAERAK_UNIT });
+    }
     const inUnit = (t, u) => u === "" || String(t.unit) === u;
-    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
+    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
     const $ = (id) => document.getElementById(id);
     // Frases que ya tienen voz humana publicada: se pueden regrabar, pero no cuentan como pendientes.
     const humanSrc = (slug) => { const a = (window.DANOK_AUDIO || {})[slug]; return a && a.kind === "human" ? a.src : ""; };
@@ -195,7 +202,8 @@
       $("list").innerHTML = view.map((t, i) => `<li data-i="${i}" class="${i === idx ? "cur" : ""}"><span class="dot ${recs[t.slug] ? "done" : humanSrc(t.slug) ? "human" : ""}">${recs[t.slug] ? "✓" : humanSrc(t.slug) ? "🗣️" : ""}</span><span class="t"><b>${esc(t.text)}</b><span>${esc(t.es)}${!recs[t.slug] && humanSrc(t.slug) ? " · ya tiene voz humana" : ""}</span></span></li>`).join("") || `<li>¡No queda nada aquí! 🎉</li>`;
     }
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("")
-      + (texts.some((t) => t.unit === STREET_UNIT) ? `<option value="${STREET_UNIT}">${unitName(STREET_UNIT)}</option>` : "");
+      + (texts.some((t) => t.unit === STREET_UNIT) ? `<option value="${STREET_UNIT}">${unitName(STREET_UNIT)}</option>` : "")
+      + (texts.some((t) => t.unit === ESAERAK_UNIT) ? `<option value="${ESAERAK_UNIT}">${unitName(ESAERAK_UNIT)}</option>` : "");
     // Cada unidad dice en el desplegable si ya está completa o cuántas le faltan,
     // para encontrar los huecos sin entrar una a una.
     function unitLabels() {
