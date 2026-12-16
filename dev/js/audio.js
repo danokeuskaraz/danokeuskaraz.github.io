@@ -1060,14 +1060,14 @@ window.DANOK_AUDIO = {
   "b": 17424
  },
  "bat-bi-hiru-lau-bost": {
-  "src": "audio/tts/bat-bi-hiru-lau-bost.mp3",
-  "kind": "tts",
-  "b": 23040
+  "src": "audio/human/bat-bi-hiru-lau-bost.mp3",
+  "kind": "human",
+  "b": 20829
  },
  "bat": {
-  "src": "audio/tts/bat.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/bat.mp3",
+  "kind": "human",
+  "b": 6717
  },
  "bateria": {
   "src": "audio/tts/bateria.mp3",
@@ -1120,9 +1120,9 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "bederatzi": {
-  "src": "audio/tts/bederatzi.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/bederatzi.mp3",
+  "kind": "human",
+  "b": 8301
  },
  "bederatzietan-lanean-nago": {
   "src": "audio/tts/bederatzietan-lanean-nago.mp3",
@@ -1362,9 +1362,9 @@ window.DANOK_AUDIO = {
   "b": 18000
  },
  "bi-kafe-mesedez": {
-  "src": "audio/tts/bi-kafe-mesedez.mp3",
-  "kind": "tts",
-  "b": 16848
+  "src": "audio/human/bi-kafe-mesedez.mp3",
+  "kind": "human",
+  "b": 10461
  },
  "bi-lagunentzako-mahaia-nahi-nuke": {
   "src": "audio/tts/bi-lagunentzako-mahaia-nahi-nuke.mp3",
@@ -1397,9 +1397,9 @@ window.DANOK_AUDIO = {
   "b": 17712
  },
  "bi": {
-  "src": "audio/tts/bi.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/bi.mp3",
+  "kind": "human",
+  "b": 5853
  },
  "bidaia-on": {
   "src": "audio/tts/bidaia-on.mp3",
@@ -1724,14 +1724,14 @@ window.DANOK_AUDIO = {
   "b": 14832
  },
  "bost-eta-bost-hamar-dira": {
-  "src": "audio/tts/bost-eta-bost-hamar-dira.mp3",
-  "kind": "tts",
-  "b": 16560
+  "src": "audio/human/bost-eta-bost-hamar-dira.mp3",
+  "kind": "human",
+  "b": 13197
  },
  "bost": {
-  "src": "audio/tts/bost.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/bost.mp3",
+  "kind": "human",
+  "b": 4989
  },
  "bostak-dira-ez-laurak-dira": {
   "src": "audio/tts/bostak-dira-ez-laurak-dira.mp3",
@@ -3856,34 +3856,34 @@ window.DANOK_AUDIO = {
   "b": 13392
  },
  "hamabi-ikasle-gara": {
-  "src": "audio/tts/hamabi-ikasle-gara.mp3",
-  "kind": "tts",
-  "b": 14112
+  "src": "audio/human/hamabi-ikasle-gara.mp3",
+  "kind": "human",
+  "b": 10317
  },
  "hamabi": {
-  "src": "audio/tts/hamabi.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamabi.mp3",
+  "kind": "human",
+  "b": 7005
  },
  "hamabost-lagun-dira": {
-  "src": "audio/tts/hamabost-lagun-dira.mp3",
-  "kind": "tts",
-  "b": 14112
+  "src": "audio/human/hamabost-lagun-dira.mp3",
+  "kind": "human",
+  "b": 10317
  },
  "hamabost": {
-  "src": "audio/tts/hamabost.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamabost.mp3",
+  "kind": "human",
+  "b": 7581
  },
  "hamahiru": {
-  "src": "audio/tts/hamahiru.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamahiru.mp3",
+  "kind": "human",
+  "b": 7005
  },
  "hamaika": {
-  "src": "audio/tts/hamaika.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamaika.mp3",
+  "kind": "human",
+  "b": 7437
  },
  "hamaiketan-ohera-joaten-naiz": {
   "src": "audio/tts/hamaiketan-ohera-joaten-naiz.mp3",
@@ -3896,14 +3896,14 @@ window.DANOK_AUDIO = {
   "b": 11376
  },
  "hamalau": {
-  "src": "audio/tts/hamalau.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamalau.mp3",
+  "kind": "human",
+  "b": 6285
  },
  "hamar-eta-hamar-hogei-dira": {
-  "src": "audio/tts/hamar-eta-hamar-hogei-dira.mp3",
-  "kind": "tts",
-  "b": 15696
+  "src": "audio/human/hamar-eta-hamar-hogei-dira.mp3",
+  "kind": "human",
+  "b": 12765
  },
  "hamar-euro-dira": {
   "src": "audio/tts/hamar-euro-dira.mp3",
@@ -3911,14 +3911,14 @@ window.DANOK_AUDIO = {
   "b": 12816
  },
  "hamar-lagun-dira": {
-  "src": "audio/tts/hamar-lagun-dira.mp3",
-  "kind": "tts",
-  "b": 12528
+  "src": "audio/human/hamar-lagun-dira.mp3",
+  "kind": "human",
+  "b": 10173
  },
  "hamar": {
-  "src": "audio/tts/hamar.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamar.mp3",
+  "kind": "human",
+  "b": 6573
  },
  "hamarretan-bilera-dut": {
   "src": "audio/tts/hamarretan-bilera-dut.mp3",
@@ -3936,14 +3936,14 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "hamasei": {
-  "src": "audio/tts/hamasei.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamasei.mp3",
+  "kind": "human",
+  "b": 7149
  },
  "hamazazpi": {
-  "src": "audio/tts/hamazazpi.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hamazazpi.mp3",
+  "kind": "human",
+  "b": 7869
  },
  "han": {
   "src": "audio/tts/han.mp3",
@@ -4201,24 +4201,24 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "hemeretzi-urte-dituzu": {
-  "src": "audio/tts/hemeretzi-urte-dituzu.mp3",
-  "kind": "tts",
-  "b": 15552
+  "src": "audio/human/hemeretzi-urte-dituzu.mp3",
+  "kind": "human",
+  "b": 11613
  },
  "hemeretzi": {
-  "src": "audio/tts/hemeretzi.mp3",
-  "kind": "tts",
-  "b": 11664
+  "src": "audio/human/hemeretzi.mp3",
+  "kind": "human",
+  "b": 7869
  },
  "hemezortzi-urte-ditut": {
-  "src": "audio/tts/hemezortzi-urte-ditut.mp3",
-  "kind": "tts",
-  "b": 16272
+  "src": "audio/human/hemezortzi-urte-ditut.mp3",
+  "kind": "human",
+  "b": 10893
  },
  "hemezortzi": {
-  "src": "audio/tts/hemezortzi.mp3",
-  "kind": "tts",
-  "b": 11664
+  "src": "audio/human/hemezortzi.mp3",
+  "kind": "human",
+  "b": 8445
  },
  "herensugea": {
   "src": "audio/tts/herensugea.mp3",
@@ -4311,9 +4311,9 @@ window.DANOK_AUDIO = {
   "b": 18000
  },
  "hiru-lagun-gara": {
-  "src": "audio/tts/hiru-lagun-gara.mp3",
-  "kind": "tts",
-  "b": 12816
+  "src": "audio/human/hiru-lagun-gara.mp3",
+  "kind": "human",
+  "b": 9021
  },
  "hiru-orduko-ibilaldia-da": {
   "src": "audio/tts/hiru-orduko-ibilaldia-da.mp3",
@@ -4321,9 +4321,9 @@ window.DANOK_AUDIO = {
   "b": 16704
  },
  "hiru": {
-  "src": "audio/tts/hiru.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hiru.mp3",
+  "kind": "human",
+  "b": 6429
  },
  "hirurak-dira": {
   "src": "audio/tts/hirurak-dira.mp3",
@@ -4382,14 +4382,14 @@ window.DANOK_AUDIO = {
   "b": 14832
  },
  "hogei-urte-ditut": {
-  "src": "audio/tts/hogei-urte-ditut.mp3",
-  "kind": "tts",
-  "b": 14832
+  "src": "audio/human/hogei-urte-ditut.mp3",
+  "kind": "human",
+  "b": 9309
  },
  "hogei": {
-  "src": "audio/tts/hogei.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/hogei.mp3",
+  "kind": "human",
+  "b": 6573
  },
  "hogeita-bi-tantora-jokatzen-da": {
   "src": "audio/tts/hogeita-bi-tantora-jokatzen-da.mp3",
@@ -5214,9 +5214,9 @@ window.DANOK_AUDIO = {
   "b": 14688
  },
  "kafe-bat-mesedez": {
-  "src": "audio/tts/kafe-bat-mesedez.mp3",
-  "kind": "tts",
-  "b": 15552
+  "src": "audio/human/kafe-bat-mesedez.mp3",
+  "kind": "human",
+  "b": 10029
  },
  "kafea-ez-zait-gustatzen": {
   "src": "audio/tts/kafea-ez-zait-gustatzen.mp3",
@@ -5229,9 +5229,9 @@ window.DANOK_AUDIO = {
   "b": 13104
  },
  "kafea": {
-  "src": "audio/tts/kafea.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/kafea.mp3",
+  "kind": "human",
+  "b": 6285
  },
  "kafesnea": {
   "src": "audio/tts/kafesnea.mp3",
@@ -5753,9 +5753,9 @@ window.DANOK_AUDIO = {
   "b": 12672
  },
  "lau-ikasle-dira": {
-  "src": "audio/tts/lau-ikasle-dira.mp3",
-  "kind": "tts",
-  "b": 13392
+  "src": "audio/human/lau-ikasle-dira.mp3",
+  "kind": "human",
+  "b": 9885
  },
  "lau-ohe-libre-daude": {
   "src": "audio/tts/lau-ohe-libre-daude.mp3",
@@ -5763,9 +5763,9 @@ window.DANOK_AUDIO = {
   "b": 15408
  },
  "lau": {
-  "src": "audio/tts/lau.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/lau.mp3",
+  "kind": "human",
+  "b": 6285
  },
  "laurak": {
   "src": "audio/tts/laurak.mp3",
@@ -7532,19 +7532,19 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "sei-eta-sei-hamabi-dira": {
-  "src": "audio/tts/sei-eta-sei-hamabi-dira.mp3",
-  "kind": "tts",
-  "b": 16848
+  "src": "audio/human/sei-eta-sei-hamabi-dira.mp3",
+  "kind": "human",
+  "b": 13053
  },
  "sei-zazpi-zortzi-bederatzi-hamar": {
-  "src": "audio/tts/sei-zazpi-zortzi-bederatzi-hamar.mp3",
-  "kind": "tts",
-  "b": 26640
+  "src": "audio/human/sei-zazpi-zortzi-bederatzi-hamar.mp3",
+  "kind": "human",
+  "b": 20829
  },
  "sei": {
-  "src": "audio/tts/sei.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/sei.mp3",
+  "kind": "human",
+  "b": 6141
  },
  "seiak-eta-erdiak-dira": {
   "src": "audio/tts/seiak-eta-erdiak-dira.mp3",
@@ -8229,9 +8229,9 @@ window.DANOK_AUDIO = {
   "b": 13392
  },
  "urte": {
-  "src": "audio/tts/urte.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/urte.mp3",
+  "kind": "human",
+  "b": 6573
  },
  "urtebetetzea": {
   "src": "audio/tts/urtebetetzea.mp3",
@@ -8366,19 +8366,19 @@ window.DANOK_AUDIO = {
   "b": 11664
  },
  "zazpi-eta-zazpi-hamalau-dira": {
-  "src": "audio/tts/zazpi-eta-zazpi-hamalau-dira.mp3",
-  "kind": "tts",
-  "b": 18144
+  "src": "audio/human/zazpi-eta-zazpi-hamalau-dira.mp3",
+  "kind": "human",
+  "b": 13773
  },
  "zazpi-kafe-mesedez": {
-  "src": "audio/tts/zazpi-kafe-mesedez.mp3",
-  "kind": "tts",
-  "b": 17712
+  "src": "audio/human/zazpi-kafe-mesedez.mp3",
+  "kind": "human",
+  "b": 12189
  },
  "zazpi": {
-  "src": "audio/tts/zazpi.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/zazpi.mp3",
+  "kind": "human",
+  "b": 6717
  },
  "zazpiak": {
   "src": "audio/tts/zazpiak.mp3",
@@ -8489,19 +8489,19 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "zenbat-ikasle-zarete": {
-  "src": "audio/tts/zenbat-ikasle-zarete.mp3",
-  "kind": "tts",
-  "b": 15984
+  "src": "audio/human/zenbat-ikasle-zarete.mp3",
+  "kind": "human",
+  "b": 11469
  },
  "zenbat-urte-dituzu": {
-  "src": "audio/tts/zenbat-urte-dituzu.mp3",
-  "kind": "tts",
-  "b": 15264
+  "src": "audio/human/zenbat-urte-dituzu.mp3",
+  "kind": "human",
+  "b": 10605
  },
  "zenbat": {
-  "src": "audio/tts/zenbat.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/zenbat.mp3",
+  "kind": "human",
+  "b": 6285
  },
  "zer-dago-postrerako": {
   "src": "audio/tts/zer-dago-postrerako.mp3",
@@ -8722,9 +8722,9 @@ window.DANOK_AUDIO = {
   "b": 11376
  },
  "zortzi-ikasle-gara": {
-  "src": "audio/tts/zortzi-ikasle-gara.mp3",
-  "kind": "tts",
-  "b": 14112
+  "src": "audio/human/zortzi-ikasle-gara.mp3",
+  "kind": "human",
+  "b": 11325
  },
  "zortzi-ordu-lo-egiten-dut": {
   "src": "audio/tts/zortzi-ordu-lo-egiten-dut.mp3",
@@ -8732,9 +8732,9 @@ window.DANOK_AUDIO = {
   "b": 16848
  },
  "zortzi": {
-  "src": "audio/tts/zortzi.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/zortzi.mp3",
+  "kind": "human",
+  "b": 7149
  },
  "zortziak-laurden-gutxi-dira": {
   "src": "audio/tts/zortziak-laurden-gutxi-dira.mp3",
