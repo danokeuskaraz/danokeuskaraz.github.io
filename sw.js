@@ -1,7 +1,10 @@
 /* Service worker: permite usar Danok sin conexión.
  * Estrategia: red primero para que el contenido nuevo llegue enseguida;
  * si no hay red, se usa la copia guardada. */
-const CACHE = "danok-v48";
+const CACHE = "danok-v49";
+/* Audios sin conexión: caché aparte que no se borra al actualizar ("danok:audio";
+   en la web de pruebas, "danok-dev:audio"). La llena la app (Perfil → Audios sin conexión). */
+const AUDIO_CACHE = CACHE.replace(/-v\d+$/, ":audio");
 const CORE = ["./", "index.html", "css/app.css", "js/course.js", "js/i18n.js", "js/lang/en.js", "js/lang/fr.js", "js/lang/it.js", "js/lang/de.js", "js/lang/ar.js", "js/shared.js", "js/art.js", "js/audio.js", "js/street.js", "js/esaerak.js", "js/app.js", "icon.svg", "icons/apple-touch-icon.png", "icons/icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -21,6 +24,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== location.origin) return;
   // La web de pruebas (/dev/) tiene su propio service worker: la de producción no la toca.
   if (url.pathname.startsWith("/dev/") && !location.pathname.startsWith("/dev/")) return;
+  // Audios descargados para usar sin conexión: se sirven desde su caché si están.
+  if (/\/audio\/(human|tts)\//.test(url.pathname)) { e.respondWith(audio(req)); return; }
   e.respondWith(
     // "no-cache": pregunta siempre al servidor (con ETag, barato) en vez de usar la caché HTTP de 10 min.
     fetch(req, { cache: "no-cache" }).then((res) => {
@@ -34,3 +39,27 @@ self.addEventListener("fetch", (e) => {
       r || (req.mode === "navigate" ? caches.match("index.html") : Response.error())))
   );
 });
+
+/* Un audio: de la caché si se descargó; si no, de la red como siempre (sin guardarlo aquí:
+   lo guarda la app, que sabe si la persona quiere ir descargándolos). Las etiquetas <audio>
+   piden trozos (Range): desde la caché se responde con el trozo pedido (206). */
+async function audio(req) {
+  let hit = null;
+  try { hit = await (await caches.open(AUDIO_CACHE)).match(req.url); } catch (e) { /* */ }
+  if (!hit) return fetch(req).catch(() => caches.open(CACHE).then((c) => c.match(req.url)).then((r) => r || Response.error()));
+  const range = req.headers.get("range");
+  if (!range) return hit;
+  const buf = await hit.arrayBuffer();
+  const size = buf.byteLength;
+  const type = hit.headers.get("content-type") || "audio/mpeg";
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!m || (m[1] === "" && m[2] === "")) return new Response(buf, { status: 200, headers: { "Content-Type": type, "Accept-Ranges": "bytes" } });
+  let start, end;
+  if (m[1] === "") { start = Math.max(0, size - +m[2]); end = size - 1; }
+  else { start = +m[1]; end = m[2] === "" ? size - 1 : Math.min(+m[2], size - 1); }
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) }
+  });
+}
