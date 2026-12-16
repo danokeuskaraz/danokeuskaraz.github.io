@@ -637,3 +637,5 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .s-shop { background: #fdf6e3; color: #3f2a14; border: 2px solid #3f2a14; font-family: Georgia, serif; }
 .s-sale { background: #dc2626; color: #fff; transform: rotate(-3deg); }
 .sign.sm.s-sale { transform: none; }
+.sign-ic.svg { display: inline-flex; }
+.sign-ic.svg svg:not(.art) { width: 1.6em; height: 1.6em; display: block; }

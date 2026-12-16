@@ -499,7 +499,13 @@
   }
 
   /* ── Kaleko euskara: carteles de la calle ── */
-  const signHtml = (sg, small) => `<div class="sign s-${sg.k}${small ? " sm" : ""}" lang="eu">${sg.i ? `<span class="sign-ic" aria-hidden="true">${esc(sg.i)}</span>` : ""}<span class="sign-tx">${esc(sg.eu)}</span></div>`;
+  // Pictogramas propios para lo que no tiene emoji: una persona empujando o tirando de la puerta.
+  const SIGN_SVG = {
+    bultza: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M27 3v26"/><path d="M14.5 11.5 10 19l-4 9M10 19l5 4 1 5M13.5 13l7 1.5 5-1M13 15.5l7 3 5-.5"/></g><circle cx="17" cy="7" r="3" fill="currentColor"/></svg>',
+    tira: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M27 3v26M25 13h3"/><path d="M10 12l4 8 3 8M14 20l-6 3-1 5M11 13.5l14 0M11 15.5l14-1.5"/></g><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>'
+  };
+  const signIcon = (sg) => SIGN_SVG[sg.id] ? `<span class="sign-ic svg" aria-hidden="true">${SIGN_SVG[sg.id]}</span>` : sg.i ? `<span class="sign-ic" aria-hidden="true">${esc(sg.i)}</span>` : "";
+  const signHtml = (sg, small) => `<div class="sign s-${sg.k}${small ? " sm" : ""}" lang="eu">${signIcon(sg)}<span class="sign-tx">${esc(sg.eu)}</span></div>`;
   const signItem = (sg) => ({ key: "st:" + sg.id, eu: [sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase()], es: [sg.t[LANG] || sg.t.es], lesson: null, sign: sg });
   function streetExercises() {
     if (!STREET.length) return null;
