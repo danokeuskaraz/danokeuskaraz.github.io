@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.16n",
+  version: "2026.12.16p",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -190,7 +190,7 @@ window.COURSE = {
         },
         {
           id: "u1l3", title: "Zer moduz?", es: "¿Qué tal?",
-          fact: "*Euskaldun* significa literalmente «el que tiene euskera» (*euskara* + *-dun*, «que tiene»). En euskera, lo que te hace vasco es hablar la lengua.",
+          fact: "*Euskaldun* significa literalmente «el que tiene euskera» (*euskara* + *-dun*, «que tiene»). En euskera, lo que te hace vasco es hablar la lengua. Como dice la conocida canción de Oskorri: *euskara da euskaldun egiten gaituena*.",
           words: [
             ["zer moduz?", "¿qué tal?|¿cómo estás?"],
             ["ondo", "bien"],

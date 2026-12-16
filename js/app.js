@@ -57,8 +57,14 @@
    * cambiar ni reutilizar un id. Lo que deje de existir se conserva sin usar.
    */
   const SCHEMA = 2;
+  /* Repaso espaciado: cada elemento está en una «caja»; acertar lo sube y lo espacia más
+     (días hasta el próximo repaso), fallar lo devuelve a la caja 1 (mañana). */
+  const SRS_DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
+  /* Novedades en pruebas: solo activas en la web de pruebas (/dev/), en local o con ?beta.
+     En producción se siguen guardando sus datos para que estén listos al activarlas. */
+  const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const defaults = () => ({
-    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, recapSeen: {}, seenLessons: 0,
+    v: SCHEMA, done: {}, xp: 0, streak: 0, lastDay: null, mistakes: {}, history: {}, seen: {}, srs: {}, recapSeen: {}, seenLessons: 0,
     unlockAll: false, sound: true, autoplay: true
   });
   const state = (() => {
@@ -84,6 +90,7 @@
     for (const [k, n] of Object.entries(obj(r.history))) if (day(k) && num(n)) s.history[k] = num(n);
     for (const [k, d] of Object.entries(obj(r.seen))) if (key(k) && day(d)) s.seen[k] = d;
     for (const [k, v] of Object.entries(obj(r.recapSeen))) if (key(k) && v === true) s.recapSeen[k] = true;
+    for (const [k, v] of Object.entries(obj(r.srs))) { const o = obj(v); if (key(k) && day(o.due)) s.srs[k] = { b: Math.min(SRS_DAYS.length - 1, num(o.b)), due: o.due }; }
     s.xp = num(r.xp); s.streak = num(r.streak); s.lastDay = day(r.lastDay);
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
@@ -406,6 +413,27 @@
     ].filter(Boolean);
   }
 
+  const addDays = (from, n) => { const d = new Date(from + "T12:00:00"); d.setDate(d.getDate() + n); return dayStr(d); };
+  /** Estado de repaso de un elemento. Lo aprendido antes del repaso espaciado
+      cuenta como caja 1, pendiente desde el día siguiente a su lección. */
+  function srsOf(i) {
+    const r = state.srs[i.key];
+    if (r) return r;
+    const last = (state.done[i.lesson.id] || {}).last;
+    return { b: 1, due: last ? addDays(last, 1) : dayStr() };
+  }
+  const isDue = (i) => BETA && isDone(i.lesson) && srsOf(i).due <= dayStr();
+  const dueItems = () => items.filter(isDue).sort((a, b) => srsOf(a).due.localeCompare(srsOf(b).due) || srsOf(a).b - srsOf(b).b);
+  function srsAnswer(key, ok) {
+    const i = ITEM.get(key);
+    if (!i) return;
+    const today = dayStr(), cur = srsOf(i);
+    // Acertar antes de tiempo (p. ej. en una lección) no adelanta la caja.
+    if (ok && cur.due > today) return;
+    const b = ok ? Math.min(SRS_DAYS.length - 1, cur.b + 1) : 1;
+    state.srs[key] = { b, due: addDays(today, SRS_DAYS[b]) };
+  }
+
   /** Días desde la última vez que se vio un elemento (o se hizo su lección). */
   function staleDays(i) {
     const last = [state.seen[i.key], (state.done[i.lesson.id] || {}).last].filter(Boolean).sort().pop();
@@ -421,7 +449,7 @@
     const old = items.filter((i) => i.lesson !== lesson && isDone(i.lesson) && i.lesson.index < lesson.index + 4);
     if (!old.length) return [];
     const n = old.length < 6 ? 1 : 2;
-    const weight = (i) => (1 + 4 * Math.min(3, state.mistakes[i.key] || 0) + Math.min(14, staleDays(i)) / 2) * (0.5 + Math.random());
+    const weight = (i) => (1 + 4 * Math.min(3, state.mistakes[i.key] || 0) + Math.min(14, staleDays(i)) / 2 + (isDue(i) ? 8 : 0)) * (0.5 + Math.random());
     const chosen = old.map((i) => ({ i, w: weight(i) })).sort((a, b) => b.w - a.w).slice(0, n).map((x) => x.i);
     const known = items.filter((i) => isDone(i.lesson) || i.lesson === lesson);
     const words = known.filter((i) => i.kind === "word");
@@ -436,10 +464,12 @@
     const doneItems = items.filter((i) => isDone(i.lesson));
     if (!doneItems.length) return null;
     const wordPool = doneItems.filter((i) => i.kind === "word");
-    // Selección ponderada: lo que más se falla aparece más.
-    const bag = doneItems.map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) }));
-    bag.sort((a, b) => b.w - a.w);
-    return bag.slice(0, 10).map(({ i }) => exForItem(i, wordPool, doneItems)).filter(Boolean);
+    // Primero lo que toca repasar hoy (lo más atrasado antes); si falta, lo que más se falla.
+    const due = dueItems().slice(0, 10);
+    const rest = doneItems.filter((i) => !due.includes(i)).map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) }));
+    rest.sort((a, b) => b.w - a.w);
+    const chosen = shuffle(due.concat(rest.slice(0, Math.max(0, 10 - due.length)).map((x) => x.i)));
+    return chosen.map((i) => exForItem(i, wordPool, doneItems)).filter(Boolean);
   }
 
   /** Vuelve a generar un ejercicio fallado (fichas barajadas de nuevo). */
@@ -551,7 +581,7 @@
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
       S.solved++;
       if (!ex.failed) S.firstTry++;
-      if (key && (S.kind === "practice" || ex.review)) state.seen[key] = dayStr();
+      if (key && (S.kind === "practice" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
       if (key && (S.kind === "practice" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
         if (!state.mistakes[key]) delete state.mistakes[key];
@@ -569,6 +599,7 @@
       document.querySelector(".hearts b").textContent = S.hearts;
       document.querySelector(".hearts").classList.add("hit");
       if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
+      if (key && isDone(ex.item.lesson)) srsAnswer(key, false);
       save();
       const again = regenerate(ex);
       again.failed = true;
@@ -636,6 +667,8 @@
     state.history[day] = (state.history[day] || 0) + xp;
     const firstTime = s.kind === "lesson" && !state.done[s.lesson.id];
     if (s.kind === "lesson") {
+      // Lo nuevo de la lección entra en el repaso espaciado: primer repaso, mañana.
+      for (const i of items) if (i.lesson === s.lesson && !state.srs[i.key]) state.srs[i.key] = { b: 1, due: addDays(day, 1) };
       const prev = state.done[s.lesson.id] || { count: 0, best: 0 };
       state.done[s.lesson.id] = { count: prev.count + 1, best: Math.max(prev.best, acc), last: day };
     }
@@ -977,7 +1010,8 @@
   }
 
   function nav(active) {
-    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span></button>`;
+    const due = dueItems().length;
+    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}</button>`;
     return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
@@ -1331,6 +1365,7 @@
   function renderReview() {
     const learned = learnedWords();
     const pending = Object.keys(state.mistakes).filter((k) => state.mistakes[k] > 0).length;
+    const due = dueItems().length;
     const recapUnits = COURSE.units.filter((u) => u.recap && unitDone(u));
     app.innerHTML = `
       <div class="screen">
@@ -1339,6 +1374,7 @@
           <div class="card hero">
             <h2>${esc(UI.review)}</h2>
             <p>${t("reviewText")}</p>
+            ${learned.length && BETA ? `<p class="due-line ${due ? "" : "ok"}">${due ? `🔁 ${due === 1 ? t("dueToday1") : t("dueToday", { n: `<b>${due}</b>` })}` : `✨ ${t("dueNone")}`}</p>` : ""}
             ${pending ? `<p class="small">${pending === 1 ? t("toReinforce1") : t("toReinforce", { n: `<b>${pending}</b>` })}</p>` : ""}
             <button class="btn primary big" data-act="practice" ${learned.length ? "" : "disabled"}>${t("startReview")} <span class="pill">+8 XP</span></button>
             ${learned.length ? "" : `<p class="small muted">${t("reviewLocked")}</p>`}
@@ -1702,7 +1738,7 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state };
+    window.__danok = { renderSession, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, lessons, items, state, srsOf, dueItems, srsAnswer };
   }
 
   view = hashView();
