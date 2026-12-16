@@ -121,6 +121,12 @@
     .rev-list li { cursor: default; gap: 6px; }
     .rev-list li.playing { background: var(--primary-soft); box-shadow: inset 4px 0 0 var(--primary); }
     .rev-list .mini { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--bg); font-size: 1rem; display: grid; place-items: center; }
+    .where { margin: 4px 0 14px; padding: 14px; border-radius: 16px; background: var(--ok-soft); }
+    .where h3 { margin: 0 0 8px; font-size: .98rem; }
+    .where ol { margin: 0; padding: 0; list-style: none; counter-reset: w; display: grid; gap: 10px; }
+    .where li { counter-increment: w; display: grid; grid-template-columns: 26px 1fr; gap: 6px 10px; align-items: start; font-size: .9rem; }
+    .where li::before { content: counter(w); width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 900; font-size: .8rem; display: grid; place-items: center; }
+    .where .join { grid-column: 2; justify-self: start; text-decoration: none; background: var(--ok); border-color: var(--ok); color: #fff; padding: 8px 14px; font-size: .9rem; }
     .rev-hint { font-size: .9rem; margin-top: 10px; }
     .rev-hint:empty { display: none; }
   </style>
@@ -151,7 +157,7 @@
           <div class="tip"><i>📱</i><b>El móvil basta</b><span>A un palmo de la boca</span></div>
           <div class="tip"><i>💾</i><b>Se guarda solo</b><span>Sigue otro día</span></div>
         </div>
-        <p class="how">Pulsa el botón rojo, di la frase y vuelve a pulsarlo: pasa sola a la siguiente. No hace falta grabarlo todo. Al terminar, pulsa <b>Enviar</b> y mándalo al grupo de WhatsApp <a id="group" target="_blank" rel="noopener" href="#">🎙️ Audioak</a>.</p>
+        <p class="how">Pulsa el botón rojo, di la frase y vuelve a pulsarlo: pasa sola a la siguiente. No hace falta grabarlo todo. Al terminar, pulsa <b>Enviar</b> y mándalo al grupo de WhatsApp <a id="group" target="_blank" rel="noopener" href="#">🎙️ Audioak</a> (si no estás, entra con ese enlace).</p>
       </div>
       <div class="card">
         <label class="field">Unidad
@@ -185,6 +191,15 @@
       <p class="muted-s">Así compruebas que ninguna está cortada, con ruido o con otra frase. Puedes borrar o regrabar las que no te convenzan.</p>
       <div class="tools"><button class="btn" id="playAll">▶ Escuchar todas seguidas</button></div>
       <ul class="list rev-list" id="revList"></ul>
+      <div class="where">
+        <h3>¿A dónde se envía?</h3>
+        <ol>
+          <li><span><b>Entra en el grupo de WhatsApp 🎙️ Audioak.</b> Si ya estás dentro, sáltate este paso.</span>
+            <a class="btn join" id="joinGroup" target="_blank" rel="noopener" href="#">Unirme al grupo</a></li>
+          <li><span>Pulsa <b>Enviar ahora</b>: se abrirá el menú de compartir del móvil.</span></li>
+          <li><span>Elige <b>WhatsApp</b> y luego el grupo <b>🎙️ Audioak</b>.</span></li>
+        </ol>
+      </div>
       <div class="tools"><button class="btn primary" id="sendNow">Enviar ahora</button><button class="btn" id="revBack">Volver</button></div>
       <div class="rev-hint" id="revHint"></div>
     </div>
@@ -294,7 +309,7 @@
     $("unit").addEventListener("change", () => { if (busy()) return; try { localStorage.setItem("danok-dev:rec:unit", $("unit").value); } catch (e) {} computeView(); render(); });
     $("consent").addEventListener("change", () => { try { localStorage.setItem("danok-dev:rec:consent", $("consent").checked ? "1" : ""); } catch (e) {} });
     const group = ((window.COURSE.contact || {}).groups || {}).audio;
-    if (group) $("group").href = group; else $("group").removeAttribute("href");
+    if (group) { $("group").href = group; $("joinGroup").href = group; } else { $("group").removeAttribute("href"); $("joinGroup").classList.add("hidden"); }
     $("list").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (!li || busy()) return; idx = +li.dataset.i; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     const busy = () => { if (mr && mr.state === "recording") { $("hint").textContent = "Para la grabación antes de cambiar de frase."; return true; } return false; };
     $("prev").addEventListener("click", () => { if (busy()) return; idx = Math.max(0, idx - 1); render(); });
@@ -476,7 +491,7 @@
       // En el móvil, el menú de compartir lleva el zip directo a WhatsApp o al correo.
       const file = new File([blob], name, { type: "application/zip" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: "Danok · audios" }); $("revHint").innerHTML = "<b>¡Eskerrik asko! 💚</b> Si no lo has mandado al grupo 🎙️ Audioak, vuelve a pulsar Enviar ahora."; return; }
+        try { await navigator.share({ files: [file], title: "Danok · audios" }); $("revHint").innerHTML = "<b>¡Eskerrik asko! 💚</b> Si no te salía el grupo 🎙️ Audioak, entra primero con «Unirme al grupo» y vuelve a pulsar Enviar ahora."; return; }
         catch (e) { if (e.name === "AbortError") return; }
       }
       const a = document.createElement("a");
