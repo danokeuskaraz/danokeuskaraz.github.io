@@ -221,9 +221,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "alokairuan": {
-  "src": "audio/tts/alokairuan.mp3",
-  "kind": "tts",
-  "b": 12240
+  "src": "audio/human/alokairuan.mp3",
+  "kind": "human",
+  "b": 7437,
+  "by": "Betizu"
  },
  "altua": {
   "src": "audio/tts/altua.mp3",
@@ -352,9 +353,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "aparkalekua": {
-  "src": "audio/tts/aparkalekua.mp3",
-  "kind": "tts",
-  "b": 11520
+  "src": "audio/human/aparkalekua.mp3",
+  "kind": "human",
+  "b": 8589,
+  "by": "Betizu"
  },
  "aplikazio-hau-instalatu-dut": {
   "src": "audio/tts/aplikazio-hau-instalatu-dut.mp3",
@@ -509,9 +511,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "arriskua": {
-  "src": "audio/tts/arriskua.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/arriskua.mp3",
+  "kind": "human",
+  "b": 6717,
+  "by": "Betizu"
  },
  "arropa-garbigailuan-dago": {
   "src": "audio/tts/arropa-garbigailuan-dago.mp3",
@@ -759,9 +762,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "autobus-geltokia": {
-  "src": "audio/tts/autobus-geltokia.mp3",
-  "kind": "tts",
-  "b": 14256
+  "src": "audio/human/autobus-geltokia.mp3",
+  "kind": "human",
+  "b": 9021,
+  "by": "Betizu"
  },
  "autobusez": {
   "src": "audio/tts/autobusez.mp3",
@@ -1162,9 +1166,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "beherapenak": {
-  "src": "audio/tts/beherapenak.mp3",
-  "kind": "tts",
-  "b": 11520
+  "src": "audio/human/beherapenak.mp3",
+  "kind": "human",
+  "b": 8877,
+  "by": "Betizu"
  },
  "behia": {
   "src": "audio/tts/behia.mp3",
@@ -1759,9 +1764,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "bultza": {
-  "src": "audio/tts/bultza.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/bultza.mp3",
+  "kind": "human",
+  "b": 6285,
+  "by": "Betizu"
  },
  "burdina-berotan-jo-behar-da": {
   "src": "audio/human/burdina-berotan-jo-behar-da.mp3",
@@ -2321,9 +2327,10 @@ window.DANOK_AUDIO = {
   "b": 12240
  },
  "erdigunea": {
-  "src": "audio/tts/erdigunea.mp3",
-  "kind": "tts",
-  "b": 11952
+  "src": "audio/human/erdigunea.mp3",
+  "kind": "human",
+  "b": 7005,
+  "by": "Betizu"
  },
  "ere": {
   "src": "audio/tts/ere.mp3",
@@ -2387,9 +2394,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "erretzea-debekatuta": {
-  "src": "audio/tts/erretzea-debekatuta.mp3",
-  "kind": "tts",
-  "b": 14976
+  "src": "audio/human/erretzea-debekatuta.mp3",
+  "kind": "human",
+  "b": 9453,
+  "by": "Betizu"
  },
  "errezeta-behar-duzu": {
   "src": "audio/tts/errezeta-behar-duzu.mp3",
@@ -2427,9 +2435,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "eskailerak": {
-  "src": "audio/tts/eskailerak.mp3",
-  "kind": "tts",
-  "b": 12096
+  "src": "audio/human/eskailerak.mp3",
+  "kind": "human",
+  "b": 6861,
+  "by": "Betizu"
  },
  "eskerrik-asko-ez-horregatik": {
   "src": "audio/human/eskerrik-asko-ez-horregatik.mp3",
@@ -2883,9 +2892,10 @@ window.DANOK_AUDIO = {
   "b": 16272
  },
  "ez-pasatu": {
-  "src": "audio/tts/ez-pasatu.mp3",
-  "kind": "tts",
-  "b": 11664
+  "src": "audio/human/ez-pasatu.mp3",
+  "kind": "human",
+  "b": 6861,
+  "by": "Betizu"
  },
  "ez-ukitu-lamiaren-orrazia": {
   "src": "audio/tts/ez-ukitu-lamiaren-orrazia.mp3",
@@ -5100,9 +5110,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "jatetxea": {
-  "src": "audio/tts/jatetxea.mp3",
-  "kind": "tts",
-  "b": 12096
+  "src": "audio/human/jatetxea.mp3",
+  "kind": "human",
+  "b": 7581,
+  "by": "Betizu"
  },
  "jatetxean": {
   "src": "audio/tts/jatetxean.mp3",
@@ -5399,9 +5410,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "komunak": {
-  "src": "audio/tts/komunak.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/komunak.mp3",
+  "kind": "human",
+  "b": 6573,
+  "by": "Betizu"
  },
  "konexioa-oso-txarra-da": {
   "src": "audio/tts/konexioa-oso-txarra-da.mp3",
@@ -5454,9 +5466,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "kontuz": {
-  "src": "audio/tts/kontuz.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/kontuz.mp3",
+  "kind": "human",
+  "b": 6141,
+  "by": "Betizu"
  },
  "kontxako-bandera-irailean-jokatzen-da": {
   "src": "audio/tts/kontxako-bandera-irailean-jokatzen-da.mp3",
@@ -5810,9 +5823,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "liburutegia": {
-  "src": "audio/tts/liburutegia.mp3",
-  "kind": "tts",
-  "b": 12240
+  "src": "audio/human/liburutegia.mp3",
+  "kind": "human",
+  "b": 8013,
+  "by": "Betizu"
  },
  "liburuxka-hauek-doakoak-dira": {
   "src": "audio/tts/liburuxka-hauek-doakoak-dira.mp3",
@@ -6785,9 +6799,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "okindegia": {
-  "src": "audio/tts/okindegia.mp3",
-  "kind": "tts",
-  "b": 11520
+  "src": "audio/human/okindegia.mp3",
+  "kind": "human",
+  "b": 7149,
+  "by": "Betizu"
  },
  "olatuak": {
   "src": "audio/tts/olatuak.mp3",
@@ -7453,9 +7468,10 @@ window.DANOK_AUDIO = {
   "b": 13392
  },
  "salgai": {
-  "src": "audio/tts/salgai.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/salgai.mp3",
+  "kind": "human",
+  "b": 6285,
+  "by": "Betizu"
  },
  "sanferminak-uztailaren-seian-hasten-dira": {
   "src": "audio/tts/sanferminak-uztailaren-seian-hasten-dira.mp3",
@@ -7756,9 +7772,10 @@ window.DANOK_AUDIO = {
   "b": 11232
  },
  "tira": {
-  "src": "audio/tts/tira.mp3",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/tira.mp3",
+  "kind": "human",
+  "b": 4989,
+  "by": "Betizu"
  },
  "tolosako-babarrunak-oso-famatuak-dira": {
   "src": "audio/tts/tolosako-babarrunak-oso-famatuak-dira.mp3",
@@ -7942,9 +7959,10 @@ window.DANOK_AUDIO = {
   "b": 13248
  },
  "txarteldegia": {
-  "src": "audio/tts/txarteldegia.mp3",
-  "kind": "tts",
-  "b": 12240
+  "src": "audio/human/txarteldegia.mp3",
+  "kind": "human",
+  "b": 7869,
+  "by": "Betizu"
  },
  "txartelez-ordain-dezaket": {
   "src": "audio/tts/txartelez-ordain-dezaket.mp3",
@@ -8725,9 +8743,10 @@ window.DANOK_AUDIO = {
   "b": 14832
  },
  "zoru-bustia": {
-  "src": "audio/tts/zoru-bustia.mp3",
-  "kind": "tts",
-  "b": 11952
+  "src": "audio/human/zoru-bustia.mp3",
+  "kind": "human",
+  "b": 8877,
+  "by": "Betizu"
  },
  "zozoak-beleari-ipurbeltz": {
   "src": "audio/human/zozoak-beleari-ipurbeltz.mp3",
