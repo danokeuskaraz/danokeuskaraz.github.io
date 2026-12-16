@@ -137,18 +137,25 @@
     const texts = audioTexts(window.COURSE);
     // Carteles de «Kaleko euskara»: mismo texto (y nombre de audio) que usa la voz sintética.
     const STREET_UNIT = "s";
+    const alsoIn = { s: [], r: [] };
     for (const sg of window.DANOK_STREET || []) {
       const text = sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase();
       const slug = window.Danok.audioSlug(text);
-      if (slug && !texts.some((t) => t.slug === slug)) texts.push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
+      if (!slug) continue;
+      // Si el cartel ya sale en una unidad del curso, se lista también aquí (misma grabación):
+      // si no, en producción no aparecería en ningún sitio (las unidades beta no se ven).
+      if (texts.some((t) => t.slug === slug)) alsoIn[STREET_UNIT].push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
+      else texts.push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
     }
     // Refranes de «Material extra».
     const ESAERAK_UNIT = "r";
     for (const e of window.DANOK_ESAERAK || []) {
       const slug = window.Danok.audioSlug(e.eu);
-      if (slug && !texts.some((t) => t.slug === slug)) texts.push({ slug, text: e.eu, es: (e.eq && e.eq[0]) || e.sense[0], unit: ESAERAK_UNIT });
+      if (!slug) continue;
+      const item = { slug, text: e.eu, es: (e.eq && e.eq[0]) || e.sense[0], unit: ESAERAK_UNIT };
+      if (texts.some((t) => t.slug === slug)) alsoIn[ESAERAK_UNIT].push(item); else texts.push(item);
     }
-    const inUnit = (t, u) => u === "" || String(t.unit) === u;
+    const unitList = (u) => u === "" ? texts : texts.filter((t) => String(t.unit) === u).concat(alsoIn[u] || []);
     const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
     const $ = (id) => document.getElementById(id);
     // Frases que ya tienen voz humana publicada: se pueden regrabar, pero no cuentan como pendientes.
@@ -175,7 +182,7 @@
 
     function computeView() {
       const u = $("unit").value;
-      view = texts.filter((t) => inUnit(t, u));
+      view = unitList(u);
       // Empieza por la primera frase sin grabar.
       const first = view.findIndex((t) => !covered(t));
       idx = first < 0 ? 0 : first;
@@ -206,7 +213,7 @@
     function unitLabels() {
       const status = (list) => { const left = list.filter((t) => !covered(t)).length; return left ? `faltan ${left}` : "✓ completa"; };
       for (const o of $("unit").options) {
-        const list = texts.filter((t) => inUnit(t, o.value));
+        const list = unitList(o.value);
         const name = o.value === "" ? "Todas" : unitName(o.value);
         o.textContent = `${name} — ${status(list)}`;
       }
