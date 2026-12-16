@@ -952,6 +952,7 @@
           <button class="speaker xl" data-say="${esc(item.eu[0])}" aria-label="${t("listen")}">${ICON.speaker}</button>
           <button class="speaker slow" data-say-slow="${esc(item.eu[0])}" aria-label="${t("listenSlow")}">${ICON.turtle}</button>
         </div>
+        ${/\?\s*$/.test(item.eu[0]) ? `<p class="dict-mark">❓ ${esc(t("dictQ"))}</p>` : /!\s*$/.test(item.eu[0]) ? `<p class="dict-mark">❗ ${esc(t("dictExcl"))}</p>` : ""}
         <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("dictHere")}"></textarea>
         <button class="link-btn" data-act="type-hint">${t("tooHard")}</button>
         <button class="link-btn" data-act="cant-listen">${t("cantListen")}</button>`;
