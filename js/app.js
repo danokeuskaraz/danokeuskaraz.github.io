@@ -101,14 +101,17 @@
     const ig = (c.instagram || "").replace(/^@/, "");
     const links = [
       c.email ? `<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Danok: comentarios")}">✉️ ${esc(c.email)}</a>` : "",
-      ig ? `<a class="btn ghost" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">📷 @${esc(ig)}</a>` : "",
-      /^https:\/\/chat\.whatsapp\.com\//.test(c.whatsapp || "") ? `<a class="btn ghost" href="${esc(c.whatsapp)}" target="_blank" rel="noopener">💬 WhatsApp · Laguntzaileak</a>` : ""
+      ig ? `<a class="btn ghost" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">📷 @${esc(ig)}</a>` : ""
     ].join("");
+    const wa = /^https:\/\/chat\.whatsapp\.com\//.test(c.whatsapp || "") ? c.whatsapp : "";
     return `
       <div class="feedback">
         <div class="feedback-head">${ART.txakur("happy", 52)}<b>Zure iritzia behar dugu!</b></div>
         <p>${intro || ""}${t("feedbackText")}</p>
         ${links ? `<div class="stack">${links}</div>` : `<p class="small muted">${t("contactSoon")}</p>`}
+        ${wa ? `<div class="feedback-head collab">${ART.betizu("happy", 52)}<b>Lagundu nahi duzu?</b></div>
+        <p>${t("collabText")}</p>
+        <div class="stack"><a class="btn primary" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp · Laguntzaileak</a></div>` : ""}
       </div>`;
   }
   const isUnlocked = (l) => state.unlockAll || l.index === 0 || isDone(l) || isDone(lessons[l.index - 1]);
@@ -1090,9 +1093,15 @@
           </div>
           <div class="card">
             <h3>${t("help")}</h3>
-            ${SINGLE ? `<p class="small muted">${t("helpSingle")}</p>` : `
-            <a class="row-link" href="review.html${state.lang && state.lang !== "es" ? "?lang=" + state.lang : ""}">${t("reviewTexts")}</a>
-            <a class="row-link" href="record.html">${t("recordAudio")}</a>`}
+            ${(() => {
+              // Cada fila abre su grupo de la comunidad de WhatsApp.
+              const g = (COURSE.contact && COURSE.contact.groups) || {};
+              const ok = (u) => /^https:\/\/chat\.whatsapp\.com\//.test(u || "");
+              const rows = [["audio", "🎙️", "recordAudio"], ["errors", "🐞", "reviewTexts"], ["ideas", "💡", "newTopics"], ["dev", "💻", "devHelp"]]
+                .filter(([k]) => ok(g[k]))
+                .map(([k, icon, key]) => `<a class="row-link" href="${esc(g[k])}" target="_blank" rel="noopener">${icon} ${t(key)}</a>`).join("");
+              return rows ? `<p class="small muted">${t("helpGroups")}</p>${rows}` : "";
+            })()}
             ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
           </div>
           <div class="card">

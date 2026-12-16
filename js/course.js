@@ -15,9 +15,16 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.3",
+  version: "2026.12.4",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
-  contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X" },
+  contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
+    // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
+    groups: {
+      audio: "https://chat.whatsapp.com/JwvDcnF4toyHV6A5TEaZgq",   // 🎙️ Audioak
+      errors: "https://chat.whatsapp.com/LAHHpwC0j5sCQk9XVfVq1g",  // 🐞 Akatsak
+      ideas: "https://chat.whatsapp.com/CLajKWWlzz3LciUihIGl2i",   // 💡 Gai berriak
+      dev: "https://chat.whatsapp.com/KwD5Z7r7Lhz4SbBkJOx4m6"      // 💻 Garatzaileak
+    } },
   tagline: "Euskara danontzat",
 
   // Nombres propios: no se ponen en minúscula al crear las fichas.
