@@ -676,6 +676,8 @@
       let extra = "";
       if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
       else if (res.other) extra = `<p>${t("otherWay")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      // Dictado: la frase dictada y su traducción, aunque se haya escrito bien.
+      if (ex.type === "dict") extra = (extra || `<p class="fb-answer">${esc(res.correct)}</p>`) + (res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : "");
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
       S.solved++;
       if (!ex.failed) S.firstTry++;
