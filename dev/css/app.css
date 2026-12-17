@@ -668,3 +668,14 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .hearts.gain svg { animation: gain .5s; }
 @keyframes gain { 50% { transform: scale(1.35); } }
 .result .s-foot.stack { display: grid; gap: 8px; }
+
+/* Retos por enlace y tarjeta para compartir */
+.share-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 14px 0 4px; }
+.share-row .btn { flex: 1 1 160px; }
+.reto-score { font-size: 44px; margin: 6px 0; color: var(--accent, #C2541F); }
+.reto-score b { font-size: 64px; }
+.reto-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.reto-board div { background: rgba(0,0,0,.04); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.reto-board div.win { outline: 3px solid var(--accent, #C2541F); }
+.reto-board span { font-size: 14px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reto-board b { font-size: 30px; }
