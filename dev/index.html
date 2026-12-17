@@ -5,8 +5,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#C2541F">
-  <meta name="description" content="Aprende euskera poco a poco: lecciones cortas, gratis y para todos.">
-  <title>[DEV] Danok · Euskara danontzat</title>
+  <meta name="description" content="Danok: aprende euskera (batua) gratis, sin anuncios y sin registrarte. Píldoras de 3 minutos con audio de voces reales. App cooperativa, en auzolan. Learn Basque for free.">
+  <title>[DEV] Danok · Euskara danontzat · Aprende euskera gratis</title>
+  <link rel="canonical" href="https://danokeuskaraz.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Danok">
+  <meta property="og:url" content="https://danokeuskaraz.github.io/">
+  <meta property="og:title" content="Danok · Euskara danontzat">
+  <meta property="og:description" content="Aprende euskera gratis, sin anuncios, poco a poco. Learn Basque for free.">
+  <meta property="og:image" content="https://danokeuskaraz.github.io/icons/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Danok, app para aprender euskera gratis">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="eu_ES">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="ar_AR">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://danokeuskaraz.github.io/#org",
+        "name": "Danok",
+        "alternateName": ["Danok · Euskara danontzat", "Danok euskaraz", "danok.euskaraz"],
+        "url": "https://danokeuskaraz.github.io/",
+        "logo": "https://danokeuskaraz.github.io/icons/icon-512.png",
+        "sameAs": ["https://www.instagram.com/danok.euskaraz/"]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Danok · Euskara danontzat",
+        "url": "https://danokeuskaraz.github.io/",
+        "description": "Aplicación gratuita y cooperativa para aprender euskera (batua) con lecciones cortas y audio de voces reales. Free app to learn Basque.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+        "inLanguage": ["eu", "es", "en", "fr", "it", "de", "ar"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "image": "https://danokeuskaraz.github.io/icons/og.png",
+        "publisher": { "@id": "https://danokeuskaraz.github.io/#org" }
+      }
+    ]
+  }
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,7 +63,20 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div id="app" aria-live="polite"></div>
+  <div id="app" aria-live="polite">
+    <!-- Lo ven los buscadores y quien abre la web sin JavaScript; la app lo sustituye al arrancar. -->
+    <main style="max-width:34rem;margin:3rem auto;padding:0 1.25rem;font:1rem/1.5 system-ui,sans-serif;color:#2B2420">
+      <h1>Danok · Euskara danontzat</h1>
+      <p><b>Ikasi euskara doan.</b> Aprende euskera (batua) gratis, sin anuncios y sin registrarte: píldoras de 3 minutos, audio de voces reales, refranes y euskera de la calle. Una app cooperativa, hecha en auzolan.</p>
+      <p lang="en">Learn Basque for free, no ads, no sign-up: short lessons with real voices.</p>
+      <p lang="fr">Apprends le basque gratuitement, sans publicité ni inscription.</p>
+      <p lang="it">Impara il basco gratis, senza pubblicità né registrazione.</p>
+      <p lang="de">Lerne Baskisch kostenlos, ohne Werbung und ohne Anmeldung.</p>
+      <p lang="ar" dir="rtl">تعلّم اللغة الباسكية مجانًا، بدون إعلانات وبدون تسجيل.</p>
+      <p>Instagram: <a href="https://www.instagram.com/danok.euskaraz/">@danok.euskaraz</a></p>
+      <noscript><p>Danok necesita JavaScript activado. · Danok needs JavaScript.</p></noscript>
+    </main>
+  </div>
   <div id="toast" role="status"></div>
   <script src="js/course.js"></script>
   <script src="js/i18n.js"></script>
