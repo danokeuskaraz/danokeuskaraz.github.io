@@ -743,7 +743,7 @@
     const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" ? streetExercises() : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
-    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false };
+    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -821,8 +821,8 @@
         if (h) { h.querySelector("b").textContent = S.hearts; h.classList.remove("hit"); h.classList.add("gain"); }
         fb.insertAdjacentHTML("beforeend", `<p class="fb-heart">${ICON.heart} ${esc(t("heartBack"))}</p>`);
       }
-      if (key && (S.kind !== "lesson" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
-      if (key && (S.kind !== "lesson" || ex.review) && state.mistakes[key]) {
+      if (key && (S.kind !== "lesson" && S.kind !== "reto" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
+      if (key && (S.kind !== "lesson" && S.kind !== "reto" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
         if (!state.mistakes[key]) delete state.mistakes[key];
       }
@@ -903,6 +903,7 @@
 
   function finishSession() {
     const s = S;
+    if (s.kind === "reto") return finishChallenge(s);
     if (s.kind === "lesson" && s.part === 1) return finishPill(s);
     if (s.kind === "lesson") delete state.part[s.lesson.id];
     const acc = Math.round((s.firstTry / s.total) * 100);
@@ -949,6 +950,7 @@
             <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
           </div>
           ${s.kind === "lesson" ? summitCard(s.lesson, firstTime) : ""}
+          ${s.kind === "lesson" ? shareRow(s, true) : ""}
           ${fact ? `
             <div class="fact">
               <div class="fact-head"><span class="fact-dog">${ART.txakur("happy", 44)}</span><span><b>${esc(UI.didYouKnow || "Ba al zenekien?")}</b><span class="muted">${t("didYouKnow")}</span></span></div>
@@ -988,6 +990,7 @@
             <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
           </div>
           ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
+          ${shareRow(s, false)}
         </div>
         <div class="s-foot stack">
           <button class="btn primary big" data-start="${s.lesson.id}">${t("pillNext")}</button>
@@ -995,6 +998,213 @@
         </div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
+  }
+
+
+  /* ── Retos por enlace y tarjeta para compartir: sin servidor ni cuentas ──
+     El enlace lleva la lección, la píldora, los aciertos a la primera y el nombre:
+     ?reto=u3l2.1.8.10.Jon  Quien lo abre juega esa misma píldora y ve el marcador. */
+  const RETO_KEY = "danok:reto";
+  const retoEncode = (c) => [c.l, c.p, c.s, c.n, ...(c.t ? ["t" + c.t] : []), encodeURIComponent((c.m || "").slice(0, 20))].join(".");
+  /** Segundos desde que empezó la sesión (máx. 9999). */
+  const secsOf = (s) => Math.min(9999, Math.max(1, Math.round((Date.now() - (s.t0 || Date.now())) / 1000)));
+  const fmtT = (x) => (x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}` : "");
+  function retoDecode(str) {
+    const m = /^(u\d+l\d+)\.([12])\.(\d{1,2})\.(\d{1,2})(?:\.t(\d{1,4}))?\.?(.*)$/.exec(String(str || ""));
+    if (!m) return null;
+    const c = { l: m[1], p: +m[2], s: +m[3], n: +m[4], t: m[5] ? +m[5] : 0, m: "" };
+    try { c.m = decodeURIComponent(m[6] || "").replace(/[<>]/g, "").slice(0, 20).trim(); } catch (e) { /* */ }
+    return lessons.some((l) => l.id === c.l) && c.n > 0 && c.s <= c.n ? c : null;
+  }
+  const pendingReto = () => { try { return retoDecode(sessionStorage.getItem(RETO_KEY)); } catch (e) { return null; } };
+  const clearReto = () => { try { sessionStorage.removeItem(RETO_KEY); } catch (e) { /* */ } };
+  // Al abrir un enlace de reto se guarda para después de elegir idioma y nombre, y se limpia la URL.
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has("reto")) {
+      if (retoDecode(q.get("reto"))) sessionStorage.setItem(RETO_KEY, q.get("reto"));
+      q.delete("reto");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    }
+  } catch (e) { /* */ }
+
+  /** Botones para retar a alguien y, al terminar la lección, compartir la cima. */
+  function shareRow(s, card) {
+    const c = retoEncode({ l: s.lesson.id, p: s.part || 1, s: s.firstTry, n: s.total, t: secsOf(s), m: state.name || "" });
+    return `<div class="share-row">
+      <button class="btn ghost" data-reto-share="${esc(c)}">⚔️ ${esc(t("challengeBtn"))}</button>
+      ${card && s.lesson.summit ? `<button class="btn ghost" data-card="${s.lesson.id}">📸 ${esc(t("shareCard"))}</button>` : ""}
+    </div>`;
+  }
+
+  function shareReto(code) {
+    const c = retoDecode(code);
+    if (!c) return;
+    const l = lessons.find((x) => x.id === c.l);
+    const url = location.origin + location.pathname + "?reto=" + code;
+    const text = t("challengeMsg", { s: c.s, n: c.t ? `${c.n} (⏱️ ${fmtT(c.t)})` : c.n, title: l.title });
+    count("reto/compartido", true);
+    if (navigator.share) return navigator.share({ text, url }).catch(() => {});
+    window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank", "noopener");
+  }
+
+  function renderChallenge(c) {
+    const l = lessons.find((x) => x.id === c.l);
+    app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          <div class="big-mascot">${ART.betizu("wow", 120)}</div>
+          <div class="kicker">⚔️ Erronka!</div>
+          <h1>${esc(c.m ? t("challengeFrom", { name: c.m }) : t("challengeAnon"))}</h1>
+          <p class="muted">${esc(t("challengeText", { s: c.s, n: c.n, title: `${l.title} · ${l.es}` }))}</p>
+          <p class="reto-score"><b>${c.s}</b>/${c.n}</p>
+          ${c.t ? `<p class="reto-time">⏱️ ${fmtT(c.t)}</p>` : ""}
+        </div>
+        <div class="s-foot stack">
+          <button class="btn primary big" data-act="reto-go">${esc(t("challengeGo"))}</button>
+          ${isStandalone() ? "" : `<button class="btn ghost" data-act="reto-app">📲 ${esc(t("challengeInApp"))}</button>`}
+          <button class="btn ghost" data-act="reto-no">${esc(t("pillLater"))}</button>
+        </div>
+      </div>`;
+    app.querySelector(".s-foot .btn").focus();
+  }
+
+  /* En iPhone la app instalada no recibe enlaces ni comparte datos con el navegador:
+     el reto se copia aquí y se pega dentro de la app (Perfil → Pegar un reto). */
+  function retoToApp() {
+    const c = pendingReto();
+    if (!c) return;
+    const url = location.origin + location.pathname + "?reto=" + retoEncode(c);
+    const done = () => showSheet(`
+      <div class="center">
+        <div class="big-mascot">${ART.betizu("happy", 90)}</div>
+        <h2>${esc(t("challengeCopiedTitle"))}</h2>
+        <p class="muted">${esc(t("challengeCopiedText"))}</p>
+        <div class="stack"><button class="btn primary big" data-act="close-sheet">OK</button></div>
+      </div>`);
+    count("reto/a-la-app", true);
+    try { navigator.clipboard.writeText(url).then(done, () => { prompt("", url); done(); }); } catch (e) { prompt("", url); done(); }
+  }
+
+  /** Pegar un reto dentro de la app: del portapapeles o, si no deja, a mano. */
+  function retoPaste(text) {
+    const m = /reto=([^&\s#]+)/.exec(text || "") || /(u\d+l\d+\.[12]\.\d+\.\d+\S*)/.exec(text || "");
+    const code = m && decodeURIComponent(m[1]);
+    if (code && retoDecode(code)) { try { sessionStorage.setItem(RETO_KEY, code); } catch (e) { /* */ } hideSheet(); return go(""); }
+    showSheet(`
+      <h2>📥 ${esc(t("retosOpen"))}</h2>
+      ${text != null ? `<p class="small muted">${esc(t("challengeNone"))}</p>` : ""}
+      <p class="small">${esc(t("challengePasteText"))}</p>
+      <textarea id="retoIn" rows="3" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="stack"><button class="btn primary big" data-act="reto-paste-go">⚔️ ${esc(t("challengeGo"))}</button></div>`);
+  }
+
+  function startChallenge(c) {
+    const lesson = lessons.find((l) => l.id === c.l);
+    const ex = lesson && lessonExercises(lesson, c.p);
+    if (!ex || !ex.length) { clearReto(); return go(""); }
+    hideSheet();
+    S = { kind: "reto", lesson, challenge: c, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part: 0, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
+    if (c.s != null) count("reto/empezado", true);
+    setUrl("sesion");
+    view = "sesion";
+    renderSession();
+  }
+
+  /** Fin del reto: XP y racha (sin tocar el camino) y el marcador de los dos. */
+  function finishChallenge(s) {
+    const c = s.challenge;
+    clearReto();
+    let xp = 8 + (s.wrong === 0 ? 5 : 0);
+    state.xp += xp;
+    const day = dayStr();
+    state.history[day] = (state.history[day] || 0) + xp;
+    const bumped = bumpStreak();
+    save(); persist(); sfx("done");
+    count("reto/terminado", true);
+    S = null;
+    const secs = secsOf(s);
+    if (c.s == null) {
+      const mineCode = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, t: secs, m: state.name || "" });
+      app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          <div class="big-mascot">${ART.betizu("wow", 120)}</div>
+          <h1>${esc(t("retosDone"))}</h1>
+          <p class="reto-score"><b>${s.firstTry}</b>/${s.total}</p>
+          <p class="reto-time">⏱️ ${fmtT(secs)}</p>
+          <div class="result-stats">
+            <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
+            <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
+          </div>
+        </div>
+        <div class="s-foot stack">
+          <button class="btn primary big" data-reto-share="${esc(mineCode)}">⚔️ ${esc(t("retosSend"))}</button>
+          <button class="btn ghost" data-go="extra">${t("continue")}</button>
+        </div>
+      </div>`;
+      return;
+    }
+    // Gana quien más acierta a la primera; si empatan, quien tarda menos.
+    const mine = s.firstTry / s.total, theirs = c.s / c.n;
+    const byTime = mine === theirs && c.t && secs !== c.t;
+    const res = mine > theirs || (byTime && secs < c.t) ? "challengeWin" : mine === theirs && !byTime ? "challengeTie" : "challengeLose";
+    const back = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, t: secs, m: state.name || "" });
+    app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          ${res === "challengeWin" ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : ""}
+          <div class="big-mascot">${ART.betizu(res === "challengeLose" ? "sad" : "wow", 120)}</div>
+          <h1>${esc(t(res))}</h1>
+          <div class="reto-board">
+            <div class="${res === "challengeWin" ? "win" : ""}"><span>${esc(state.name || t("challengeYou"))}</span><b>${s.firstTry}/${s.total}</b><small>⏱️ ${fmtT(secs)}</small></div>
+            <div class="${res === "challengeLose" ? "win" : ""}"><span>${esc(c.m || t("challengeThem"))}</span><b>${c.s}/${c.n}</b>${c.t ? `<small>⏱️ ${fmtT(c.t)}</small>` : ""}</div>
+          </div>
+          ${byTime ? `<p class="small muted">${esc(t("challengeByTime"))}</p>` : ""}
+          <div class="result-stats">
+            <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
+            <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
+          </div>
+          ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
+        </div>
+        <div class="s-foot stack">
+          <button class="btn primary big" data-reto-share="${esc(back)}">⚔️ ${esc(t("challengeBack"))}</button>
+          <button class="btn ghost" data-act="home">${t("continue")}</button>
+        </div>
+      </div>`;
+  }
+
+  /** Imagen 1080×1920 (historias de Instagram/WhatsApp) con la cima conseguida. */
+  async function shareCard(lesson) {
+    const W = 1080, H = 1920, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const rtl = LANG_INFO[LANG] && LANG_INFO[LANG][1] === "rtl";
+    g.fillStyle = "#2F7D4F"; g.fillRect(0, 0, W, H);
+    // Montes al fondo.
+    const hills = [["rgba(250,246,239,.10)", [0, 1500, 260, 1180, 470, 1380, 760, 1010, 1080, 1340]], ["rgba(250,246,239,.18)", [0, 1640, 300, 1420, 560, 1560, 840, 1330, 1080, 1520]]];
+    for (const [col, p] of hills) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.lineTo(W, H); g.fill(); }
+    const svg = ART.betizu("happy", 560).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+    g.drawImage(img, (W - 560) / 2, 330, 560, 560);
+    g.textAlign = "center"; g.direction = rtl ? "rtl" : "ltr";
+    const txt = (s, y, font, col) => { g.font = font; g.fillStyle = col; g.fillText(s, W / 2, y, W - 120); };
+    const F = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    txt("Danok", 200, `800 96px ${F}`, "#FAF6EF");
+    txt("Euskara danontzat", 270, `700 44px ${F}`, "#F4C27A");
+    const sm = lesson.summit;
+    txt(`⛰️ ${UI.summit || "Gailurra!"}`, 1020, `800 64px ${F}`, "#F4C27A");
+    if (sm) { txt(sm.name, 1130, `800 108px ${F}`, "#FAF6EF"); txt(`${String(sm.m).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} m · ${sm.where}`, 1210, `600 48px ${F}`, "#FAF6EF"); }
+    txt(`⛰️ ${lessons.filter(isDone).length}/${lessons.length} · 🔥 ${streakNow()}`, 1330, `700 50px ${F}`, "#FAF6EF");
+    txt(t("cardLine"), 1660, `800 58px ${F}`, "#FAF6EF");
+    txt(location.host + location.pathname.replace(/\/$/, ""), 1740, `600 42px ${F}`, "rgba(250,246,239,.85)");
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/png"));
+    const file = new File([blob], "danok.png", { type: "image/png" });
+    count("tarjeta/compartida", true);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: t("cardLine") + " · " + location.origin + location.pathname }).catch(() => {});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "danok.png"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
   /* ───────────────────────── Tipos de ejercicio ───────────────────────── */
@@ -1532,6 +1742,8 @@
   function renderHome() {
     if (!state.lang) return canOfferInstall() && !browserChosen() ? renderInstallFirst() : renderLangPicker();
     if (!state.nameAsked) return renderNamePicker();
+    const reto = pendingReto();
+    if (reto) return renderChallenge(reto);
     const next = nextLesson();
     const doneCount = lessons.filter(isDone).length;
     app.innerHTML = `
@@ -1883,6 +2095,23 @@
   const LI = Math.max(0, ["es", "en", "fr", "it", "de", "ar"].indexOf(LANG));
   const inLang = (arr) => (arr && (arr[LI] != null ? arr[LI] : null));
 
+  /** Retos en Extra: jugar una píldora de una lección hecha y mandarla, o abrir un reto recibido. */
+  function retoCard() {
+    const done = lessons.filter(isDone);
+    return `
+          <div class="card reto-card">
+            <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>
+            <p class="small">${esc(t("retosText"))}</p>
+            ${done.length ? `
+            <select class="reto-pick" aria-label="${esc(t("challengeBtn"))}">
+              ${done.slice().reverse().map((l) => `<option value="${l.id}">${esc(l.title)} · ${esc(l.es)}</option>`).join("")}
+            </select>
+            <button class="btn primary big" data-act="reto-make">⚔️ ${esc(t("retosPlay"))}</button>` : `<p class="small muted">${esc(t("retosNone"))}</p>`}
+            <p class="small reto-got">${esc(t("retosGot"))}</p>
+            <button class="btn ghost" data-act="reto-paste">📥 ${esc(t("retosOpen"))}</button>
+          </div>`;
+  }
+
   function renderExtra() {
     const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
     app.innerHTML = `
@@ -1893,6 +2122,7 @@
             <h2>${t("extraTitle")}</h2>
             <p>${t("extraText")}</p>
           </div>
+          ${retoCard()}
           ${streetCard()}
           ${ESAERAK.length ? `
           <div class="card esaera-card">
@@ -2018,6 +2248,10 @@
     if (rc) return recapSheet(COURSE.units.find((u) => u.id === rc.dataset.recap));
     const rs = tg.closest("[data-recap-screen]");
     if (rs) return recapScreen(COURSE.units.find((u) => u.id === rs.dataset.recapScreen));
+    const rsh = tg.closest("[data-reto-share]");
+    if (rsh) return shareReto(rsh.dataset.retoShare);
+    const cd = tg.closest("[data-card]");
+    if (cd) { const l = lessons.find((x) => x.id === cd.dataset.card); return l && shareCard(l).catch(() => toast("😕")); }
     const st = tg.closest("[data-start]");
     if (st) return startSession("lesson", lessons.find((l) => l.id === st.dataset.start));
     if (tg.closest("#check")) return onCheck();
@@ -2029,7 +2263,20 @@
       case "jump": return app.querySelector(".node.current")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       case "quit": return quitSession();
       case "home": if (S && S.kind) count(S.kind === "lesson" ? `abandona/${S.lesson.id}` : `abandona/${S.kind}`, true); hideSheet(); S = null; if (window.__danokReloadIfPending) window.__danokReloadIfPending(); return go("");
-      case "retry": { const s = S; hideSheet(); return startSession(s.kind, s.lesson); }
+      case "retry": { const s = S; hideSheet(); return s.kind === "reto" ? startChallenge(s.challenge) : startSession(s.kind, s.lesson); }
+      case "reto-go": { const c = pendingReto(); return c ? startChallenge(c) : go(""); }
+      case "reto-no": clearReto(); return go("");
+      case "reto-app": return retoToApp();
+      case "reto-make": {
+        const id = (app.querySelector(".reto-pick") || {}).value;
+        if (!lessons.some((l) => l.id === id)) return;
+        count("reto/creado", true);
+        return startChallenge({ l: id, p: 1, s: null, n: 0, m: "" });
+      }
+      case "reto-paste": {
+        try { return navigator.clipboard.readText().then((x) => retoPaste(x || ""), () => retoPaste(null)); } catch (e) { return retoPaste(null); }
+      }
+      case "reto-paste-go": { const v = (document.getElementById("retoIn") || {}).value || ""; return retoPaste(v); }
       case "practice": return startSession("practice");
       case "street": return startSession("street");
       case "reset":
