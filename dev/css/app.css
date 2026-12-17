@@ -679,3 +679,5 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .reto-board div.win { outline: 3px solid var(--accent, #C2541F); }
 .reto-board span { font-size: 14px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reto-board b { font-size: 30px; }
+.reto-card .reto-pick { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,.15); background: inherit; color: inherit; font: inherit; margin: 4px 0 10px; }
+.reto-card .reto-got { margin: 16px 0 6px; font-weight: 700; }

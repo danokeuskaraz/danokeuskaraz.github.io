@@ -1088,7 +1088,7 @@
     const code = m && decodeURIComponent(m[1]);
     if (code && retoDecode(code)) { try { sessionStorage.setItem(RETO_KEY, code); } catch (e) { /* */ } hideSheet(); return go(""); }
     showSheet(`
-      <h2>${esc(t("challengePaste"))}</h2>
+      <h2>📥 ${esc(t("retosOpen"))}</h2>
       ${text != null ? `<p class="small muted">${esc(t("challengeNone"))}</p>` : ""}
       <p class="small">${esc(t("challengePasteText"))}</p>
       <textarea id="retoIn" rows="3" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -1101,7 +1101,7 @@
     if (!ex || !ex.length) { clearReto(); return go(""); }
     hideSheet();
     S = { kind: "reto", lesson, challenge: c, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part: 0, firstTry: 0, wrong: 0, ctrl: null, answered: false };
-    count("reto/empezado", true);
+    if (c.s != null) count("reto/empezado", true);
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -1119,6 +1119,26 @@
     save(); persist(); sfx("done");
     count("reto/terminado", true);
     S = null;
+    if (c.s == null) {
+      const mineCode = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, m: state.name || "" });
+      app.innerHTML = `
+      <div class="screen result">
+        <div class="result-body">
+          <div class="big-mascot">${ART.betizu("wow", 120)}</div>
+          <h1>${esc(t("retosDone"))}</h1>
+          <p class="reto-score"><b>${s.firstTry}</b>/${s.total}</p>
+          <div class="result-stats">
+            <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
+            <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
+          </div>
+        </div>
+        <div class="s-foot stack">
+          <button class="btn primary big" data-reto-share="${esc(mineCode)}">⚔️ ${esc(t("retosSend"))}</button>
+          <button class="btn ghost" data-go="extra">${t("continue")}</button>
+        </div>
+      </div>`;
+      return;
+    }
     const mine = s.firstTry / s.total, theirs = c.s / c.n;
     const res = mine > theirs ? "challengeWin" : mine === theirs ? "challengeTie" : "challengeLose";
     const back = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, m: state.name || "" });
@@ -2007,7 +2027,6 @@
             <p class="small muted">${t("audioOfflineSub")}</p>
             <div data-audio-box="profile"></div>
           </div>` : ""}
-          ${isStandalone() ? `<div class="card"><button class="btn ghost" data-act="reto-paste">⚔️ ${esc(t("challengePaste"))}</button></div>` : ""}
           <div class="card">
             <h3>${t("help")}</h3>
             ${(() => {
@@ -2067,6 +2086,23 @@
   const LI = Math.max(0, ["es", "en", "fr", "it", "de", "ar"].indexOf(LANG));
   const inLang = (arr) => (arr && (arr[LI] != null ? arr[LI] : null));
 
+  /** Retos en Extra: jugar una píldora de una lección hecha y mandarla, o abrir un reto recibido. */
+  function retoCard() {
+    const done = lessons.filter(isDone);
+    return `
+          <div class="card reto-card">
+            <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>
+            <p class="small">${esc(t("retosText"))}</p>
+            ${done.length ? `
+            <select class="reto-pick" aria-label="${esc(t("challengeBtn"))}">
+              ${done.slice().reverse().map((l) => `<option value="${l.id}">${esc(l.title)} · ${esc(l.es)}</option>`).join("")}
+            </select>
+            <button class="btn primary big" data-act="reto-make">⚔️ ${esc(t("retosPlay"))}</button>` : `<p class="small muted">${esc(t("retosNone"))}</p>`}
+            <p class="small reto-got">${esc(t("retosGot"))}</p>
+            <button class="btn ghost" data-act="reto-paste">📥 ${esc(t("retosOpen"))}</button>
+          </div>`;
+  }
+
   function renderExtra() {
     const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
     app.innerHTML = `
@@ -2077,6 +2113,7 @@
             <h2>${t("extraTitle")}</h2>
             <p>${t("extraText")}</p>
           </div>
+          ${retoCard()}
           ${streetCard()}
           ${ESAERAK.length ? `
           <div class="card esaera-card">
@@ -2221,6 +2258,12 @@
       case "reto-go": { const c = pendingReto(); return c ? startChallenge(c) : go(""); }
       case "reto-no": clearReto(); return go("");
       case "reto-app": return retoToApp();
+      case "reto-make": {
+        const id = (app.querySelector(".reto-pick") || {}).value;
+        if (!lessons.some((l) => l.id === id)) return;
+        count("reto/creado", true);
+        return startChallenge({ l: id, p: 1, s: null, n: 0, m: "" });
+      }
       case "reto-paste": {
         try { return navigator.clipboard.readText().then((x) => retoPaste(x || ""), () => retoPaste(null)); } catch (e) { return retoPaste(null); }
       }
