@@ -1332,7 +1332,8 @@
   /* Primera vez: elegir el idioma desde el que se aprende. */
   if (!state.lang && nameLang && LANGS.includes(nameLang)) state.lang = nameLang;
   if (!state.lang && (Object.keys(state.done).length || LANGS.length < 2)) { state.lang = "es"; save(); }
-  const browserLang = (() => { try { return (navigator.language || "es").slice(0, 2).toLowerCase(); } catch (e) { return "es"; } })();
+  // Quien llega desde una página en su idioma (?lang=en) ve ese idioma el primero al elegir.
+  const browserLang = (() => { try { return (new URLSearchParams(location.search).get("lang") || navigator.language || "es").slice(0, 2).toLowerCase(); } catch (e) { return "es"; } })();
 
   function renderLangPicker() {
     const guess = LANGS.includes(browserLang) ? browserLang : "es";
