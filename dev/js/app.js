@@ -743,7 +743,7 @@
     const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" ? streetExercises() : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
-    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false };
+    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -1005,12 +1005,15 @@
      El enlace lleva la lección, la píldora, los aciertos a la primera y el nombre:
      ?reto=u3l2.1.8.10.Jon  Quien lo abre juega esa misma píldora y ve el marcador. */
   const RETO_KEY = "danok-dev:reto";
-  const retoEncode = (c) => [c.l, c.p, c.s, c.n, encodeURIComponent((c.m || "").slice(0, 20))].join(".");
+  const retoEncode = (c) => [c.l, c.p, c.s, c.n, ...(c.t ? ["t" + c.t] : []), encodeURIComponent((c.m || "").slice(0, 20))].join(".");
+  /** Segundos desde que empezó la sesión (máx. 9999). */
+  const secsOf = (s) => Math.min(9999, Math.max(1, Math.round((Date.now() - (s.t0 || Date.now())) / 1000)));
+  const fmtT = (x) => (x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}` : "");
   function retoDecode(str) {
-    const m = /^(u\d+l\d+)\.([12])\.(\d{1,2})\.(\d{1,2})\.?(.*)$/.exec(String(str || ""));
+    const m = /^(u\d+l\d+)\.([12])\.(\d{1,2})\.(\d{1,2})(?:\.t(\d{1,4}))?\.?(.*)$/.exec(String(str || ""));
     if (!m) return null;
-    const c = { l: m[1], p: +m[2], s: +m[3], n: +m[4], m: "" };
-    try { c.m = decodeURIComponent(m[5] || "").replace(/[<>]/g, "").slice(0, 20).trim(); } catch (e) { /* */ }
+    const c = { l: m[1], p: +m[2], s: +m[3], n: +m[4], t: m[5] ? +m[5] : 0, m: "" };
+    try { c.m = decodeURIComponent(m[6] || "").replace(/[<>]/g, "").slice(0, 20).trim(); } catch (e) { /* */ }
     return lessons.some((l) => l.id === c.l) && c.n > 0 && c.s <= c.n ? c : null;
   }
   const pendingReto = () => { try { return retoDecode(sessionStorage.getItem(RETO_KEY)); } catch (e) { return null; } };
@@ -1027,7 +1030,7 @@
 
   /** Botones para retar a alguien y, al terminar la lección, compartir la cima. */
   function shareRow(s, card) {
-    const c = retoEncode({ l: s.lesson.id, p: s.part || 1, s: s.firstTry, n: s.total, m: state.name || "" });
+    const c = retoEncode({ l: s.lesson.id, p: s.part || 1, s: s.firstTry, n: s.total, t: secsOf(s), m: state.name || "" });
     return `<div class="share-row">
       <button class="btn ghost" data-reto-share="${esc(c)}">⚔️ ${esc(t("challengeBtn"))}</button>
       ${card && s.lesson.summit ? `<button class="btn ghost" data-card="${s.lesson.id}">📸 ${esc(t("shareCard"))}</button>` : ""}
@@ -1039,7 +1042,7 @@
     if (!c) return;
     const l = lessons.find((x) => x.id === c.l);
     const url = location.origin + location.pathname + "?reto=" + code;
-    const text = t("challengeMsg", { s: c.s, n: c.n, title: l.title });
+    const text = t("challengeMsg", { s: c.s, n: c.t ? `${c.n} (⏱️ ${fmtT(c.t)})` : c.n, title: l.title });
     count("reto/compartido", true);
     if (navigator.share) return navigator.share({ text, url }).catch(() => {});
     window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank", "noopener");
@@ -1055,6 +1058,7 @@
           <h1>${esc(c.m ? t("challengeFrom", { name: c.m }) : t("challengeAnon"))}</h1>
           <p class="muted">${esc(t("challengeText", { s: c.s, n: c.n, title: `${l.title} · ${l.es}` }))}</p>
           <p class="reto-score"><b>${c.s}</b>/${c.n}</p>
+          ${c.t ? `<p class="reto-time">⏱️ ${fmtT(c.t)}</p>` : ""}
         </div>
         <div class="s-foot stack">
           <button class="btn primary big" data-act="reto-go">${esc(t("challengeGo"))}</button>
@@ -1100,7 +1104,7 @@
     const ex = lesson && lessonExercises(lesson, c.p);
     if (!ex || !ex.length) { clearReto(); return go(""); }
     hideSheet();
-    S = { kind: "reto", lesson, challenge: c, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part: 0, firstTry: 0, wrong: 0, ctrl: null, answered: false };
+    S = { kind: "reto", lesson, challenge: c, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part: 0, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
     if (c.s != null) count("reto/empezado", true);
     setUrl("sesion");
     view = "sesion";
@@ -1119,14 +1123,16 @@
     save(); persist(); sfx("done");
     count("reto/terminado", true);
     S = null;
+    const secs = secsOf(s);
     if (c.s == null) {
-      const mineCode = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, m: state.name || "" });
+      const mineCode = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, t: secs, m: state.name || "" });
       app.innerHTML = `
       <div class="screen result">
         <div class="result-body">
           <div class="big-mascot">${ART.betizu("wow", 120)}</div>
           <h1>${esc(t("retosDone"))}</h1>
           <p class="reto-score"><b>${s.firstTry}</b>/${s.total}</p>
+          <p class="reto-time">⏱️ ${fmtT(secs)}</p>
           <div class="result-stats">
             <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
             <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
@@ -1139,9 +1145,11 @@
       </div>`;
       return;
     }
+    // Gana quien más acierta a la primera; si empatan, quien tarda menos.
     const mine = s.firstTry / s.total, theirs = c.s / c.n;
-    const res = mine > theirs ? "challengeWin" : mine === theirs ? "challengeTie" : "challengeLose";
-    const back = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, m: state.name || "" });
+    const byTime = mine === theirs && c.t && secs !== c.t;
+    const res = mine > theirs || (byTime && secs < c.t) ? "challengeWin" : mine === theirs && !byTime ? "challengeTie" : "challengeLose";
+    const back = retoEncode({ l: c.l, p: c.p, s: s.firstTry, n: s.total, t: secs, m: state.name || "" });
     app.innerHTML = `
       <div class="screen result">
         <div class="result-body">
@@ -1149,9 +1157,10 @@
           <div class="big-mascot">${ART.betizu(res === "challengeLose" ? "sad" : "wow", 120)}</div>
           <h1>${esc(t(res))}</h1>
           <div class="reto-board">
-            <div class="${res === "challengeWin" ? "win" : ""}"><span>${esc(state.name || t("challengeYou"))}</span><b>${s.firstTry}/${s.total}</b></div>
-            <div class="${res === "challengeLose" ? "win" : ""}"><span>${esc(c.m || t("challengeThem"))}</span><b>${c.s}/${c.n}</b></div>
+            <div class="${res === "challengeWin" ? "win" : ""}"><span>${esc(state.name || t("challengeYou"))}</span><b>${s.firstTry}/${s.total}</b><small>⏱️ ${fmtT(secs)}</small></div>
+            <div class="${res === "challengeLose" ? "win" : ""}"><span>${esc(c.m || t("challengeThem"))}</span><b>${c.s}/${c.n}</b>${c.t ? `<small>⏱️ ${fmtT(c.t)}</small>` : ""}</div>
           </div>
+          ${byTime ? `<p class="small muted">${esc(t("challengeByTime"))}</p>` : ""}
           <div class="result-stats">
             <div class="rstat xp"><span>XP</span><b>${ICON.bolt}+${xp}</b></div>
             <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
