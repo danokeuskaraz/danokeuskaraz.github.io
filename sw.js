@@ -1,7 +1,7 @@
 /* Service worker: permite usar Danok sin conexión.
  * Estrategia: red primero para que el contenido nuevo llegue enseguida;
  * si no hay red, se usa la copia guardada. */
-const CACHE = "danok-v57";
+const CACHE = "danok-v58";
 /* Audios sin conexión: caché aparte que no se borra al actualizar ("danok:audio";
    en la web de pruebas, "danok-dev:audio"). La llena la app (Perfil → Audios sin conexión). */
 const AUDIO_CACHE = CACHE.replace(/-v\d+$/, ":audio");
