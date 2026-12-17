@@ -1058,10 +1058,41 @@
         </div>
         <div class="s-foot stack">
           <button class="btn primary big" data-act="reto-go">${esc(t("challengeGo"))}</button>
+          ${isStandalone() ? "" : `<button class="btn ghost" data-act="reto-app">📲 ${esc(t("challengeInApp"))}</button>`}
           <button class="btn ghost" data-act="reto-no">${esc(t("pillLater"))}</button>
         </div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
+  }
+
+  /* En iPhone la app instalada no recibe enlaces ni comparte datos con el navegador:
+     el reto se copia aquí y se pega dentro de la app (Perfil → Pegar un reto). */
+  function retoToApp() {
+    const c = pendingReto();
+    if (!c) return;
+    const url = location.origin + location.pathname + "?reto=" + retoEncode(c);
+    const done = () => showSheet(`
+      <div class="center">
+        <div class="big-mascot">${ART.betizu("happy", 90)}</div>
+        <h2>${esc(t("challengeCopiedTitle"))}</h2>
+        <p class="muted">${esc(t("challengeCopiedText"))}</p>
+        <div class="stack"><button class="btn primary big" data-act="close-sheet">OK</button></div>
+      </div>`);
+    count("reto/a-la-app", true);
+    try { navigator.clipboard.writeText(url).then(done, () => { prompt("", url); done(); }); } catch (e) { prompt("", url); done(); }
+  }
+
+  /** Pegar un reto dentro de la app: del portapapeles o, si no deja, a mano. */
+  function retoPaste(text) {
+    const m = /reto=([^&\s#]+)/.exec(text || "") || /(u\d+l\d+\.[12]\.\d+\.\d+\S*)/.exec(text || "");
+    const code = m && decodeURIComponent(m[1]);
+    if (code && retoDecode(code)) { try { sessionStorage.setItem(RETO_KEY, code); } catch (e) { /* */ } hideSheet(); return go(""); }
+    showSheet(`
+      <h2>${esc(t("challengePaste"))}</h2>
+      ${text != null ? `<p class="small muted">${esc(t("challengeNone"))}</p>` : ""}
+      <p class="small">${esc(t("challengePasteText"))}</p>
+      <textarea id="retoIn" rows="3" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="stack"><button class="btn primary big" data-act="reto-paste-go">⚔️ ${esc(t("challengeGo"))}</button></div>`);
   }
 
   function startChallenge(c) {
@@ -1976,6 +2007,7 @@
             <p class="small muted">${t("audioOfflineSub")}</p>
             <div data-audio-box="profile"></div>
           </div>` : ""}
+          ${isStandalone() ? `<div class="card"><button class="btn ghost" data-act="reto-paste">⚔️ ${esc(t("challengePaste"))}</button></div>` : ""}
           <div class="card">
             <h3>${t("help")}</h3>
             ${(() => {
@@ -2188,6 +2220,11 @@
       case "retry": { const s = S; hideSheet(); return s.kind === "reto" ? startChallenge(s.challenge) : startSession(s.kind, s.lesson); }
       case "reto-go": { const c = pendingReto(); return c ? startChallenge(c) : go(""); }
       case "reto-no": clearReto(); return go("");
+      case "reto-app": return retoToApp();
+      case "reto-paste": {
+        try { return navigator.clipboard.readText().then((x) => retoPaste(x || ""), () => retoPaste(null)); } catch (e) { return retoPaste(null); }
+      }
+      case "reto-paste-go": { const v = (document.getElementById("retoIn") || {}).value || ""; return retoPaste(v); }
       case "practice": return startSession("practice");
       case "street": return startSession("street");
       case "reset":
