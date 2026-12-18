@@ -5137,6 +5137,16 @@ window.DANOK_AUDIO = {
   "kind": "human",
   "b": 8445
  },
+ "irungoa-naiz": {
+  "src": "audio/tts/irungoa-naiz.mp3",
+  "kind": "tts",
+  "b": 12384
+ },
+ "irungoa": {
+  "src": "audio/tts/irungoa.mp3",
+  "kind": "tts",
+  "b": 11232
+ },
  "iruzkin-polita-idatzi-duzu": {
   "src": "audio/tts/iruzkin-polita-idatzi-duzu.mp3",
   "kind": "tts",
@@ -6683,6 +6693,11 @@ window.DANOK_AUDIO = {
   "kind": "human",
   "b": 9597,
   "by": "Betizu"
+ },
+ "ni-irungoa-naiz": {
+  "src": "audio/tts/ni-irungoa-naiz.mp3",
+  "kind": "tts",
+  "b": 14688
  },
  "ni-jon-naiz": {
   "src": "audio/human/ni-jon-naiz.mp3",
