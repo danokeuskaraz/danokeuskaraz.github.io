@@ -749,7 +749,7 @@
   const unitNo = (g) => { const u = gramUnit(g); return u ? COURSE.units.indexOf(u) + 1 : 0; };
   function gramItem(g, e, i) {
     if (e.k) return items.find((it) => it.key === e.k) || null;
-    return { key: null, eu: [e.eu], es: [e.es], lesson: null };
+    return { key: null, eu: [e.eu], es: [typeof e.es === "string" ? e.es : gramText(e.es)], lesson: null };
   }
   /** Ejercicios de la píldora: elegir entre dos formas en una frase con hueco. */
   function gramExercises(g) {

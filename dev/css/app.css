@@ -744,3 +744,4 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .gram-new { width: 100%; margin-top: 10px; }
 .nav-dot { position: absolute; top: 4px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
 .x-title { font-size: 1.35rem; margin: 6px 4px 12px; }
+[dir="rtl"] .gram-body em, [dir="rtl"] .gram-body strong { unicode-bidi: isolate; direction: ltr; }
