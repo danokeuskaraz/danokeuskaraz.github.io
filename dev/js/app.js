@@ -911,7 +911,7 @@
           <b class="summit-name">${esc(sm.name)} <span>${fmtM(sm.m)}</span></b>
           <span class="muted small">${first ? esc(t("summitReached")) : t("summitAgain")} · ${esc(sm.where)}</span>
           ${sm.note ? `<p class="small">${miniMarkdown(sm.note, esc).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
-          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t(sm.m === 2428 ? "summitLast" : "summitLastWorld")}</p>` : ""}
+          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t("summitLast")}</p>` : ""}
         </div>
       </div>`;
   }
@@ -2269,7 +2269,7 @@
           <div class="card summits-card">
             <h3>Mendiak · ${t("yourSummits")}</h3>
             <div class="alt-bar"><i style="width:${h ? (h.m / ((lessons[lessons.length - 1].summit || {}).m || 2428)) * 100 : 0}%"></i></div>
-            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t((lessons[lessons.length - 1].summit || {}).m > 2428 ? "lastSummitWorld" : "lastSummit") : ""}</p>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t("lastSummit") : ""}</p>
           </div>`; })()}
           <div class="card">
             <h3>${t("thisWeek")}</h3>
