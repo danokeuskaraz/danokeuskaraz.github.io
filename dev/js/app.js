@@ -357,6 +357,11 @@
 
   const speakerBtn = (text, cls = "") => canSpeak(text)
     ? `<button class="speaker ${cls}" data-say="${esc(text)}" aria-label="${t("listen")}">${ICON.speaker}</button>` : "";
+  /** Otras formas correctas de decirlo, cada una con su audio. */
+  const altsHtml = (list, label) => {
+    const seen = new Set(); list = list.filter((a) => { const n = normalize(a); if (seen.has(n)) return false; seen.add(n); return true; });
+    return list.length ? `<p class="fb-also">${esc(label)}</p>${list.map((a) => `<p class="fb-answer fb-alt" lang="eu">${speakerBtn(a, "sm")}<span>${esc(a)}</span></p>`).join("")}` : "";
+  };
 
   let actx = null;
   function sfx(kind) {
@@ -784,15 +789,15 @@
     if (!u) return { ok: false };
     const norms = answers.map(normalize);
     const exact = norms.indexOf(u);
-    if (exact >= 0) return { ok: true, other: exact > 0 };
+    if (exact >= 0) return { ok: true, other: exact > 0, idx: exact };
     const uw = u.split(" ");
-    for (const a of norms) {
+    for (const [idx, a] of norms.entries()) {
       const tol = a.length >= 12 ? 2 : a.length >= 4 ? 1 : 0;
       if (!tol || levenshtein(u, a) > tol) continue;
       const aw = a.split(" ");
       // Si la palabra distinta es otra palabra del curso, no se perdona.
       const realWord = uw.length === aw.length && uw.some((w, i) => w !== aw[i] && w.length > 0 && KNOWN[lang].has(w));
-      if (!realWord) return { ok: true, typo: true };
+      if (!realWord) return { ok: true, typo: true, idx };
     }
     return { ok: false };
   }
@@ -877,7 +882,8 @@
       foot.classList.add("ok");
       let extra = "";
       if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
-      else if (res.other) extra = `<p>${t("otherWay")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      // Varias respuestas buenas: las demás formas, con su audio («También se dice…»).
+      if (res.alts) extra += altsHtml(ex.answers.filter((a, i) => i !== (res.idx || 0)), t("alsoSay"));
       // Dictado y «Escucha y forma la frase»: la frase oída y su traducción, aunque se haya acertado.
       if (ex.type === "dict" || ex.type === "listen") extra = (extra || `<p class="fb-answer">${esc(res.correct)}</p>`) + (res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : "");
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
@@ -901,6 +907,7 @@
       foot.classList.add("bad");
       fb.innerHTML = `<div class="fb-title">${ART.betizu("sad", 46)}<span>${esc(UI.wrong)}</span></div>
         <p>${t("correctAnswer")}</p><p class="fb-answer">${esc(res.correct)}</p>
+        ${res.alts ? altsHtml(ex.answers.slice(1), t("alsoOk")) : ""}
         ${res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : ""}
         <p class="fb-again">${t("againSoon")}</p>`;
       S.wrong++;
@@ -1377,7 +1384,7 @@
           const r = judge(text, ex.answers, dir === "eu2es" ? "es" : "eu");
           const ok = r.ok && !r.typo;
           return {
-            ok, other: r.other, correct: ex.answers[0],
+            ok, other: r.other, idx: r.idx, correct: ex.answers[0], alts: dir === "es2eu" && !listen,
             meaning: dir === "es2eu" ? (listen ? item.es[0] : "") : "",
             say: item.eu[0]
           };
@@ -1402,7 +1409,7 @@
         check: () => {
           ta.disabled = true;
           const r = judge(ta.value, ex.answers, "eu");
-          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], say: item.eu[0] };
+          return { ok: r.ok, typo: r.typo, other: r.other, idx: r.idx, correct: ex.answers[r.typo ? r.idx : 0], say: item.eu[0], alts: true };
         }
       };
     },

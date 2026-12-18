@@ -707,3 +707,8 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .xprog .bar { height: 10px; }
 .xprog b { font-size: .9rem; min-width: 3ch; text-align: end; }
 .xround { font-weight: 700; margin: 6px 0 2px; }
+
+/* Otras formas correctas («También se dice…»), cada una con su audio */
+.fb-also { margin-top: 8px; }
+.fb-answer.fb-alt { display: flex; align-items: center; gap: 8px; }
+.fb-alt .speaker.sm { width: 34px; height: 34px; flex: none; }
