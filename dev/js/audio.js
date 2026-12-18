@@ -253,6 +253,11 @@ window.DANOK_AUDIO = {
   "kind": "human",
   "b": 5709
  },
+ "amak-haginetako-mina-du": {
+  "src": "audio/tts/amak-haginetako-mina-du.mp3",
+  "kind": "tts",
+  "b": 17136
+ },
  "amak-hortzetako-mina-du": {
   "src": "audio/tts/amak-hortzetako-mina-du.mp3",
   "kind": "tts",
@@ -1198,6 +1203,16 @@ window.DANOK_AUDIO = {
   "kind": "tts",
   "b": 11232
  },
+ "behiak-belardian-daude": {
+  "src": "audio/tts/behiak-belardian-daude.mp3",
+  "kind": "tts",
+  "b": 16128
+ },
+ "behiak-larrean-daude": {
+  "src": "audio/tts/behiak-larrean-daude.mp3",
+  "kind": "tts",
+  "b": 15408
+ },
  "behiak-soroan-daude": {
   "src": "audio/tts/behiak-soroan-daude.mp3",
   "kind": "tts",
@@ -1207,6 +1222,11 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/behin-batean.mp3",
   "kind": "tts",
   "b": 11952
+ },
+ "belardia": {
+  "src": "audio/tts/belardia.mp3",
+  "kind": "tts",
+  "b": 11232
  },
  "belarra-oso-berdea-dago": {
   "src": "audio/tts/belarra-oso-berdea-dago.mp3",
@@ -1773,6 +1793,11 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/bizkarreko-mina-dut.mp3",
   "kind": "tts",
   "b": 14832
+ },
+ "bizkotxoa": {
+  "src": "audio/tts/bizkotxoa.mp3",
+  "kind": "tts",
+  "b": 11952
  },
  "bost-eta-bost-hamar-dira": {
   "src": "audio/human/bost-eta-bost-hamar-dira.mp3",
@@ -3494,6 +3519,11 @@ window.DANOK_AUDIO = {
   "kind": "tts",
   "b": 17856
  },
+ "gaur-atzo-baino-hotzago-egiten-du": {
+  "src": "audio/tts/gaur-atzo-baino-hotzago-egiten-du.mp3",
+  "kind": "tts",
+  "b": 19584
+ },
  "gaur-bero-egiten-du": {
   "src": "audio/human/gaur-bero-egiten-du.mp3",
   "kind": "human",
@@ -3647,6 +3677,11 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/gela-hau-oso-zikina-dago.mp3",
   "kind": "tts",
   "b": 17424
+ },
+ "gelditu": {
+  "src": "audio/tts/gelditu.mp3",
+  "kind": "tts",
+  "b": 11232
  },
  "geltokia-hemendik-gertu-dago": {
   "src": "audio/tts/geltokia-hemendik-gertu-dago.mp3",
@@ -3837,6 +3872,11 @@ window.DANOK_AUDIO = {
   "b": 18381,
   "by": "Betizu"
  },
+ "gosaria-sartuta-dago": {
+  "src": "audio/tts/gosaria-sartuta-dago.mp3",
+  "kind": "tts",
+  "b": 15552
+ },
  "gosaria-zazpietatik-hamarretara-da": {
   "src": "audio/tts/gosaria-zazpietatik-hamarretara-da.mp3",
   "kind": "tts",
@@ -3991,6 +4031,11 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/guztira.mp3",
   "kind": "tts",
   "b": 11232
+ },
+ "haginetako-mina": {
+  "src": "audio/tts/haginetako-mina.mp3",
+  "kind": "tts",
+  "b": 13680
  },
  "haiek-irakasleak-dira": {
   "src": "audio/human/haiek-irakasleak-dira.mp3",
@@ -5957,6 +6002,11 @@ window.DANOK_AUDIO = {
   "kind": "tts",
   "b": 30960
  },
+ "larrea": {
+  "src": "audio/tts/larrea.mp3",
+  "kind": "tts",
+  "b": 11232
+ },
  "larrialdiak": {
   "src": "audio/human/larrialdiak.mp3",
   "kind": "human",
@@ -6043,6 +6093,11 @@ window.DANOK_AUDIO = {
   "kind": "tts",
   "b": 17280
  },
+ "lehengusuekin-jolasten-naiz": {
+  "src": "audio/tts/lehengusuekin-jolasten-naiz.mp3",
+  "kind": "tts",
+  "b": 17712
+ },
  "leihoa-ireki-dezakezu-mesedez": {
   "src": "audio/tts/leihoa-ireki-dezakezu-mesedez.mp3",
   "kind": "tts",
@@ -6118,6 +6173,11 @@ window.DANOK_AUDIO = {
   "src": "audio/tts/logela-bat-nahi-nuke-bi-gauetarako.mp3",
   "kind": "tts",
   "b": 20592
+ },
+ "logela-bikoitza-ala-bakarrekoa": {
+  "src": "audio/tts/logela-bikoitza-ala-bakarrekoa.mp3",
+  "kind": "tts",
+  "b": 18288
  },
  "logela-bikoitza-edo-bakarrekoa": {
   "src": "audio/tts/logela-bikoitza-edo-bakarrekoa.mp3",
