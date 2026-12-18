@@ -759,7 +759,7 @@
       const eu = item.eu[0];
       const re = new RegExp("(^|[^\\p{L}])(" + e.a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\p{L}])", "u");
       if (!re.test(eu)) return null;
-      return { type: "gap", item, eu, gap: eu.replace(re, "$1___"), a: e.a, opts: shuffle([e.a, e.b]) };
+      return { type: "gap", item, eu, gap: eu.replace(re, "$1___"), a: e.a, opts: shuffle([e.a, e.b]), gkey: `gr:${g.id}:${i + 1}` };
     }).filter(Boolean));
   }
   const gramRow = (g, extra = "") => `
@@ -845,7 +845,13 @@
     const rest = doneItems.filter((i) => !due.includes(i)).map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) }));
     rest.sort((a, b) => b.w - a.w);
     const chosen = shuffle(due.concat(rest.slice(0, Math.max(0, 10 - due.length)).map((x) => x.i)));
-    return chosen.map((i) => exForItem(i, wordPool, doneItems)).filter(Boolean);
+    const out = chosen.map((i) => exForItem(i, wordPool, doneItems)).filter(Boolean);
+    // Gramatika-txokoa: uno o dos ejercicios de las píldoras ya hechas, antes los que se han fallado.
+    const gaps = gramList().filter(gramDone).flatMap(gramExercises)
+      .map((x) => ({ x, w: Math.random() * (1 + 3 * (state.mistakes[x.gkey] || 0)) }))
+      .sort((a, b) => b.w - a.w).slice(0, out.length >= 8 ? 2 : 1).map((o) => o.x);
+    for (const g of gaps) out.splice(1 + Math.floor(Math.random() * out.length), 0, g);
+    return out;
   }
 
   /** Vuelve a generar un ejercicio fallado (fichas barajadas de nuevo). */
@@ -975,6 +981,7 @@
         fb.insertAdjacentHTML("beforeend", `<p class="fb-heart">${ICON.heart} ${esc(t("heartBack"))}</p>`);
       }
       if (key && (S.kind !== "lesson" && S.kind !== "reto" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
+      if (ex.gkey && state.mistakes[ex.gkey] && !ex.failed) { state.mistakes[ex.gkey]--; if (!state.mistakes[ex.gkey]) delete state.mistakes[ex.gkey]; }
       if (key && (S.kind !== "lesson" && S.kind !== "reto" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
         if (!state.mistakes[key]) delete state.mistakes[key];
@@ -997,6 +1004,7 @@
         document.querySelector(".hearts").classList.add("hit");
       }
       if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
+      if (ex.gkey) state.mistakes[ex.gkey] = (state.mistakes[ex.gkey] || 0) + 1;
       if (key && ex.item.lesson && isDone(ex.item.lesson)) srsAnswer(key, false);
       save();
       const again = regenerate(ex);
@@ -1375,6 +1383,7 @@
       const { item } = ex;
       const [pre, post] = ex.gap.split("___");
       body.innerHTML = `
+        ${S.kind !== "gram" ? `<p class="back-tag"><span class="badge">🧩 Gramatika-txokoa</span></p>` : ""}
         <h2 class="ex-title">${t("gramPick")}</h2>
         <div class="prompt-row gap-row" dir="ltr" lang="eu"><div class="prompt-word">${esc(pre)}<span class="gap-slot">＿＿</span>${esc(post)}</div></div>
         <p class="muted center">${esc(sh(item))}</p>
