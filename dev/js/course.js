@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.18y",
+  version: "2026.12.18z2",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -344,13 +344,13 @@ El verbo suele ir **al final**: *Ni Jon naiz* (Yo soy Jon). El pronombre se pued
 
 Los nombres llevan normalmente el artículo **-a** pegado al final: *ikaslea* (el estudiante). En plural es **-ak**: *ikasleak*.
 
-Para decir de dónde eres se añade **-koa** al lugar: *Bilbokoa naiz* (soy de Bilbao).`,
+Para decir de dónde eres se añade **-koa** al lugar: *Bilbokoa naiz* (soy de Bilbao), *Gasteizkoa naiz*. Si el lugar acaba en **-n** o **-l**, es **-goa**: *Irungoa naiz*, *Usurbilgoa naiz*.`,
       recap: {
         points: [
           ["Ni naiz · zu zara · hura da", "El verbo *izan* (ser) va al final: *Ni Jon naiz*. El pronombre se puede omitir: *Jon naiz*."],
           ["gu gara · zuek zarete · haiek dira", "Las formas de plural de *izan*: somos, sois, son."],
           ["ikaslea → ikasleak", "El artículo va pegado al final: *-a* en singular y *-ak* en plural. No hay género: *ikaslea* es «el estudiante» y «la estudiante»."],
-          ["Bilbokoa naiz · Nongoa zara?", "Para decir de dónde eres se añade *-koa* al lugar (en plural, *-koak*)."],
+          ["Bilbokoa naiz · Irungoa naiz · Nongoa zara?", "Para decir de dónde eres se añade *-koa* al lugar (en plural, *-koak*). Tras *-n* o *-l* es *-goa*: *Irungoa*."],
           ["Nire izena Jon da · Zein da zure izena?", "*Nire* (mi) y *zure* (tu) van delante del nombre."]
         ],
         words: ["u2l1:w1", "u2l1:w2", "u2l1:w3", "u2l1:w4", "u2l2:w3", "u2l2:w5", "u2l3:w1", "u2l4:w7"],
@@ -404,14 +404,16 @@ Para decir de dónde eres se añade **-koa** al lugar: *Bilbokoa naiz* (soy de B
             ["Donostiakoa", "de San Sebastián|de Donostia"],
             ["Gasteizkoa", "de Vitoria|de Gasteiz|de Vitoria-Gasteiz"],
             ["euskalduna", "vasco|vasca|vascohablante|euskaldun"],
-            ["baina", "pero"]
+            ["baina", "pero"],
+            ["Irungoa", "de Irun|de Irún"]
           ],
           sentences: [
             ["Nongoa zara?", "¿De dónde eres?|¿De dónde es usted?"],
             ["Ni Bilbokoa naiz.|Bilbokoa naiz.", "Yo soy de Bilbao.|Soy de Bilbao."],
             ["Miren Donostiakoa da.", "Miren es de San Sebastián.|Miren es de Donostia."],
             ["Ni Gasteizkoa naiz, baina zu Bilbokoa zara.", "Yo soy de Vitoria, pero tú eres de Bilbao.|Yo soy de Gasteiz, pero tú eres de Bilbao."],
-            ["Zu euskalduna zara?", "¿Eres vasco?|¿Eres vasca?|¿Tú eres vasco?|¿Tú eres vasca?|¿Es usted vasco?|¿Es usted vasca?|¿Eres vascohablante?|¿Eres euskaldun?"]
+            ["Zu euskalduna zara?", "¿Eres vasco?|¿Eres vasca?|¿Tú eres vasco?|¿Tú eres vasca?|¿Es usted vasco?|¿Es usted vasca?|¿Eres vascohablante?|¿Eres euskaldun?"],
+            ["Ni Irungoa naiz.|Irungoa naiz.", "Yo soy de Irun.|Soy de Irun.|Yo soy de Irún.|Soy de Irún."]
           ]
         },
         {

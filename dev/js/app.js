@@ -739,12 +739,12 @@
       </div>`;
   }
 
-  /* ── Gramatika-txokoa (BETA): trucos cortos que se abren al terminar una unidad ── */
+  /* ── Gramatika-txokoa: trucos cortos que se abren al terminar una unidad ── */
   const gramText = (o) => (o && (o[LANG] || o.es)) || "";
   const gramUnit = (g) => COURSE.units.find((u) => u.id === g.after);
   const gramOpen = (g) => { const u = gramUnit(g); return !!u && (state.unlockAll || unitDone(u)); };
   const gramDone = (g) => !!state.seen["gr:" + g.id];
-  const gramList = () => (BETA ? GRAM.filter(gramUnit) : []);
+  const gramList = () => GRAM.filter(gramUnit);
   const gramPending = () => gramList().filter((g) => gramOpen(g) && !gramDone(g));
   const unitNo = (g) => { const u = gramUnit(g); return u ? COURSE.units.indexOf(u) + 1 : 0; };
   function gramItem(g, e, i) {
@@ -2562,7 +2562,7 @@
           ${mini ? "</details>" : "</div>"}`;
   }
 
-  /* Material extra ordenado (BETA): retos arriba en pequeño, gramática, novedades;
+  /* Material extra ordenado: retos arriba en pequeño, gramática, novedades;
      lo ya terminado se pliega en «Hechas» para que la página no se llene. */
   function esaerakCard() {
     if (!ESAERAK.length) return "";
@@ -2576,7 +2576,7 @@
             <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
           </div>`;
   }
-  function renderExtraBeta() {
+  function renderExtraNew() {
     const cards = [];
     if (GABONAK.length && gabonSeason()) cards.push(["gabonak", gabonakCard()]);
     if (STREET.length) cards.push(["street", streetCard()]);
@@ -2602,35 +2602,7 @@
   }
 
   function renderExtra() {
-    if (BETA) return renderExtraBeta();
-    const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
-    app.innerHTML = `
-      <div class="screen">
-        ${topbar()}
-        <main class="page">
-          <div class="card hero">
-            <h2>${t("extraTitle")}</h2>
-            <p>${t("extraText")}</p>
-          </div>
-          ${gabonSeason() ? gabonakCard() : ""}
-          ${retoCard()}
-          ${streetCard()}
-          ${ESAERAK.length ? `
-          <div class="card esaera-card">
-            <h3>📜 Esaera zaharrak <span class="muted">· ${t("esaerakSub")}</span></h3>
-            ${sample ? `<p class="esaera-sample" dir="ltr" lang="eu">«${esc(sample.eu)}»</p>` : ""}
-            <p class="small">${t("esaerakText")}</p>
-            <button class="btn primary big" data-go="esaerak">${t("esaerakGo")}</button>
-            <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
-          </div>` : ""}
-          ${gabonSeason() ? "" : gabonakCard()}
-          <div class="card soon-card">
-            <h3>🎶 Kantak <span class="muted">· ${t("kantakSub")}</span></h3>
-            <p class="small muted">${t("kantakSoon")}</p>
-          </div>
-        </main>
-        ${nav("extra")}
-      </div>`;
+    return renderExtraNew();
   }
 
   function renderEsaerak() {
