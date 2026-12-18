@@ -641,6 +641,30 @@
   const gabonItem = (g) => ({ key: "gb:" + g.id, eu: [g.eu], es: [g.t[LANG] || g.t.es], lesson: null, card: { html: gabonHtml(g), q: "gabonakQ" } });
   /** Temporada de Navidad: del 1 de diciembre al 7 de enero la tarjeta sale la primera. */
   const gabonSeason = () => { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 7); };
+  /* Datos curiosos propios de cada extra (en el idioma de la persona, o en castellano). */
+  const EXTRA_FACTS = { street: window.DANOK_STREET_FACTS, gabonak: window.DANOK_GABONAK_FACTS, esaerak: window.DANOK_ESAERAK_FACTS };
+  const extraFacts = (kind) => { const f = EXTRA_FACTS[kind] || {}; return (f[LANG] && f[LANG].length ? f[LANG] : f.es) || [""]; };
+  const factBox = (fact) => `
+            <div class="fact">
+              <div class="fact-head"><span class="fact-dog">${ART.txakur("happy", 44)}</span><span><b>${esc(UI.didYouKnow || "Ba al zenekien?")}</b><span class="muted">${t("didYouKnow")}</span></span></div>
+              ${miniMarkdown(fact, esc)}
+            </div>`;
+  /** Cuántas tarjetas de un extra se han visto ya: { n, m, p } (p: porcentaje). */
+  const extraSeen = (kind) => {
+    const [list, pre] = kind === "gabonak" ? [GABONAK, "gb:"] : [STREET, "st:"];
+    const n = list.filter((x) => state.seen[pre + x.id]).length;
+    return { n, m: list.length, p: list.length ? Math.round((n / list.length) * 100) : 0 };
+  };
+  /** Barra de progreso de un extra: «8 de 26 palabras vistas (31 %)» y cuántas quedan. */
+  function extraProgress(kind, seenKey) {
+    const { n, m, p } = extraSeen(kind);
+    return `
+        <div class="xprog">
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${n}"><i style="width:${p}%"></i></div>
+          <b>${p}%</b>
+        </div>
+        <p class="small muted">${t(seenKey, { n, m })} · ${n >= m ? t("extraAllSeen") : t("extraLeft", { n: m - n })}</p>`;
+  }
   function cardExercises(kind) {
     const all = kind === "gabonak" ? GABONAK.map(gabonItem) : STREET.map(signItem);
     if (!all.length) return null;
@@ -654,7 +678,6 @@
   }
   function streetCard() {
     if (!STREET.length) return "";
-    const seen = STREET.filter((sg) => state.seen["st:" + sg.id]).length;
     const show = ["irteera", "erretzea-debekatuta", "itxita"].map((id) => STREET.find((sg) => sg.id === id)).filter(Boolean);
     return `
       <div class="card street-card">
@@ -662,13 +685,12 @@
         <div class="sign-row">${show.map((sg) => signHtml(sg, true)).join("")}</div>
         <p class="small">${t("streetText")}</p>
         <button class="btn primary big" data-act="street">${t("streetGo")} <span class="pill">+8 XP</span></button>
-        <p class="small muted">${t("streetSeen", { n: seen, m: STREET.length })}</p>
+        ${extraProgress("street", "streetSeen")}
       </div>`;
   }
 
   function gabonakCard() {
     if (!GABONAK.length || !BETA) return "";
-    const seen = GABONAK.filter((g) => state.seen["gb:" + g.id]).length;
     const show = ["gabon-zoriontsuak", "olentzero", "elurra"].map((id) => GABONAK.find((g) => g.id === id)).filter(Boolean);
     return `
       <div class="card gabon-card">
@@ -676,7 +698,7 @@
         <div class="sign-row">${show.map((g) => gabonHtml(g, true)).join("")}</div>
         <p class="small">${t("gabonakText")}</p>
         <button class="btn primary big" data-act="gabonak">${t("gabonakGo")} <span class="pill">+8 XP</span></button>
-        <p class="small muted">${t("gabonakSeen", { n: seen, m: GABONAK.length })}</p>
+        ${extraProgress("gabonak", "gabonakSeen")}
       </div>`;
   }
 
@@ -764,6 +786,7 @@
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
     S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
+    if (kind === "street" || kind === "gabonak") S.seen0 = extraSeen(kind).n;
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -952,7 +975,7 @@
     // Primera vez: el primer dato de la lección; al repetirla, los siguientes.
     const fact = s.kind === "lesson"
       ? (s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
-      : s.kind === "gabonak" ? pick(((window.DANOK_GABONAK_FACTS || {})[LANG] || (window.DANOK_GABONAK_FACTS || {}).es || [""]))
+      : EXTRA_FACTS[s.kind] ? pick(extraFacts(s.kind))
       : pick(lessons.filter(isDone).flatMap((l) => l.facts).concat([""]));
     const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
@@ -971,6 +994,7 @@
             <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
           </div>
           ${s.kind === "lesson" ? summitCard(s.lesson, firstTime) : ""}
+          ${s.seen0 != null ? (() => { const x = extraSeen(s.kind); return `<p class="xround">${t("extraRound", { k: x.n - s.seen0, n: x.n, m: x.m, p: x.p })}</p>`; })() : ""}
           ${s.kind === "lesson" ? shareRow(s, true) : ""}
           ${fact ? `
             <div class="fact">
@@ -2420,6 +2444,7 @@
             <h2>📜 Esaera zaharrak</h2>
             <p>${t("esaerakIntro")}</p>
           </div>
+          ${EXTRA_FACTS.esaerak ? `<div class="card">${factBox(pick(extraFacts("esaerak")))}</div>` : ""}
           ${ESAERAK.map((e) => {
             const eq = L(e.eq);
             return `
