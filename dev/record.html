@@ -222,6 +222,7 @@
   <script src="js/course.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/street.js"></script>
+  <script src="js/gabonak.js"></script>
   <script src="js/esaerak.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
@@ -233,7 +234,7 @@
     const texts = audioTexts(window.COURSE);
     // Carteles de «Kaleko euskara»: mismo texto (y nombre de audio) que usa la voz sintética.
     const STREET_UNIT = "s";
-    const alsoIn = { s: [], r: [] };
+    const alsoIn = { s: [], r: [], g: [] };
     for (const sg of window.DANOK_STREET || []) {
       const text = sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase();
       const slug = window.Danok.audioSlug(text);
@@ -242,6 +243,14 @@
       // si no, en producción no aparecería en ningún sitio (las unidades beta no se ven).
       if (texts.some((t) => t.slug === slug)) alsoIn[STREET_UNIT].push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
       else texts.push({ slug, text, es: sg.t.es, unit: STREET_UNIT });
+    }
+    // Gabonak (palabras de Navidad).
+    const GABONAK_UNIT = "g";
+    for (const g of window.DANOK_GABONAK || []) {
+      const slug = window.Danok.audioSlug(g.eu);
+      if (!slug) continue;
+      const item = { slug, text: g.eu, es: g.t.es, unit: GABONAK_UNIT };
+      if (texts.some((t) => t.slug === slug)) alsoIn[GABONAK_UNIT].push(item); else texts.push(item);
     }
     // Refranes de «Material extra».
     const ESAERAK_UNIT = "r";
@@ -252,7 +261,7 @@
       if (texts.some((t) => t.slug === slug)) alsoIn[ESAERAK_UNIT].push(item); else texts.push(item);
     }
     const unitList = (u) => u === "" ? texts : texts.filter((t) => String(t.unit) === u).concat(alsoIn[u] || []);
-    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
+    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : u === GABONAK_UNIT ? "🎄 Gabonak (Navidad)" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
     const $ = (id) => document.getElementById(id);
     // Frases que ya tienen voz humana publicada: se pueden regrabar, pero no cuentan como pendientes.
     const humanSrc = (slug) => { const a = (window.DANOK_AUDIO || {})[slug]; return a && a.kind === "human" ? a.src : ""; };
@@ -306,6 +315,7 @@
     }
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("")
       + (texts.some((t) => t.unit === STREET_UNIT) ? `<option value="${STREET_UNIT}">${unitName(STREET_UNIT)}</option>` : "")
+      + (texts.some((t) => t.unit === GABONAK_UNIT) || alsoIn[GABONAK_UNIT].length ? `<option value="${GABONAK_UNIT}">${unitName(GABONAK_UNIT)}</option>` : "")
       + (texts.some((t) => t.unit === ESAERAK_UNIT) ? `<option value="${ESAERAK_UNIT}">${unitName(ESAERAK_UNIT)}</option>` : "");
     // Cada unidad dice en el desplegable si ya está completa o cuántas le faltan,
     // para encontrar los huecos sin entrar una a una.

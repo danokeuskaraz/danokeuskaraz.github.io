@@ -683,3 +683,21 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .reto-card .reto-got { margin: 16px 0 6px; font-weight: 700; }
 .reto-time { margin: -4px 0 8px; font-weight: 700; opacity: .8; }
 .reto-board small { font-size: 14px; opacity: .75; }
+
+/* Copia en la nube (beta) */
+.cloud-card h3 { display: flex; align-items: center; gap: 8px; }
+.cloud-card .tag { font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 99px; background: var(--line); color: var(--muted); }
+.cloud-card .btn.danger-ghost { margin: 0 auto; }
+.code.cloud-code { display: block; font-size: 1.1rem; text-align: center; letter-spacing: .06em; word-break: normal; resize: none; text-transform: uppercase; }
+.btn.busy { opacity: .6; pointer-events: none; }
+
+/* Material extra · Gabonak: tarjetas de Navidad */
+.gcard { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 14px; font: 800 1.35rem/1.15 Georgia, "Times New Roman", serif; box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.12); text-align: center; max-width: 100%; position: relative; }
+.gcard.sm { padding: 7px 11px; font-size: .8rem; gap: 6px; border-radius: 9px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.gcard-ic { font-size: 1.25em; line-height: 1; }
+.g-greet { background: #9f1d24; color: #fde68a; border: 3px solid #e8c25a; outline: 2px solid #9f1d24; font-style: italic; }
+.g-time { background: radial-gradient(circle at 80% 20%, #2b3a7a, #141b3f); color: #fff3c4; border: 2px solid #e8c25a; }
+.g-people { background: #6b3f1d; color: #fff3e0; border: 3px dashed #f2d3a4; }
+.g-thing { background: #1f5f3a; color: #fff; border: 3px solid #fff; outline: 2px solid #1f5f3a; background-image: radial-gradient(rgba(255,255,255,.35) 1.2px, transparent 1.5px); background-size: 14px 14px; }
+.g-food { background: #fff8ea; color: #9f1d24; border: 2px solid #9f1d24; box-shadow: inset 0 0 0 4px #fff8ea, inset 0 0 0 5px #e7b9a0, 0 3px 0 rgba(0,0,0,.18); }
+.gcard.sm.g-greet, .gcard.sm.g-thing { outline-width: 1px; }
