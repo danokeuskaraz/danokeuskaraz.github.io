@@ -392,7 +392,7 @@
     if (it.kind !== "word") continue;
     for (const e of it.eu) {
       const k = normalize(e);
-      if (!gloss.has(k)) gloss.set(k, it.es.slice(0, 3).join(" · ") + (it.hint ? ` (${it.hint})` : ""));
+      if (!gloss.has(k)) gloss.set(k, gl(it).slice(0, 3).join(" · ") + (it.hint ? ` (${it.hint})` : ""));
     }
   }
 
@@ -439,6 +439,9 @@
   }
 
   const textOf = (item, lang) => (lang === "eu" ? item.eu[0] : item.es[0]);
+  /** Significados para enseñar, con las dos formas juntas donde el euskera no marca género («contento/a»). */
+  function gl(item) { return item.esShow || (item.esShow = window.Danok.genderJoin(item.es, LANG)); }
+  function sh(item) { return gl(item)[0]; }
 
   /** Ordena candidatos por cercanía a la lección (misma lección, misma unidad, resto). */
   function byProximity(pool, lesson) {
@@ -629,7 +632,7 @@
         </div>
         ${w ? `<div class="wod">
           <div class="kicker">💬 Eguneko hitza</div>
-          <div class="wod-row">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.slice(0, 2).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></div>
+          <div class="wod-row">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(gl(w).slice(0, 2).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></div>
         </div>` : ""}
       </div>`;
   }
@@ -1293,7 +1296,7 @@
     mc(ex, body) {
       const { item, dir } = ex;
       const optLang = dir === "eu2es" ? "es" : "eu";
-      const title = ex.card ? t(ex.card.q) : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
+      const title = ex.card ? t(ex.card.q) : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(sh(item)) });
       const prompt = ex.card ? `<div class="sign-stage">${ex.card.html}${speakerBtn(item.eu[0], "round")}</div>` : dir === "eu2es"
         ? `<div class="prompt-row">${speakerBtn(item.eu[0], "round")}<div class="prompt-word">${hinted(item.eu[0])}</div></div>
            ${ex.isNew ? `<p class="new-tip"><span class="badge">${t("newWord")}</span> ${t("tapWord")}</p>` : ""}`
@@ -1305,7 +1308,7 @@
           ${ex.options.map((o, i) => `
             <button class="opt" data-i="${i}">
               <kbd>${i + 1}</kbd>
-              <span class="opt-text">${esc(textOf(o, optLang))}${optLang === "es" && o.hint ? `<small>${esc(o.hint)}</small>` : ""}</span>
+              <span class="opt-text">${esc(optLang === "es" ? sh(o) : textOf(o, optLang))}${optLang === "es" && o.hint ? `<small>${esc(o.hint)}</small>` : ""}</span>
             </button>`).join("")}
         </div>`;
       let sel = -1;
@@ -1327,14 +1330,14 @@
           const btns = body.querySelectorAll(".opt");
           btns[ex.options.indexOf(item)].classList.add("right");
           if (!ok) btns[sel].classList.add("wrong");
-          return { ok, correct: textOf(item, optLang), meaning: dir === "es2eu" ? "" : `${item.eu[0]} = ${item.es[0]}`, say: item.eu[0] };
+          return { ok, correct: optLang === "es" ? sh(item) : textOf(item, optLang), meaning: dir === "es2eu" ? "" : `${item.eu[0]} = ${sh(item)}`, say: item.eu[0] };
         }
       };
     },
 
     build(ex, body, listen = false) {
       const { item, dir } = ex;
-      const fromText = dir === "es2eu" ? item.es[0] : item.eu[0];
+      const fromText = dir === "es2eu" ? sh(item) : item.eu[0];
       const head = listen
         ? `<h2 class="ex-title">${t("listenBuild")}</h2>
            <div class="listen-row">
@@ -1387,7 +1390,7 @@
           const ok = r.ok && !r.typo;
           return {
             ok, other: r.other, idx: r.idx, correct: ex.answers[0], alts: dir === "es2eu" && !listen,
-            meaning: dir === "es2eu" ? (listen ? item.es[0] : "") : "",
+            meaning: dir === "es2eu" ? (listen ? sh(item) : "") : "",
             say: item.eu[0]
           };
         }
@@ -1400,7 +1403,7 @@
       const { item } = ex;
       body.innerHTML = `
         <h2 class="ex-title">${t("writeBasque")}</h2>
-        <div class="prompt-row"><div class="bubble">${esc(item.es[0])}${item.hint ? ` <small>(${esc(item.hint)})</small>` : ""}</div></div>
+        <div class="prompt-row"><div class="bubble">${esc(sh(item))}${item.hint ? ` <small>(${esc(item.hint)})</small>` : ""}</div></div>
         <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("writeHere")}"></textarea>
         <button class="link-btn" data-act="type-hint">${t("tooHard")}</button>`;
       const ta = body.querySelector("textarea");
@@ -1441,7 +1444,7 @@
         check: () => {
           ta.disabled = true;
           const r = judge(ta.value, ex.answers, "eu");
-          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], meaning: item.es[0], say: item.eu[0] };
+          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], meaning: sh(item), say: item.eu[0] };
         }
       };
     },
@@ -1452,7 +1455,7 @@
         <h2 class="ex-title">${t("matchWords")}</h2>
         <div class="match">
           <div class="col">${left.map((p, i) => `<button class="tile m" data-side="l" data-i="${i}">${esc(p.eu[0])}</button>`).join("")}</div>
-          <div class="col">${right.map((p, i) => `<button class="tile m" data-side="r" data-i="${i}">${esc(p.es[0])}${p.hint ? `<small>${esc(p.hint)}</small>` : ""}</button>`).join("")}</div>
+          <div class="col">${right.map((p, i) => `<button class="tile m" data-side="r" data-i="${i}">${esc(sh(p))}${p.hint ? `<small>${esc(p.hint)}</small>` : ""}</button>`).join("")}</div>
         </div>`;
       let selL = null, selR = null, matched = 0, errors = 0;
       const btn = (side, i) => body.querySelector(`[data-side="${side}"][data-i="${i}"]`);
@@ -2187,7 +2190,7 @@
         <h2>${esc(l.title)}</h2>
         <p class="muted">${esc(l.es)}</p>
         <div class="chips">
-          ${l.wordItems.map((w) => `<span class="chip" title="${esc(w.es[0])}"><b>${esc(w.eu[0])}</b> ${esc(w.es[0])}</span>`).join("")}
+          ${l.wordItems.map((w) => `<span class="chip" title="${esc(sh(w))}"><b>${esc(w.eu[0])}</b> ${esc(sh(w))}</span>`).join("")}
         </div>
         ${d ? `<p class="muted small">${d.count === 1 ? t("doneOnce") : t("doneTimes", { n: d.count })} · ${t("best", { n: d.best })}</p>` : ""}
         <p class="pill-step"><b>${t("pillOf", { n: pillOf(l) })}</b> · ${t(pillOf(l) === 1 ? "pillWords" : "pillSentences")} · ${t("pillMin")}</p>
@@ -2206,7 +2209,7 @@
         ${u.recap && unitDone(u) ? `<button class="btn ghost recap-btn" data-recap="${u.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         <h3>${t("vocab")}</h3>
         <ul class="vocab">
-          ${words.map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></li>`).join("")}
+          ${words.map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(gl(w).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></li>`).join("")}
         </ul>
       </div>`);
   }
@@ -2218,7 +2221,7 @@
   function recapHtml(u) {
     const r = u.recap;
     const list = (keys) => keys.map((k) => ITEM.get(k)).filter(Boolean)
-      .map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es[0])}</span></li>`).join("");
+      .map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(sh(w))}</span></li>`).join("");
     return `
       <div class="recap" style="--c:${u.color}">
         <div class="kicker">${t("unit", { n: u.index + 1 })} · ${esc(UI.recap)}</div>
@@ -2281,7 +2284,7 @@
             ${learned.length ? `
               <input class="search" type="search" placeholder="${t("search")}" aria-label="${t("searchWord")}">
               <ul class="vocab" id="vocab">
-                ${learned.map((w) => `<li data-q="${esc(normalize(w.eu.join(" ") + " " + w.es.join(" ")))}">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}</span></li>`).join("")}
+                ${learned.map((w) => `<li data-q="${esc(normalize(w.eu.join(" ") + " " + w.es.join(" ")))}">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(gl(w).join(", "))}</span></li>`).join("")}
               </ul>` : `<p class="muted">${t("noWords")}</p>`}
           </div>
         </main>

@@ -149,5 +149,62 @@
     return course;
   }
 
-  root.Danok = { normalize, audioSlug, split, flatten, audioTexts, miniMarkdown, escapeHtml, levenshtein, localize };
+  /* El euskera no marca género: «pozik nago» vale para «contento» y «contenta».
+     Si las alternativas de la traducción traen las dos formas, se enseñan juntas
+     («Estoy contento/a.») y se aceptan las dos al corregir, como siempre. */
+  const GENDER = {
+    es: { ends: [["o", "a"], ["os", "as"], ["", "a"], ["es", "as"], ["ón", "ona", "a"], ["ín", "ina", "a"], ["és", "esa", "a"]], words: [["el", "la"], ["los", "las"], ["lo", "la"], ["ellos", "ellas"], ["él", "ella"]], not: "perdón partido eso esto llevarlo tomarlo" },
+    it: { ends: [["o", "a"], ["i", "e"]], words: [["il", "la"], ["lo", "la"], ["i", "le"], ["gli", "le"]], not: "preferisci prendi senti vieni vivi previsioni cioccolato legno portarlo prenderlo" },
+    fr: { ends: [["", "e"], ["s", "es"], ["x", "se"], ["f", "ve"], ["", "ne"], ["er", "ère"], ["eur", "euse"]], words: [["le", "la"], ["il", "elle"], ["ils", "elles"]] },
+    de: { ends: [["", "in"], ["", "innen"]], words: [] },
+    ar: { ends: [["", "ة"], ["ون", "ات"], ["ين", "ات"], ["ا", "ة"]], words: [["هم", "هن"], ["هو", "هي"]], not: "تفاح التفاح جبن الجبن وجبنا الدجاج دجاج سمك حفل ليل رقص" }
+  };
+  const LETTER = /[\p{L}\p{M}]/u;
+  /** Si a (masculino) y b (femenino) son la misma palabra en los dos géneros, devuelve «a/sufijo». */
+  function genderWord(a, b, g) {
+    if (a === b) return a;
+    const la = a.toLowerCase(), lb = b.toLowerCase();
+    const whole = g.words.some(([m, f]) => la === m && lb === f) ? a + "/" + b : null;
+    let p = 0;
+    while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    let s = 0;
+    while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+    // Lo común del final que todavía es palabra va con la terminación (nuev-os / nuev-as).
+    while (s > 0 && LETTER.test(a[a.length - s])) s--;
+    const ma = a.slice(p, a.length - s), fb = b.slice(p, b.length - s);
+    const bare = la.replace(/[^\p{L}\p{M}']/gu, "");
+    if (g.not && (" " + g.not + " ").includes(" " + bare + " ")) return whole;
+    const end = p >= 2 && LETTER.test(a[p - 1]) && g.ends.find(([m, f]) => ma === m && fb === f);
+    if (!end) return whole;
+    return a.slice(0, a.length - s) + "/" + (end[2] || fb) + a.slice(a.length - s);
+  }
+  function genderPair(a, b, lang) {
+    const g = GENDER[lang];
+    if (!g) return null;
+    const ta = a.split(" "), tb = b.split(" ");
+    if (ta.length !== tb.length || a === b) return null;
+    const out = [];
+    for (let i = 0; i < ta.length; i++) {
+      const w = genderWord(ta[i], tb[i], g);
+      if (w == null) return null;
+      out.push(w);
+    }
+    return out.join(" ");
+  }
+  /** Lista de significados para enseñar: las parejas masculino/femenino van juntas. */
+  function genderJoin(list, lang) {
+    const used = new Set(), out = [];
+    list.forEach((a, i) => {
+      if (used.has(i)) return;
+      for (let j = i + 1; j < list.length; j++) {
+        if (used.has(j)) continue;
+        const both = genderPair(a, list[j], lang) || genderPair(list[j], a, lang);
+        if (both) { used.add(j); out.push(both); return; }
+      }
+      out.push(a);
+    });
+    return out;
+  }
+
+  root.Danok = { normalize, audioSlug, split, flatten, audioTexts, miniMarkdown, escapeHtml, levenshtein, localize, genderJoin };
 })(typeof window !== "undefined" ? window : globalThis);
