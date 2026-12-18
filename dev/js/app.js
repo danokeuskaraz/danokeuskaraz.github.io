@@ -17,7 +17,8 @@
   // Idiomas disponibles: castellano (el original) y los que tengan traducción cargada.
   const UI_ALL = window.DANOK_UI || {};
   const LANG_INFO = window.DANOK_UI_LANGS || { es: ["Español", "ltr"] };
-  const LANGS = Object.keys(LANG_INFO).filter((c) => c === "es" || ((window.DANOK_LANGS || {})[c] && UI_ALL[c]));
+  // La traducción del curso de cada idioma (js/lang/xx.js) se descarga solo si es el elegido (index.html).
+  const LANGS = Object.keys(LANG_INFO).filter((c) => c === "es" || UI_ALL[c]);
   // Si el navegador no deja guardar datos (visores incrustados), el idioma elegido
   // se recuerda en window.name, que sobrevive a la recarga de la página.
   const nameLang = (() => { try { const m = /(?:^|;)danok-lang:([a-z]{2})(?:;|$)/.exec(window.name || ""); return m && m[1]; } catch (e) { return null; } })();
@@ -39,7 +40,8 @@
   const PROFILES = readProfiles();
   const writeProfiles = () => { try { localStorage.setItem(PROFILES_KEY, JSON.stringify(PROFILES)); } catch (e) { /* */ } };
   const savedLang = (() => { try { return (JSON.parse(localStorage.getItem(storeOf(PROFILES.active)) || "{}") || {}).lang; } catch (e) { return null; } })() || nameLang;
-  const LANG = LANGS.includes(savedLang) ? savedLang : "es";
+  // Si la traducción no ha llegado (sin red y sin caché), se sigue en castellano en vez de romperse.
+  const LANG = LANGS.includes(savedLang) && (savedLang === "es" || (window.DANOK_LANGS || {})[savedLang]) ? savedLang : "es";
   if (LANG !== "es") localize(COURSE, window.DANOK_LANGS[LANG]);
   // Unidades nuevas (beta: true): en producción solo se ven en castellano o cuando su idioma ya las tiene traducidas.
   if (!BETA) COURSE.units = COURSE.units.filter((u) => !u.beta || LANG === "es" || (((window.DANOK_LANGS[LANG] || {}).units || {})[u.id]));
@@ -679,7 +681,7 @@
   }
   /** Repaso: datos de las lecciones hechas y de los extras (carteles, refranes y, en Navidad, Gabonak). */
   const reviewFacts = () => lessons.filter(isDone).flatMap((l) => l.facts)
-    .concat(extraFacts("street"), extraFacts("esaerak"), BETA && gabonSeason() ? extraFacts("gabonak") : []);
+    .concat(extraFacts("street"), extraFacts("esaerak"), gabonSeason() ? extraFacts("gabonak") : []);
   /** Cuántas tarjetas de un extra se han visto ya: { n, m, p } (p: porcentaje). */
   const extraSeen = (kind) => {
     const [list, pre] = kind === "gabonak" ? [GABONAK, "gb:"] : [STREET, "st:"];
@@ -721,7 +723,7 @@
   }
 
   function gabonakCard() {
-    if (!GABONAK.length || !BETA) return "";
+    if (!GABONAK.length) return "";
     const show = ["gabon-zoriontsuak", "olentzero", "elurra"].map((id) => GABONAK.find((g) => g.id === id)).filter(Boolean);
     return `
       <div class="card gabon-card">

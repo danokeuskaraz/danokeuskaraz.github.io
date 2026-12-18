@@ -89,11 +89,20 @@
   <div id="toast" role="status"></div>
   <script src="js/course.js"></script>
   <script src="js/i18n.js"></script>
-  <script src="js/lang/en.js"></script>
-  <script src="js/lang/fr.js"></script>
-  <script src="js/lang/it.js"></script>
-  <script src="js/lang/de.js"></script>
-  <script src="js/lang/ar.js"></script>
+  <!-- lang-boot: solo se descarga la traducción del idioma elegido (mismas claves que usa app.js) -->
+  <script>
+  (function () {
+    var l = "";
+    try {
+      var p = JSON.parse(localStorage.getItem("danok-dev:profiles") || "null") || {};
+      var a = typeof p.active === "string" && /^[a-z0-9]{1,12}$/.test(p.active) && (p.ids || []).indexOf(p.active) >= 0 ? p.active : "0";
+      l = (JSON.parse(localStorage.getItem(a === "0" ? "danok-dev:v1" : "danok-dev:v1:" + a) || "{}") || {}).lang || "";
+    } catch (e) { /* sin almacenamiento */ }
+    if (!l) { try { var m = /(?:^|;)danok-lang:([a-z]{2})(?:;|$)/.exec(window.name || ""); l = m ? m[1] : ""; } catch (e) { /* */ } }
+    if (/^(en|fr|it|de|ar)$/.test(l)) document.write('<script src="js/lang/' + l + '.js"><\/script>');
+  })();
+  </script>
+  <!-- /lang-boot -->
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
   <script src="js/audio.js"></script>

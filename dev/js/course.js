@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.18q",
+  version: "2026.12.18s",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -597,7 +597,7 @@ Plural: *-a* → *-ak*: *semea* (el hijo) → *semeak* (los hijos). *Seme-alabak
             ["Hau nire anaia da.", "Este es mi hermano."],
             ["Nire ahizpa Gasteizkoa da.", "Mi hermana es de Vitoria.|Mi hermana es de Gasteiz."],
             ["Zure arreba ikaslea da?", "¿Tu hermana es estudiante?"],
-            ["Bi neba ditut.", "Tengo dos hermanos."],
+            ["Bi neba ditut.|Bi anai-arreba ditut.", "Tengo dos hermanos."],
             ["Hiru ahizpa gara.", "Somos tres hermanas."]
           ]
         },
@@ -1218,7 +1218,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["gustatzen zaizkit", "me gustan"],
             ["gustatzen zaizkizu", "te gustan"],
             ["barazkiak", "verduras|las verduras"],
-            ["goxokiak", "dulces|los dulces|golosinas|las golosinas"],
+            ["goxokiak|gozoak", "dulces|los dulces|golosinas|las golosinas"],
             ["pixka bat", "un poco"]
           ],
           sentences: [
@@ -1233,11 +1233,11 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
           id: "u10l3", title: "Zer egitea?", es: "¿Qué te gusta hacer?",
           fact: "El *aurresku* es una danza de honor: se baila en bodas, homenajes y actos solemnes, y el público se queda en silencio para verla.",
           words: [
-            ["irakurtzea", "leer"],
-            ["abestea", "cantar"],
-            ["dantzatzea", "bailar"],
+            ["irakurtzea|irakurri", "leer"],
+            ["abestea|abestu", "cantar"],
+            ["dantzatzea|dantzatu", "bailar"],
             ["mendira joatea", "ir al monte"],
-            ["igeri egitea", "nadar"],
+            ["igeri egitea|igeri egin", "nadar"],
             ["zaletasuna", "afición|la afición|hobby"]
           ],
           sentences: [
@@ -1456,7 +1456,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["nahi nuke", "querría|me gustaría"],
             ["probatu", "probar|probarme"],
             ["ordaindu", "pagar"],
-            ["txartelarekin", "con tarjeta"],
+            ["txartelarekin|txartelez", "con tarjeta"],
             ["eskudirutan", "en efectivo"],
             ["poltsa", "bolsa|la bolsa"],
             ["guztira", "en total"]
@@ -1545,7 +1545,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["autoz", "en coche"],
             ["oinez", "a pie|andando"],
             ["bizikletaz", "en bicicleta|en bici"],
-            ["geltokia", "estación|la estación|parada|la parada"]
+            ["geltokia", "estación|la estación|parada|la parada", "de tren o autobús"]
           ],
           sentences: [
             ["Lanera autobusez joaten naiz.", "Voy al trabajo en autobús."],
@@ -1559,8 +1559,8 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
           id: "u13l4", title: "Eskuinera", es: "A la derecha",
           fact: "*Ezker* es «izquierda», y *ezkerra* también es «zurdo» o «zurda»: *ezkerra naiz* = soy zurdo.",
           words: [
-            ["eskuinera", "a la derecha"],
-            ["ezkerrera", "a la izquierda"],
+            ["eskuinera|eskuinetara", "a la derecha"],
+            ["ezkerrera|ezkerretara", "a la izquierda"],
             ["zuzen", "recto|todo recto"],
             ["gertu", "cerca"],
             ["urrun", "lejos"],
@@ -1646,7 +1646,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
           fact: "*Sendagile* (médico) viene de *sendatu* (curar) + *-gile* («el que hace»): literalmente, «el que cura».",
           words: [
             ["zer gertatzen zaizu", "qué te pasa|qué le pasa"],
-            ["sendagilea", "médico|el médico|médica|la médica"],
+            ["sendagilea|medikua", "médico|el médico|médica|la médica"],
             ["sukarra", "fiebre|la fiebre"],
             ["ospitalea", "hospital|el hospital"],
             ["hobeto", "mejor"],
@@ -1667,7 +1667,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["egunero", "todos los días|cada día"],
             ["kirola egiten dut", "hago deporte"],
             ["lo egiten dut", "duermo"],
-            ["jaten dut", "como"],
+            ["jaten dut", "como", "verbo: comer"],
             ["edaten dut", "bebo"],
             ["fruta", "fruta|la fruta"]
           ],
@@ -1772,7 +1772,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["ikusi nuen", "vi"],
             ["afaldu nuen", "cené"],
             ["lagunekin", "con amigos|con los amigos|con mis amigos"],
-            ["pelikula", "película|la película"],
+            ["pelikula|filma", "película|la película"],
             ["ondo pasatu nuen", "me lo pasé bien|lo pasé bien"]
           ],
           sentences: [
@@ -1873,14 +1873,14 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["euskaraz", "en euskera"],
             ["hitz egiten dut", "hablo"],
             ["ikasten ari naiz", "estoy aprendiendo|estoy estudiando"],
-            ["pixkanaka", "poco a poco"],
+            ["pixkanaka|poliki-poliki", "poco a poco"],
             ["laster arte", "hasta pronto"],
             ["aurrera", "adelante|ánimo"]
           ],
           sentences: [
             ["Euskaraz hitz egiten duzu?", "¿Hablas euskera?|¿Hablas en euskera?"],
             ["Bai, pixka bat.", "Sí, un poco."],
-            ["Pixkanaka ikasten ari naiz.", "Estoy aprendiendo poco a poco."],
+            ["Pixkanaka ikasten ari naiz.|Poliki-poliki ikasten ari naiz.", "Estoy aprendiendo poco a poco."],
             ["Laster arte!", "¡Hasta pronto!"],
             ["Aurrera, eta laster arte!", "¡Ánimo, y hasta pronto!|¡Adelante, y hasta pronto!"]
           ]
@@ -1955,7 +1955,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["kontua", "la cuenta|cuenta"],
             ["zenbat da?", "¿cuánto es?"],
             ["guztira", "en total"],
-            ["txartelez", "con tarjeta"],
+            ["txartelez|txartelarekin", "con tarjeta"],
             ["eskudirutan", "en efectivo"],
             ["ordaindu", "pagar"]
           ],
@@ -2034,7 +2034,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           fact: "El Festival de Cine de San Sebastián (*Donostiako Zinemaldia*) se celebra cada septiembre desde 1953.",
           words: [
             ["zinema", "cine|el cine"],
-            ["filma", "película|la película"],
+            ["filma|pelikula", "película|la película"],
             ["kontzertua", "concierto|el concierto"],
             ["sarrera", "entrada|la entrada"],
             ["etorri nahi duzu?", "¿quieres venir?"],
@@ -2056,7 +2056,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["beste egun batean", "otro día"],
             ["lanpetuta", "ocupado|ocupada"],
             ["berandu", "tarde"],
-            ["agian", "quizás|a lo mejor|tal vez"],
+            ["agian|beharbada", "quizás|a lo mejor|tal vez"],
             ["hurrengoan", "la próxima vez"]
           ],
           sentences: [
@@ -2179,7 +2179,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["arazoa", "problema|el problema"],
             ["irtenbidea", "solución|la solución"],
             ["garrantzitsua", "importante"],
-            ["beharbada", "quizás|tal vez"]
+            ["beharbada|agian", "quizás|tal vez"]
           ],
           sentences: [
             ["Ideia horren alde nago.", "Estoy a favor de esa idea."],
@@ -2419,7 +2419,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           fact: "El *Topo* de Euskotren une Donostia con Hendaia: un tren de cercanías que cruza la muga entre Gipuzkoa y Lapurdi.",
           words: [
             ["trena", "tren|el tren"],
-            ["geltokia", "estación|la estación"],
+            ["geltokia", "estación|la estación", "de tren o autobús"],
             ["txartela", "billete|el billete"],
             ["joan-etorria", "ida y vuelta"],
             ["nasa", "andén|el andén"],
@@ -2584,7 +2584,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           sentences: [
             ["Igandean familia osoa elkartuko da.", "El domingo se reunirá toda la familia.|El domingo se juntará toda la familia."],
             ["Nire gurasoak Iruñean bizi dira.", "Mis padres viven en Pamplona.|Mis padres viven en Iruñea."],
-            ["Bi anai-arreba ditut.", "Tengo dos hermanos."],
+            ["Bi anai-arreba ditut.|Bi neba ditut.", "Tengo dos hermanos."],
             ["Nire koinatua oso jatorra da.", "Mi cuñado es muy majo."],
             ["Familia handia dugu.", "Tenemos una familia grande.|Tenemos una gran familia."]
           ]
@@ -2618,7 +2618,7 @@ Otra forma: *…-k min ematen dit* (me duele): *belaunak min ematen dit*.
           id: "u24l1", title: "Hitzordua", es: "La cita",
           fact: "El centro de salud es *osasun zentroa* (también *osasun etxea*, «casa de la salud») y el hospital, *ospitalea*.",
           words: [
-            ["medikua", "médico|el médico|médica"],
+            ["medikua|sendagilea", "médico|el médico|médica"],
             ["hitzordua", "cita|la cita"],
             ["osasun zentroa", "centro de salud|el centro de salud"],
             ["gaixorik", "enfermo|enferma"],
@@ -2820,7 +2820,7 @@ Si lo que hay que hacer es plural, *ditut*: *ontziak garbitu behar **ditut*** (t
             ["uda", "verano|el verano"],
             ["udazkena", "otoño|el otoño"],
             ["negua", "invierno|el invierno"],
-            ["urtaroa", "estación|la estación del año"],
+            ["urtaroa", "estación|la estación del año", "del año"],
             ["gogokoena", "favorito|favorita|el favorito"]
           ],
           sentences: [
@@ -3322,7 +3322,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["hondartza", "playa|la playa"],
             ["hondarra", "arena|la arena"],
             ["olatuak", "olas|las olas"],
-            ["igeri egin", "nadar"],
+            ["igeri egin|igeri egitea", "nadar"],
             ["eguzkitako krema", "crema solar|la crema solar"],
             ["surfa", "surf|el surf"]
           ],
@@ -3539,8 +3539,8 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "El Museo Guggenheim de Bilbao, de Frank Gehry, abrió en 1997 y cambió la imagen de la ciudad.",
           words: [
             ["zuzen", "recto|todo recto"],
-            ["ezkerretara", "a la izquierda"],
-            ["eskuinetara", "a la derecha"],
+            ["ezkerretara|ezkerrera", "a la izquierda"],
+            ["eskuinetara|eskuinera", "a la derecha"],
             ["bigarren kalea", "la segunda calle"],
             ["bidegurutzea", "cruce|el cruce"],
             ["oinez", "a pie|andando"]
@@ -3757,7 +3757,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           id: "u35l3", title: "Gozoak", es: "Los dulces",
           fact: "El *pastel vasco* (*etxeko bixkotxa*, *gâteau basque*) es típico de Iparralde: se rellena de crema o de mermelada de cereza negra de Itxassou.",
           words: [
-            ["gozoak", "dulces|los dulces"],
+            ["gozoak|goxokiak", "dulces|los dulces"],
             ["bixkotxa", "bizcocho|el bizcocho|pastel"],
             ["krema", "crema|la crema"],
             ["gereziak", "cerezas|las cerezas"],
@@ -4018,7 +4018,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "*Txoria txori* (Mikel Laboa, poema de Joxean Artze) es una de las canciones vascas más conocidas: habla de la libertad de un pájaro.",
           words: [
             ["abestia", "canción|la canción"],
-            ["abestu", "cantar"],
+            ["abestu|abestea", "cantar"],
             ["abeslaria", "cantante|el cantante|la cantante"],
             ["musika", "música|la música"],
             ["entzun", "escuchar|oír"],
@@ -4075,7 +4075,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "El *aurresku* es la danza de honor: se baila ante quien se quiere homenajear, sin darle nunca la espalda.",
           words: [
             ["dantza", "danza|baile|la danza"],
-            ["dantzatu", "bailar"],
+            ["dantzatu|dantzatzea", "bailar"],
             ["dantzaria", "bailarín|bailarina|dantzari"],
             ["aurreskua", "aurresku|el aurresku"],
             ["ezpata-dantza", "danza de espadas|ezpata-dantza"],
@@ -4122,7 +4122,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["egurra", "madera|la madera|leña"],
             ["sua", "fuego|el fuego"],
             ["nolako… halako", "tal… cual|de tal… tal"],
-            ["bezala", "como"]
+            ["bezala", "como", "al comparar"]
           ],
           sentences: [
             ["Zahar hitz, zuhur hitz.", "Palabra vieja, palabra sabia."],
@@ -4140,14 +4140,14 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["ahoz aho", "de boca en boca"],
             ["eskuz esku", "de mano en mano"],
             ["bihotzez", "de corazón|de todo corazón"],
-            ["poliki-poliki", "poco a poco|despacito"],
+            ["poliki-poliki|pixkanaka", "poco a poco|despacito"],
             ["begi-bistan", "a la vista"]
           ],
           sentences: [
             ["Abesti hau buruz dakit.", "Me sé esta canción de memoria."],
             ["Istorioa ahoz aho zabaldu zen.", "La historia se extendió de boca en boca."],
             ["Bihotzez eskertzen dizut.", "Te lo agradezco de corazón."],
-            ["Poliki-poliki ikasten ari naiz.", "Estoy aprendiendo poco a poco."],
+            ["Poliki-poliki ikasten ari naiz.|Pixkanaka ikasten ari naiz.", "Estoy aprendiendo poco a poco."],
             ["Mendia begi-bistan dago.", "El monte está a la vista."]
           ]
         },
@@ -4177,7 +4177,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["liburua", "libro|el libro"],
             ["idazlea", "escritor|escritora"],
             ["olerkia", "poema|el poema|poesía"],
-            ["irakurri", "leer"],
+            ["irakurri|irakurtzea", "leer"],
             ["argitaratu", "publicar"],
             ["literatura", "literatura|la literatura"]
           ],
