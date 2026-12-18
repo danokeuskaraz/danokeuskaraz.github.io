@@ -109,3 +109,43 @@
   ];
   window.DANOK_ESAERAK = E.map(([id, eu, gl, eq, sense]) => ({ id, eu, gl, eq, sense }));
 })();
+
+/* «¿Sabías que…?» de la página de refranes, en cada idioma. */
+window.DANOK_ESAERAK_FACTS = {
+  es: [
+    "La recopilación impresa de refranes vascos más antigua que se conoce es *Refranes y sentencias comunes en bascuence*, publicada en Pamplona en 1596.",
+    "En 1657 Arnaud d'Oihenart, nacido en Maule (Zuberoa), publicó *Atsotitzak eta neurtitzak*, con más de quinientos refranes vascos.",
+    "A los refranes también se les llama *atsotitzak*, palabra que se suele explicar como *atso* (anciana) + *hitz* (palabra): «las palabras de las ancianas».",
+    "Resurrección María de Azkue, primer presidente de Euskaltzaindia, reunió miles de refranes, canciones y creencias populares en *Euskalerriaren Yakintza* (1935-1947)."
+  ],
+  en: [
+    "The oldest known printed collection of Basque proverbs is *Refranes y sentencias comunes en bascuence*, published in Pamplona in 1596.",
+    "In 1657 Arnaud d'Oihenart, born in Maule (Zuberoa), published *Atsotitzak eta neurtitzak*, with more than five hundred Basque proverbs.",
+    "Proverbs are also called *atsotitzak*, a word usually explained as *atso* (old woman) + *hitz* (word): “the old women's words”.",
+    "Resurrección María de Azkue, the first president of Euskaltzaindia (the Academy of the Basque Language), gathered thousands of proverbs, songs and folk beliefs in *Euskalerriaren Yakintza* (1935-1947)."
+  ],
+  fr: [
+    "Le plus ancien recueil imprimé de proverbes basques connu est *Refranes y sentencias comunes en bascuence*, publié à Pampelune en 1596.",
+    "En 1657, Arnaud d'Oihenart, né à Mauléon (Soule), publia *Atsotitzak eta neurtitzak*, avec plus de cinq cents proverbes basques.",
+    "Les proverbes s'appellent aussi *atsotitzak*, mot qu'on explique souvent par *atso* (vieille femme) + *hitz* (mot) : « les paroles des anciennes ».",
+    "Resurrección María de Azkue, premier président d'Euskaltzaindia (l'Académie de la langue basque), a réuni des milliers de proverbes, chansons et croyances populaires dans *Euskalerriaren Yakintza* (1935-1947)."
+  ],
+  it: [
+    "La più antica raccolta stampata di proverbi baschi che si conosca è *Refranes y sentencias comunes en bascuence*, pubblicata a Pamplona nel 1596.",
+    "Nel 1657 Arnaud d'Oihenart, nato a Maule (Zuberoa), pubblicò *Atsotitzak eta neurtitzak*, con più di cinquecento proverbi baschi.",
+    "I proverbi si chiamano anche *atsotitzak*, parola che di solito si spiega come *atso* (anziana) + *hitz* (parola): «le parole delle anziane».",
+    "Resurrección María de Azkue, primo presidente di Euskaltzaindia (l'Accademia della lingua basca), raccolse migliaia di proverbi, canzoni e credenze popolari in *Euskalerriaren Yakintza* (1935-1947)."
+  ],
+  de: [
+    "Die älteste bekannte gedruckte Sammlung baskischer Sprichwörter ist *Refranes y sentencias comunes en bascuence*, 1596 in Pamplona erschienen.",
+    "1657 veröffentlichte Arnaud d'Oihenart, geboren in Maule (Zuberoa), *Atsotitzak eta neurtitzak* mit über fünfhundert baskischen Sprichwörtern.",
+    "Sprichwörter heißen auch *atsotitzak*; das Wort wird meist als *atso* (alte Frau) + *hitz* (Wort) erklärt: „die Worte der alten Frauen“.",
+    "Resurrección María de Azkue, erster Präsident von Euskaltzaindia (der Akademie der baskischen Sprache), sammelte Tausende Sprichwörter, Lieder und Volksglauben in *Euskalerriaren Yakintza* (1935–1947)."
+  ],
+  ar: [
+    "أقدم مجموعة مطبوعة معروفة من الأمثال الباسكية هي *Refranes y sentencias comunes en bascuence*، التي نُشرت في بامبلونا سنة 1596.",
+    "في سنة 1657 نشر أرنو دويهينارت، المولود في مولي (زوبيروا)، كتاب *Atsotitzak eta neurtitzak* الذي يضم أكثر من خمسمئة مثل باسكي.",
+    "تُسمّى الأمثال أيضًا *atsotitzak*، وتُفسَّر الكلمة عادةً بأنها *atso* (عجوز) + *hitz* (كلمة): «كلمات العجائز».",
+    "جمع ريسورّيكثيون ماريا دي أثكوي، أول رئيس لأكاديمية اللغة الباسكية (Euskaltzaindia)، آلاف الأمثال والأغاني والمعتقدات الشعبية في *Euskalerriaren Yakintza* (1935-1947)."
+  ]
+};

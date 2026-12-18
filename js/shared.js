@@ -70,8 +70,8 @@
   function audioTexts(course) {
     const { items } = flatten(course);
     const seen = new Map();
-    for (const it of items) {
-      const text = it.eu[0];
+    // Todas las formas aceptadas en euskera (la principal y las alternativas «a|b»): cada una con su audio.
+    for (const it of items) for (const text of it.eu) {
       const slug = audioSlug(text);
       if (slug && !seen.has(slug)) seen.set(slug, { slug, text, es: it.es[0], key: it.key, unit: it.lesson.unit.index });
     }

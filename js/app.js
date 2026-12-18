@@ -9,6 +9,7 @@
   const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const AUDIO = window.DANOK_AUDIO || {};
   const STREET = window.DANOK_STREET || [];
+  const GABONAK = window.DANOK_GABONAK || [];
   const ESAERAK = window.DANOK_ESAERAK || [];
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
@@ -110,7 +111,7 @@
   function cleanName(x) { return String(x || "").replace(/[<>"&{}\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 20); }
   /** «, Jon» si hay nombre: para añadir antes del signo de exclamación. */
   const withName = (txt) => state.name ? String(txt).replace(/!?\s*$/, `, ${state.name}!`) : txt;
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* almacenamiento lleno o bloqueado */ } cloudSoon(); };
 
   const dayStr = (d = new Date()) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -252,7 +253,7 @@
       seen.add(x);
       for (const v of Array.isArray(x) ? x : Object.values(x)) walk(v);
     };
-    walk(COURSE.units); walk(STREET); walk(ESAERAK);
+    walk(COURSE.units); walk(STREET); walk(GABONAK); walk(ESAERAK);
     return (wantedCache = [...found.values()]);
   }
   const fmtMB = (bytes) => new Intl.NumberFormat(LANG, { maximumFractionDigits: bytes < 1e7 ? 1 : 0 }).format(bytes > 0 ? Math.max(0.1, bytes / 1e6) : 0);
@@ -356,6 +357,11 @@
 
   const speakerBtn = (text, cls = "") => canSpeak(text)
     ? `<button class="speaker ${cls}" data-say="${esc(text)}" aria-label="${t("listen")}">${ICON.speaker}</button>` : "";
+  /** Otras formas correctas de decirlo, cada una con su audio. */
+  const altsHtml = (list, label) => {
+    const seen = new Set(); list = list.filter((a) => { const n = normalize(a); if (seen.has(n)) return false; seen.add(n); return true; });
+    return list.length ? `<p class="fb-also">${esc(label)}</p>${list.map((a) => `<p class="fb-answer fb-alt" lang="eu">${speakerBtn(a, "sm")}<span>${esc(a)}</span></p>`).join("")}` : "";
+  };
 
   let actx = null;
   function sfx(kind) {
@@ -634,21 +640,75 @@
   };
   const signIcon = (sg) => SIGN_SVG[sg.id] ? `<span class="sign-ic svg" aria-hidden="true">${SIGN_SVG[sg.id]}</span>` : sg.i ? `<span class="sign-ic" aria-hidden="true">${esc(sg.i)}</span>` : "";
   const signHtml = (sg, small) => `<div class="sign s-${sg.k}${small ? " sm" : ""}" lang="eu">${signIcon(sg)}<span class="sign-tx">${esc(sg.eu)}</span></div>`;
-  const signItem = (sg) => ({ key: "st:" + sg.id, eu: [sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase()], es: [sg.t[LANG] || sg.t.es], lesson: null, sign: sg });
-  function streetExercises() {
-    if (!STREET.length) return null;
-    const all = STREET.map(signItem);
+  const signItem = (sg) => ({ key: "st:" + sg.id, eu: [sg.eu.charAt(0) + sg.eu.slice(1).toLowerCase()], es: [sg.t[LANG] || sg.t.es], lesson: null, card: { html: signHtml(sg), q: "streetQ" } });
+  /* Gabonak: tarjetas de Navidad, con el mismo juego que los carteles. */
+  const gabonHtml = (g, small) => `<div class="gcard g-${g.k}${small ? " sm" : ""}" lang="eu" dir="ltr">${g.i ? `<span class="gcard-ic" aria-hidden="true">${esc(g.i)}</span>` : ""}<span class="gcard-tx">${esc(g.eu)}</span></div>`;
+  const gabonItem = (g) => ({ key: "gb:" + g.id, eu: [g.eu], es: [g.t[LANG] || g.t.es], lesson: null, card: { html: gabonHtml(g), q: "gabonakQ" } });
+  /** Temporada de Navidad: del 1 de diciembre al 7 de enero la tarjeta sale la primera. */
+  const gabonSeason = () => { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 7); };
+  /* Datos curiosos propios de cada extra (en el idioma de la persona, o en castellano). */
+  const EXTRA_FACTS = { street: window.DANOK_STREET_FACTS, gabonak: window.DANOK_GABONAK_FACTS, esaerak: window.DANOK_ESAERAK_FACTS };
+  const extraFacts = (kind) => { const f = EXTRA_FACTS[kind] || {}; return (f[LANG] && f[LANG].length ? f[LANG] : f.es) || [""]; };
+  const factBox = (fact) => `
+            <div class="fact">
+              <div class="fact-head"><span class="fact-dog">${ART.txakur("happy", 44)}</span><span><b>${esc(UI.didYouKnow || "Ba al zenekien?")}</b><span class="muted">${t("didYouKnow")}</span></span></div>
+              ${miniMarkdown(fact, esc)}
+            </div>`;
+  /* Datos curiosos sin repetir: se recuerda (en este dispositivo) cuáles ya han salido, y no
+     vuelve a salir ninguno hasta haber visto todos los de su grupo. */
+  const FACTS_KEY = `${STORE}:facts`;
+  const factsShown = (() => { try { const a = JSON.parse(localStorage.getItem(FACTS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+  const factId = (txt) => { let h = 2166136261; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  function markFact(f) {
+    if (!f) return f;
+    const id = factId(f), i = factsShown.indexOf(id);
+    if (i >= 0) factsShown.splice(i, 1);
+    factsShown.push(id);
+    if (factsShown.length > 800) factsShown.splice(0, factsShown.length - 800);
+    try { localStorage.setItem(FACTS_KEY, JSON.stringify(factsShown)); } catch (e) { /* */ }
+    return f;
+  }
+  function freshFact(pool) {
+    pool = [...new Set(pool.filter(Boolean))];
+    if (!pool.length) return "";
+    const shown = new Set(factsShown);
+    let fresh = pool.filter((f) => !shown.has(factId(f)));
+    // Todos vistos: vuelta nueva, empezando por los que hace más tiempo que salieron.
+    if (!fresh.length) { const order = (f) => factsShown.indexOf(factId(f)); fresh = pool.slice().sort((a, b) => order(a) - order(b)).slice(0, Math.max(1, Math.ceil(pool.length / 3))); }
+    return markFact(pick(fresh));
+  }
+  /** Repaso: datos de las lecciones hechas y de los extras (carteles, refranes y, en Navidad, Gabonak). */
+  const reviewFacts = () => lessons.filter(isDone).flatMap((l) => l.facts)
+    .concat(extraFacts("street"), extraFacts("esaerak"), gabonSeason() ? extraFacts("gabonak") : []);
+  /** Cuántas tarjetas de un extra se han visto ya: { n, m, p } (p: porcentaje). */
+  const extraSeen = (kind) => {
+    const [list, pre] = kind === "gabonak" ? [GABONAK, "gb:"] : [STREET, "st:"];
+    const n = list.filter((x) => state.seen[pre + x.id]).length;
+    return { n, m: list.length, p: list.length ? Math.round((n / list.length) * 100) : 0 };
+  };
+  /** Barra de progreso de un extra: «8 de 26 palabras vistas (31 %)» y cuántas quedan. */
+  function extraProgress(kind, seenKey) {
+    const { n, m, p } = extraSeen(kind);
+    return `
+        <div class="xprog">
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${n}"><i style="width:${p}%"></i></div>
+          <b>${p}%</b>
+        </div>
+        <p class="small muted">${t(seenKey, { n, m })} · ${n >= m ? t("extraAllSeen") : t("extraLeft", { n: m - n })}</p>`;
+  }
+  function cardExercises(kind) {
+    const all = kind === "gabonak" ? GABONAK.map(gabonItem) : STREET.map(signItem);
+    if (!all.length) return null;
     const bag = all.map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) * (state.seen[i.key] ? 1 : 2) }));
     bag.sort((a, b) => b.w - a.w);
     return bag.slice(0, 8).map(({ i }) => {
       const accepted = normalize(i.es[0]);
       const distractors = shuffle(all.filter((o) => o !== i && normalize(o.es[0]) !== accepted)).slice(0, 3);
-      return { type: "mc", item: i, dir: "eu2es", sign: i.sign, options: shuffle([i, ...distractors]) };
+      return { type: "mc", item: i, dir: "eu2es", card: i.card, options: shuffle([i, ...distractors]) };
     });
   }
   function streetCard() {
     if (!STREET.length) return "";
-    const seen = STREET.filter((sg) => state.seen["st:" + sg.id]).length;
     const show = ["irteera", "erretzea-debekatuta", "itxita"].map((id) => STREET.find((sg) => sg.id === id)).filter(Boolean);
     return `
       <div class="card street-card">
@@ -656,7 +716,20 @@
         <div class="sign-row">${show.map((sg) => signHtml(sg, true)).join("")}</div>
         <p class="small">${t("streetText")}</p>
         <button class="btn primary big" data-act="street">${t("streetGo")} <span class="pill">+8 XP</span></button>
-        <p class="small muted">${t("streetSeen", { n: seen, m: STREET.length })}</p>
+        ${extraProgress("street", "streetSeen")}
+      </div>`;
+  }
+
+  function gabonakCard() {
+    if (!GABONAK.length) return "";
+    const show = ["gabon-zoriontsuak", "olentzero", "elurra"].map((id) => GABONAK.find((g) => g.id === id)).filter(Boolean);
+    return `
+      <div class="card gabon-card">
+        <h3>🎄 Gabonak <span class="muted">· ${t("gabonakSub")}</span></h3>
+        <div class="sign-row">${show.map((g) => gabonHtml(g, true)).join("")}</div>
+        <p class="small">${t("gabonakText")}</p>
+        <button class="btn primary big" data-act="gabonak">${t("gabonakGo")} <span class="pill">+8 XP</span></button>
+        ${extraProgress("gabonak", "gabonakSeen")}
       </div>`;
   }
 
@@ -716,15 +789,15 @@
     if (!u) return { ok: false };
     const norms = answers.map(normalize);
     const exact = norms.indexOf(u);
-    if (exact >= 0) return { ok: true, other: exact > 0 };
+    if (exact >= 0) return { ok: true, other: exact > 0, idx: exact };
     const uw = u.split(" ");
-    for (const a of norms) {
+    for (const [idx, a] of norms.entries()) {
       const tol = a.length >= 12 ? 2 : a.length >= 4 ? 1 : 0;
       if (!tol || levenshtein(u, a) > tol) continue;
       const aw = a.split(" ");
       // Si la palabra distinta es otra palabra del curso, no se perdona.
       const realWord = uw.length === aw.length && uw.some((w, i) => w !== aw[i] && w.length > 0 && KNOWN[lang].has(w));
-      if (!realWord) return { ok: true, typo: true };
+      if (!realWord) return { ok: true, typo: true, idx };
     }
     return { ok: false };
   }
@@ -740,10 +813,11 @@
 
   function startSession(kind, lesson) {
     const part = kind === "lesson" ? pillOf(lesson) : 0;
-    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" ? streetExercises() : practiceExercises();
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
     S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
+    if (kind === "street" || kind === "gabonak") S.seen0 = extraSeen(kind).n;
     setUrl("sesion");
     view = "sesion";
     renderSession();
@@ -808,7 +882,8 @@
       foot.classList.add("ok");
       let extra = "";
       if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
-      else if (res.other) extra = `<p>${t("otherWay")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      // Varias respuestas buenas: las demás formas, con su audio («También se dice…»).
+      if (res.alts) extra += altsHtml(ex.answers.filter((a, i) => i !== (res.idx || 0)), t("alsoSay"));
       // Dictado y «Escucha y forma la frase»: la frase oída y su traducción, aunque se haya acertado.
       if (ex.type === "dict" || ex.type === "listen") extra = (extra || `<p class="fb-answer">${esc(res.correct)}</p>`) + (res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : "");
       fb.innerHTML = `<div class="fb-title">${ART.betizu("happy", 46)}<span>${esc(pick(UI.praise))}</span></div>${extra}`;
@@ -832,6 +907,7 @@
       foot.classList.add("bad");
       fb.innerHTML = `<div class="fb-title">${ART.betizu("sad", 46)}<span>${esc(UI.wrong)}</span></div>
         <p>${t("correctAnswer")}</p><p class="fb-answer">${esc(res.correct)}</p>
+        ${res.alts ? altsHtml(ex.answers.slice(1), t("alsoOk")) : ""}
         ${res.meaning ? `<p class="fb-meaning">${esc(res.meaning)}</p>` : ""}
         <p class="fb-again">${t("againSoon")}</p>`;
       S.wrong++;
@@ -891,7 +967,7 @@
           <b class="summit-name">${esc(sm.name)} <span>${fmtM(sm.m)}</span></b>
           <span class="muted small">${first ? esc(t("summitReached")) : t("summitAgain")} · ${esc(sm.where)}</span>
           ${sm.note ? `<p class="small">${miniMarkdown(sm.note, esc).replace(/^<p>|<\/p>$/g, "")}</p>` : ""}
-          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t(sm.m === 2428 ? "summitLast" : "summitLastWorld")}</p>` : ""}
+          ${last ? `<p class="small"><b>${esc(UI.mendizale)}</b> ${t("summitLast")}</p>` : ""}
         </div>
       </div>`;
   }
@@ -931,8 +1007,9 @@
     const title = s.kind === "lesson" ? UI.lessonDone : UI.reviewDone || "Errepasoa eginda!";
     // Primera vez: el primer dato de la lección; al repetirla, los siguientes.
     const fact = s.kind === "lesson"
-      ? (s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
-      : pick(lessons.filter(isDone).flatMap((l) => l.facts).concat([""]));
+      ? markFact(s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
+      : EXTRA_FACTS[s.kind] ? freshFact(extraFacts(s.kind))
+      : freshFact(reviewFacts());
     const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
     const recapU = s.kind === "lesson" && s.lesson.unit.recap && unitDone(s.lesson.unit) ? s.lesson.unit : null;
@@ -950,6 +1027,7 @@
             <div class="rstat streak"><span>${t("streak")}</span><b>${ICON.flame}${streakNow()}</b></div>
           </div>
           ${s.kind === "lesson" ? summitCard(s.lesson, firstTime) : ""}
+          ${s.seen0 != null ? (() => { const x = extraSeen(s.kind); return `<p class="xround">${t("extraRound", { k: x.n - s.seen0, n: x.n, m: x.m, p: x.p })}</p>`; })() : ""}
           ${s.kind === "lesson" ? shareRow(s, true) : ""}
           ${fact ? `
             <div class="fact">
@@ -1213,8 +1291,8 @@
     mc(ex, body) {
       const { item, dir } = ex;
       const optLang = dir === "eu2es" ? "es" : "eu";
-      const title = ex.sign ? t("streetQ") : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
-      const prompt = ex.sign ? `<div class="sign-stage">${signHtml(ex.sign)}${speakerBtn(item.eu[0], "round")}</div>` : dir === "eu2es"
+      const title = ex.card ? t(ex.card.q) : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
+      const prompt = ex.card ? `<div class="sign-stage">${ex.card.html}${speakerBtn(item.eu[0], "round")}</div>` : dir === "eu2es"
         ? `<div class="prompt-row">${speakerBtn(item.eu[0], "round")}<div class="prompt-word">${hinted(item.eu[0])}</div></div>
            ${ex.isNew ? `<p class="new-tip"><span class="badge">${t("newWord")}</span> ${t("tapWord")}</p>` : ""}`
         : (item.hint ? `<p class="muted center">${esc(item.hint)}</p>` : "");
@@ -1306,7 +1384,7 @@
           const r = judge(text, ex.answers, dir === "eu2es" ? "es" : "eu");
           const ok = r.ok && !r.typo;
           return {
-            ok, other: r.other, correct: ex.answers[0],
+            ok, other: r.other, idx: r.idx, correct: ex.answers[0], alts: dir === "es2eu" && !listen,
             meaning: dir === "es2eu" ? (listen ? item.es[0] : "") : "",
             say: item.eu[0]
           };
@@ -1331,7 +1409,7 @@
         check: () => {
           ta.disabled = true;
           const r = judge(ta.value, ex.answers, "eu");
-          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], say: item.eu[0] };
+          return { ok: r.ok, typo: r.typo, other: r.other, idx: r.idx, correct: ex.answers[r.typo ? r.idx : 0], say: item.eu[0], alts: true };
         }
       };
     },
@@ -1515,6 +1593,250 @@
     hideSheet();
     toast(t("restored", { n: lessons.filter(isDone).length }));
     go("");
+  }
+
+  /* ───────────────────────── Copia en la nube (BETA) ─────────────────────────
+     Sin cuentas: un código de 20 caracteres (100 bits) del que salen, en el propio
+     móvil, el token para el servidor y la clave AES con la que se cifra el progreso.
+     El servidor (server/worker.mjs) solo guarda bytes cifrados. El móvil sigue siendo
+     la fuente de verdad: sin red, todo funciona igual; al volver, se mezcla y se sube. */
+
+  const CLOUD_DEFAULT = ""; // dirección del Worker cuando esté publicado (https://….workers.dev)
+  const CLOUD_URL = (() => {
+    let u = CLOUD_DEFAULT;
+    try { if (BETA) u = localStorage.getItem("danok:cloud-url") || u; } catch (e) { /* */ }
+    return /^https?:\/\/[\w.-]+(:\d+)?\/?$/.test(u) ? u.replace(/\/$/, "") : "";
+  })();
+  const CLOUD_OK = BETA && !!CLOUD_URL && !SINGLE && !!(window.crypto && crypto.subtle);
+  const CLOUD_KEY = `${STORE}:cloud`;
+  let cloud = (() => { try { const c = JSON.parse(localStorage.getItem(CLOUD_KEY) || "null"); return c && typeof c.code === "string" ? c : null; } catch (e) { return null; } })();
+  let cloudKeys = null, cloudTimer = 0, cloudChain = Promise.resolve();
+  const cloudStore = () => { try { if (cloud) localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud)); else localStorage.removeItem(CLOUD_KEY); } catch (e) { /* */ } };
+
+  const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // sin I, L, O, U: no se confunden al copiarlo a mano
+  const groupCode = (s) => s.replace(/(.{4})(?!$)/g, "$1-");
+  const newCloudCode = () => groupCode([...crypto.getRandomValues(new Uint8Array(20))].map((x) => B32[x & 31]).join(""));
+  function cleanCloudCode(text) {
+    const s = String(text || "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+    return s.length === 20 && [...s].every((c) => B32.includes(c)) ? groupCode(s) : null;
+  }
+  async function cloudKeysFor(code) {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey("raw", enc.encode(code.replace(/-/g, "")), "HKDF", false, ["deriveBits", "deriveKey"]);
+    const p = (info) => ({ name: "HKDF", hash: "SHA-256", salt: enc.encode("danok-cloud-v1"), info: enc.encode(info) });
+    const bits = new Uint8Array(await crypto.subtle.deriveBits(p("auth"), base, 256));
+    const token = btoa(String.fromCharCode(...bits)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const key = await crypto.subtle.deriveKey(p("enc"), base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    return { token, key };
+  }
+  const pipeBytes = (bytes, stream) => new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then((b) => new Uint8Array(b));
+  /** Caja: [versión 1, comprimido 0/1, iv (12), AES-GCM(JSON, gzip si se puede)]. */
+  async function sealBox(obj, key) {
+    let data = new TextEncoder().encode(JSON.stringify(obj)), z = 0;
+    if (typeof CompressionStream === "function") { try { data = await pipeBytes(data, new CompressionStream("gzip")); z = 1; } catch (e) { /* sin comprimir */ } }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new Uint8Array([1, z]) }, key, data));
+    const out = new Uint8Array(14 + ct.length);
+    out.set([1, z]); out.set(iv, 2); out.set(ct, 14);
+    return out;
+  }
+  async function openBox(bytes, key) {
+    if (bytes.length < 30 || bytes[0] !== 1) throw new Error("box");
+    const z = bytes[1];
+    let data = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(2, 14), additionalData: new Uint8Array([1, z]) }, key, bytes.slice(14)));
+    if (z) data = await pipeBytes(data, new DecompressionStream("gzip"));
+    return JSON.parse(new TextDecoder().decode(data));
+  }
+  async function cloudFetch(method, body, rev) {
+    if (!cloudKeys) cloudKeys = await cloudKeysFor(cloud.code);
+    const headers = { Authorization: "Bearer " + cloudKeys.token };
+    if (method === "PUT") { headers["If-Match"] = String(rev); headers["Content-Type"] = "application/octet-stream"; }
+    return fetch(CLOUD_URL + "/v1/box", { method, headers, body, cache: "no-store", credentials: "omit", keepalive: !!body && body.length < 60000 });
+  }
+  /** Lee la copia de la nube: { s: progreso, rev } o null si no existe. */
+  async function cloudGet() {
+    const r = await cloudFetch("GET");
+    if (r.status === 404) return null;
+    if (r.status !== 200) throw new Error("http " + r.status);
+    const box = await openBox(new Uint8Array(await r.arrayBuffer()), cloudKeys.key);
+    return { s: migrate(box && box.s), rev: +r.headers.get("X-Rev") || 0 };
+  }
+
+  /** Junta dos progresos sin perder nada: lo hecho en cualquiera de los dos cuenta.
+      Los ajustes (sonido, nivel, idioma…) son de cada dispositivo: mandan los de a. */
+  function mergeProgress(a, b) {
+    if (!Object.keys(a.done).length && !a.xp) return Object.assign({}, b, { lang: a.lang || b.lang, seenLessons: Math.max(a.seenLessons, b.seenLessons) });
+    const s = JSON.parse(JSON.stringify(a));
+    for (const [k, d] of Object.entries(b.done)) {
+      const o = s.done[k];
+      s.done[k] = o ? { count: Math.max(o.count, d.count), best: Math.max(o.best, d.best), last: [o.last, d.last].filter(Boolean).sort().pop() } : d;
+    }
+    for (const [k, n] of Object.entries(b.mistakes)) s.mistakes[k] = Math.max(s.mistakes[k] || 0, n);
+    for (const [k, n] of Object.entries(b.history)) s.history[k] = Math.max(s.history[k] || 0, n);
+    for (const [k, d] of Object.entries(b.seen)) if (!s.seen[k] || d > s.seen[k]) s.seen[k] = d;
+    for (const k of Object.keys(b.recapSeen)) s.recapSeen[k] = true;
+    for (const [k, v] of Object.entries(b.srs)) { const o = s.srs[k]; if (!o || v.due > o.due || (v.due === o.due && v.b > o.b)) s.srs[k] = v; }
+    // Media lección (primera píldora hecha): se olvida si el otro lado ya la terminó más veces.
+    const count = (x, k) => (x.done[k] || {}).count || 0;
+    for (const k of Object.keys(b.part)) if (count(a, k) <= count(b, k)) s.part[k] = 1;
+    for (const k of Object.keys(a.part)) if (!b.part[k] && count(b, k) > count(a, k)) delete s.part[k];
+    s.xp = Math.max(a.xp, b.xp);
+    if ((b.lastDay || "") > (a.lastDay || "")) { s.lastDay = b.lastDay; s.streak = b.streak; }
+    else if (b.lastDay === a.lastDay) s.streak = Math.max(a.streak, b.streak);
+    if (b.week && (!a.week || b.week.w > a.week.w)) s.week = b.week;
+    else if (b.week && a.week && b.week.w === a.week.w) s.week = { w: a.week.w, l: Math.max(a.week.l, b.week.l), r: Math.max(a.week.r, b.week.r), done: a.week.done || b.week.done };
+    s.seenLessons = Math.max(a.seenLessons, b.seenLessons);
+    if (!s.name && b.name) s.name = b.name;
+    return s;
+  }
+  /** Pone en marcha un progreso mezclado; si cambió algo y no hay lección abierta, se repinta. */
+  function applyProgress(next) {
+    const before = JSON.stringify(state);
+    for (const k of Object.keys(state)) delete state[k];
+    Object.assign(state, next);
+    if (JSON.stringify(state) === before) return false;
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* */ }
+    if (!S && !document.querySelector(".sheet-wrap")) route();
+    return true;
+  }
+  const quickHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + s.length; };
+
+  /** Una sincronización: (leer y mezclar) y subir. Si otro dispositivo subió antes (409), se repite. */
+  async function cloudRun(pull) {
+    if (!cloud || !CLOUD_OK) return;
+    if (!cloudKeys) cloudKeys = await cloudKeysFor(cloud.code);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let rev = cloud.rev || 0;
+      if (pull || attempt) {
+        const remote = await cloudGet();
+        if (!remote && rev) { cloud = null; cloudKeys = null; cloudStore(); toast(t("cloudGone")); if (view === "perfil" && !S) route(); return; }
+        if (remote) { rev = remote.rev; applyProgress(mergeProgress(state, remote.s)); }
+        else rev = 0;
+      }
+      const h = quickHash(JSON.stringify(state));
+      if (h === cloud.hash && rev === cloud.rev) { cloud.at = Date.now(); cloud.err = 0; cloudStore(); return; }
+      const put = await cloudFetch("PUT", await sealBox({ s: state, at: Date.now() }, cloudKeys.key), rev);
+      if (put.ok) { Object.assign(cloud, { rev: +put.headers.get("X-Rev") || rev + 1, hash: h, at: Date.now(), err: 0 }); cloudStore(); return; }
+      if (put.status !== 409) throw new Error("http " + put.status);
+    }
+    throw new Error("conflict");
+  }
+  /** Las sincronizaciones van de una en una. Devuelve true si fue bien. */
+  function cloudSync(pull) {
+    clearTimeout(cloudTimer); cloudTimer = 0;
+    const run = cloudChain.then(() => cloudRun(pull)).then(() => true, () => { if (cloud) { cloud.err = Date.now(); cloudStore(); } return false; });
+    cloudChain = run;
+    return run;
+  }
+  /** Tras guardar: sube al rato (agrupa los guardados de una lección). Al salir de la app, en seguida. */
+  function cloudSoon() {
+    try { if (!cloud || !CLOUD_OK) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(() => cloudSync(false), 8000); } catch (e) { /* aún arrancando */ }
+  }
+  if (CLOUD_OK) {
+    document.addEventListener("visibilitychange", () => {
+      if (!cloud) return;
+      if (document.visibilityState === "hidden") { if (cloudTimer) cloudSync(false); }
+      else if (Date.now() - (cloud.at || 0) > 5 * 60e3) cloudSync(true);
+    });
+    window.addEventListener("online", () => { if (cloud) cloudSync(true); });
+  }
+
+  const ago = (ms) => {
+    const min = Math.round((Date.now() - ms) / 60e3);
+    let rtf; try { rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto" }); } catch (e) { return ""; }
+    if (min < 1) return rtf.format(0, "second");
+    if (min < 60) return rtf.format(-min, "minute");
+    if (min < 48 * 60) return rtf.format(-Math.round(min / 60), "hour");
+    return rtf.format(-Math.round(min / 1440), "day");
+  };
+  function cloudCard() {
+    if (!CLOUD_OK) return "";
+    const status = !cloud ? "" : cloud.err && cloud.err > (cloud.at || 0) ? t("cloudErr") : cloud.at ? t("cloudStatus", { when: ago(cloud.at) }) : t("cloudPending");
+    return `
+      <div class="card cloud-card">
+        <h3>☁️ ${t("cloud")} <span class="tag">beta</span></h3>
+        ${cloud ? `
+          <p class="small muted" data-cloud-status>${esc(status)}</p>
+          <div class="stack">
+            <button class="btn ghost" data-act="cloud-sync">${t("cloudSyncNow")}</button>
+            <button class="btn ghost" data-act="cloud-code">${t("cloudShow")}</button>
+            <button class="btn danger-ghost" data-act="cloud-off">${t("cloudOff")}</button>
+          </div>` : `
+          <p class="small muted">${t("cloudText")}</p>
+          <div class="stack">
+            <button class="btn primary" data-act="cloud-on">${t("cloudOn")}</button>
+            <button class="btn ghost" data-act="cloud-link">${t("cloudHave")}</button>
+          </div>`}
+      </div>`;
+  }
+  function cloudCodeSheet(fresh) {
+    showSheet(`
+      <h2>${t(fresh ? "cloudReady" : "cloudCodeTitle")}</h2>
+      <p class="muted small">${t("cloudCodeText")}</p>
+      <textarea id="code" class="code cloud-code" readonly rows="1" autocomplete="off" spellcheck="false">${esc(cloud.code)}</textarea>
+      <div class="stack"><button class="btn primary big" data-act="copy-code">${t("copyCode")}</button></div>`);
+  }
+  function cloudLinkSheet() {
+    showSheet(`
+      <h2>${t("cloudHave")}</h2>
+      <p class="muted small">${t("cloudLinkText")}</p>
+      <input id="cloud-code" class="code cloud-code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+      <button class="btn primary big" data-act="cloud-link-yes">${t("cloudLinkBtn")}</button>`);
+  }
+  function cloudOffSheet() {
+    showSheet(`
+      <div class="center">
+        <h2>${t("cloudOffTitle")}</h2>
+        <p class="muted">${t("cloudOffText")}</p>
+        <div class="stack">
+          <button class="btn ghost" data-act="close-sheet">${t("cancel")}</button>
+          <button class="btn ghost" data-act="cloud-off-local">${t("cloudOffLocal")}</button>
+          <button class="btn primary big danger-fill" data-act="cloud-off-delete">${t("cloudOffDelete")}</button>
+        </div>
+      </div>`, { modal: true });
+  }
+  const busy = (btn, on) => { if (btn) { btn.disabled = on; btn.classList.toggle("busy", on); } };
+  async function cloudEnable(btn) {
+    busy(btn, true);
+    cloud = { code: newCloudCode(), rev: 0 }; cloudKeys = null;
+    const ok = await cloudSync(false);
+    busy(btn, false);
+    if (!ok) { cloud = null; cloudKeys = null; cloudStore(); return toast(t("cloudFail")); }
+    persist();
+    renderProfile();
+    cloudCodeSheet(true);
+  }
+  async function cloudLink(text, btn) {
+    const code = cleanCloudCode(text);
+    if (!code) return toast(t("cloudBadCode"));
+    const prev = cloud, prevKeys = cloudKeys;
+    cloud = { code, rev: 0 }; cloudKeys = null;
+    busy(btn, true);
+    let remote;
+    try { remote = await cloudGet(); } catch (e) { remote = undefined; }
+    busy(btn, false);
+    if (!remote) { cloud = prev; cloudKeys = prevKeys; return toast(remote === null ? t("cloudNotFound") : t("cloudFail")); }
+    cloud.rev = remote.rev;
+    hideSheet();
+    applyProgress(mergeProgress(state, remote.s));
+    cloudStore(); persist();
+    await cloudSync(false);
+    toast(t("cloudLinked", { n: lessons.filter(isDone).length }));
+    go("perfil");
+  }
+  async function cloudDisable(remove, btn) {
+    if (remove) {
+      busy(btn, true);
+      let ok = false;
+      try { ok = (await cloudFetch("DELETE")).ok; } catch (e) { ok = false; }
+      busy(btn, false);
+      if (!ok) return toast(t("cloudFail"));
+    }
+    clearTimeout(cloudTimer);
+    cloud = null; cloudKeys = null; cloudStore();
+    hideSheet();
+    toast(t(remove ? "cloudDeleted" : "cloudOffDone"));
+    renderProfile();
   }
 
   /* ───────────────────────── Pantallas principales ───────────────────────── */
@@ -2004,7 +2326,7 @@
           <div class="card summits-card">
             <h3>Mendiak · ${t("yourSummits")}</h3>
             <div class="alt-bar"><i style="width:${h ? (h.m / ((lessons[lessons.length - 1].summit || {}).m || 2428)) * 100 : 0}%"></i></div>
-            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t((lessons[lessons.length - 1].summit || {}).m > 2428 ? "lastSummitWorld" : "lastSummit") : ""}</p>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")} ${t("summitsCount", { n: done, total: lessons.length })}${done < lessons.length ? " " + t("lastSummit") : ""}</p>
           </div>`; })()}
           <div class="card">
             <h3>${t("thisWeek")}</h3>
@@ -2050,6 +2372,7 @@
             })()}
             ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
           </div>
+          ${cloudCard()}
           <div class="card">
             <h3>${t("progress")}</h3>
             <p class="small muted">${t("progressText")}</p>
@@ -2122,6 +2445,7 @@
             <h2>${t("extraTitle")}</h2>
             <p>${t("extraText")}</p>
           </div>
+          ${gabonSeason() ? gabonakCard() : ""}
           ${retoCard()}
           ${streetCard()}
           ${ESAERAK.length ? `
@@ -2132,6 +2456,7 @@
             <button class="btn primary big" data-go="esaerak">${t("esaerakGo")}</button>
             <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
           </div>` : ""}
+          ${gabonSeason() ? "" : gabonakCard()}
           <div class="card soon-card">
             <h3>🎶 Kantak <span class="muted">· ${t("kantakSub")}</span></h3>
             <p class="small muted">${t("kantakSoon")}</p>
@@ -2152,6 +2477,7 @@
             <h2>📜 Esaera zaharrak</h2>
             <p>${t("esaerakIntro")}</p>
           </div>
+          ${EXTRA_FACTS.esaerak ? `<div class="card">${factBox(freshFact(extraFacts("esaerak")))}</div>` : ""}
           ${ESAERAK.map((e) => {
             const eq = L(e.eq);
             return `
@@ -2279,6 +2605,7 @@
       case "reto-paste-go": { const v = (document.getElementById("retoIn") || {}).value || ""; return retoPaste(v); }
       case "practice": return startSession("practice");
       case "street": return startSession("street");
+      case "gabonak": return startSession("gabonak");
       case "reset":
         return showSheet(`
           <div class="center">
@@ -2351,6 +2678,16 @@
       case "download-code": return downloadBackup();
       case "restore": return restoreSheet();
       case "restore-yes": return restoreFrom(document.getElementById("code").value);
+      case "cloud-on": return cloudEnable(act);
+      case "cloud-link": return cloudLinkSheet();
+      case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
+      case "cloud-code": return cloudCodeSheet(false);
+      case "cloud-off": return cloudOffSheet();
+      case "cloud-off-local": return cloudDisable(false, act);
+      case "cloud-off-delete": return cloudDisable(true, act);
+      case "cloud-sync":
+        busy(act, true);
+        return cloudSync(true).then((ok) => { busy(act, false); toast(t(ok ? "cloudSynced" : "cloudFail")); const st = document.querySelector("[data-cloud-status]"); if (st && cloud) st.textContent = ok ? t("cloudStatus", { when: ago(cloud.at) }) : t("cloudErr"); });
       case "reset-yes":
         {
           const keep = { lang: state.lang, seenLessons: lessons.length, name: state.name, nameAsked: state.nameAsked };
@@ -2423,10 +2760,11 @@
 
   // Solo para pruebas automáticas (?debug en la URL).
   if (window.DANOK_DEBUG || /[?&]debug\b/.test(location.search)) {
-    window.__danok = { renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, audioSheet, audioStats, downloadAudio, wantedAudio, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
+    window.__danok = { mergeProgress, cloudSync, cloud: () => cloud, renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, audioSheet, audioStats, downloadAudio, wantedAudio, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
   }
 
   view = hashView();
   if (view === "sesion") view = "";
   route();
+  if (CLOUD_OK && cloud) cloudSync(true);
 })();
