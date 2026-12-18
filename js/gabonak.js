@@ -12,7 +12,7 @@ window.DANOK_GABONAK = [
   ["eguberriak", "Eguberriak", "time", "🌟", ["Las Navidades", "Christmas", "Noël", "Il Natale", "Weihnachten", "عيد الميلاد"]],
   ["eguberri", "Eguberri eguna", "time", "☀️", ["Día de Navidad (25 de diciembre)", "Christmas Day (25 December)", "Le jour de Noël (25 décembre)", "Il giorno di Natale (25 dicembre)", "Erster Weihnachtstag (25. Dezember)", "يوم عيد الميلاد (25 ديسمبر)"]],
   ["urtezahar-gaua", "Urtezahar gaua", "time", "🕛", ["Nochevieja", "New Year's Eve", "La Saint-Sylvestre", "La notte di San Silvestro", "Silvester", "ليلة رأس السنة"]],
-  ["abendua", "Abendua", "time", "📅", ["Diciembre", "December", "Décembre", "Dicembre", "Dezember", "ديسمبر"]],
+  ["abendua", "Abendua", "time", "🗓️", ["Diciembre", "December", "Décembre", "Dicembre", "Dezember", "ديسمبر"]],
   ["santo-tomas", "Santo Tomas azoka", "time", "🧺", ["La feria de Santo Tomás (21 de diciembre)", "St Thomas' Fair (21 December)", "La foire de la Saint-Thomas (21 décembre)", "La fiera di San Tommaso (21 dicembre)", "Der Thomasmarkt (21. Dezember)", "سوق القديس توما (21 ديسمبر)"]],
   ["olentzero", "Olentzero", "people", "🧔", ["Olentzero, el carbonero que trae los regalos", "Olentzero, the charcoal burner who brings presents", "Olentzero, le charbonnier qui apporte les cadeaux", "Olentzero, il carbonaio che porta i regali", "Olentzero, der Köhler, der die Geschenke bringt", "أولينتزيرو، الفحّام الذي يحضر الهدايا"]],
   ["mari-domingi", "Mari Domingi", "people", "👒", ["Mari Domingi, la compañera de Olentzero", "Mari Domingi, Olentzero's companion", "Mari Domingi, la compagne d'Olentzero", "Mari Domingi, la compagna di Olentzero", "Mari Domingi, Olentzeros Begleiterin", "ماري دومينغي، رفيقة أولينتزيرو"]],

@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.18s",
+  version: "2026.12.18u",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -198,7 +198,7 @@ window.COURSE = {
     ["Izagra", 1558, "Nafarroa", ""],
     ["Ortzanzurieta", 1567, "Nafarroa", "Sobre Orreaga-Roncesvalles."],
     ["Larratza", 1582, "Nafarroa", ""],
-    ["Pelüsagaña", 1594, "Zuberoa", ""],
+    ["Pelüsagaña", 1594, "Nafarroa · Zuberoa", ""],
     ["Ütziagaña", 1618, "Zuberoa", ""],
     ["Bizkarze", 1656, "Nafarroa · Zuberoa", ""],
     ["Gaztarrigaña", 1732, "Zuberoa", ""],
@@ -400,7 +400,7 @@ Para decir de dónde eres se añade **-koa** al lugar: *Bilbokoa naiz* (soy de B
           fact: "Euskal Herria tiene siete territorios históricos: Araba, Bizkaia, Gipuzkoa, Nafarroa, Lapurdi, Nafarroa Beherea y Zuberoa. De ahí el lema *Zazpiak bat*: «las siete, una».",
           words: [
             ["nongoa", "de dónde"],
-            ["Bilbokoa", "de Bilbao"],
+            ["Bilbokoa", "de Bilbao", "origen: soy de Bilbao"],
             ["Donostiakoa", "de San Sebastián|de Donostia"],
             ["Gasteizkoa", "de Vitoria|de Gasteiz|de Vitoria-Gasteiz"],
             ["euskalduna", "vasco|vasca|vascohablante|euskaldun"],
@@ -610,7 +610,7 @@ Plural: *-a* → *-ak*: *semea* (el hijo) → *semeak* (los hijos). *Seme-alabak
             ["seme-alabak", "hijos|los hijos|hijos e hijas"],
             ["aitona", "abuelo|el abuelo"],
             ["amona", "abuela|la abuela"],
-            ["gure", "nuestro|nuestra"],
+            ["gure", "nuestro|nuestra", "delante del nombre: gure etxea"],
             ["zuen", "vuestro|vuestra"]
           ],
           sentences: [
@@ -1526,7 +1526,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["zatoz", "vienes|viene"],
             ["dator", "viene"],
             ["lanetik", "del trabajo"],
-            ["Bilbotik", "de Bilbao|desde Bilbao"]
+            ["Bilbotik", "de Bilbao|desde Bilbao", "procedencia: vengo de Bilbao"]
           ],
           sentences: [
             ["Nondik zatoz?", "¿De dónde vienes?|¿De dónde viene?"],
@@ -1629,7 +1629,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["mina", "dolor|el dolor"],
             ["buruko mina", "dolor de cabeza"],
             ["sabeleko mina", "dolor de tripa|dolor de estómago|dolor de barriga"],
-            ["hortzetako mina", "dolor de muelas"],
+            ["hortzetako mina|haginetako mina", "dolor de muelas|dolor de dientes"],
             ["eztarriko mina", "dolor de garganta"],
             ["hotzeria", "resfriado|catarro"]
           ],
@@ -1637,7 +1637,7 @@ Si lo que gusta es plural: *gustatzen zaizkit* (me gustan), *gustatzen zaizkizu*
             ["Buruko mina dut.", "Me duele la cabeza.|Tengo dolor de cabeza."],
             ["Sabeleko mina duzu?", "¿Te duele la tripa?|¿Tienes dolor de tripa?|¿Te duele el estómago?"],
             ["Hotzeria dut.", "Tengo un resfriado.|Estoy resfriado.|Estoy resfriada.|Tengo catarro."],
-            ["Amak hortzetako mina du.", "Mi madre tiene dolor de muelas.|A mamá le duelen las muelas.|Mamá tiene dolor de muelas."],
+            ["Amak hortzetako mina du.|Amak haginetako mina du.", "Mi madre tiene dolor de muelas.|A mamá le duelen las muelas.|Mamá tiene dolor de muelas."],
             ["Eztarriko mina dut.", "Me duele la garganta.|Tengo dolor de garganta."]
           ]
         },
@@ -2014,7 +2014,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           id: "u18l1", title: "Geratuko gara?", es: "¿Quedamos?",
           fact: "La *kuadrilla* (cuadrilla) es el grupo de amigos de toda la vida: en Euskal Herria suele formarse de niños y dura décadas.",
           words: [
-            ["geratu", "quedar"],
+            ["geratu|gelditu", "quedar"],
             ["gaur arratsaldean", "esta tarde"],
             ["zer ordutan?", "¿a qué hora?"],
             ["elkarrekin", "juntos|juntas"],
@@ -2528,7 +2528,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["Nire amonak laurogei urte ditu.", "Mi abuela tiene ochenta años."],
             ["Aitona herrian bizi da.", "El abuelo vive en el pueblo."],
             ["Osaba eta izeba Gasteizen bizi dira.", "El tío y la tía viven en Vitoria.|Mis tíos viven en Vitoria.|El tío y la tía viven en Gasteiz."],
-            ["Lehengusuekin jolasten dut.", "Juego con los primos.|Juego con mis primos."],
+            ["Lehengusuekin jolasten dut.|Lehengusuekin jolasten naiz.", "Juego con los primos.|Juego con mis primos."],
             ["Amonak bost biloba ditu.", "La abuela tiene cinco nietos."]
           ]
         },
@@ -2541,7 +2541,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["zurea", "tuyo|tuya|el tuyo|la tuya"],
             ["Mikelena", "de Mikel|el de Mikel"],
             ["amaren", "de la madre|de mi madre"],
-            ["gurea", "nuestro|nuestra"]
+            ["gurea", "nuestro|nuestra", "solo: hau gurea da"]
           ],
           sentences: [
             ["Norena da liburu hau?", "¿De quién es este libro?"],
@@ -2862,7 +2862,7 @@ Si lo que hay que hacer es plural, *ditut*: *ontziak garbitu behar **ditut*** (t
             ["berdin", "igual"]
           ],
           sentences: [
-            ["Gaur atzo baino hotzago dago.", "Hoy hace más frío que ayer."],
+            ["Gaur atzo baino hotzago dago.|Gaur atzo baino hotzago egiten du.", "Hoy hace más frío que ayer."],
             ["Udan neguan baino gehiago bidaiatzen dut.", "En verano viajo más que en invierno."],
             ["Bilbon Gasteizen baino euri gehiago egiten du.", "En Bilbao llueve más que en Vitoria.|En Bilbao llueve más que en Gasteiz."],
             ["Gaur gutxiago ari du.", "Hoy llueve menos."],
@@ -3228,8 +3228,8 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Logela bat nahi nuke bi gauetarako.", "Querría una habitación para dos noches.|Quisiera una habitación para dos noches."],
-            ["Logela bikoitza edo bakarrekoa?", "¿Habitación doble o individual?"],
-            ["Gosaria barne dago?", "¿Está incluido el desayuno?|¿El desayuno está incluido?"],
+            ["Logela bikoitza ala bakarrekoa?|Logela bikoitza edo bakarrekoa?", "¿Habitación doble o individual?"],
+            ["Gosaria barne dago?|Gosaria sartuta dago?", "¿Está incluido el desayuno?|¿El desayuno está incluido?"],
             ["Zenbat da gau bat?", "¿Cuánto es una noche?|¿Cuánto cuesta una noche?"],
             ["Erreserba Mikel Etxeberriaren izenean dago.", "La reserva está a nombre de Mikel Etxeberria."]
           ]
@@ -3461,13 +3461,13 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["behia", "vaca|la vaca"],
             ["ardia", "oveja|la oveja"],
             ["oiloa", "gallina|la gallina"],
-            ["soroa", "prado|campo|el prado"],
+            ["belardia|larrea", "prado|el prado|pradera"],
             ["artzaina", "pastor|pastora"]
           ],
           sentences: [
             ["Aitonaren baserria mendian dago.", "El caserío del abuelo está en el monte."],
             ["Artzainak ardiak zaintzen ditu.", "El pastor cuida las ovejas.|La pastora cuida las ovejas."],
-            ["Behiak soroan daude.", "Las vacas están en el prado."],
+            ["Behiak belardian daude.|Behiak larrean daude.", "Las vacas están en el prado."],
             ["Idiazabal gazta ardi esnez egiten da.", "El queso Idiazabal se hace con leche de oveja."],
             ["Oiloek arrautzak jartzen dituzte.", "Las gallinas ponen huevos."]
           ]
@@ -3758,7 +3758,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "El *pastel vasco* (*etxeko bixkotxa*, *gâteau basque*) es típico de Iparralde: se rellena de crema o de mermelada de cereza negra de Itxassou.",
           words: [
             ["gozoak|goxokiak", "dulces|los dulces"],
-            ["bixkotxa", "bizcocho|el bizcocho|pastel"],
+            ["bizkotxoa|bixkotxa", "bizcocho|el bizcocho"],
             ["krema", "crema|la crema"],
             ["gereziak", "cerezas|las cerezas"],
             ["txokolatea", "chocolate|el chocolate"],
