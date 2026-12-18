@@ -649,6 +649,32 @@
               <div class="fact-head"><span class="fact-dog">${ART.txakur("happy", 44)}</span><span><b>${esc(UI.didYouKnow || "Ba al zenekien?")}</b><span class="muted">${t("didYouKnow")}</span></span></div>
               ${miniMarkdown(fact, esc)}
             </div>`;
+  /* Datos curiosos sin repetir: se recuerda (en este dispositivo) cuáles ya han salido, y no
+     vuelve a salir ninguno hasta haber visto todos los de su grupo. */
+  const FACTS_KEY = `${STORE}:facts`;
+  const factsShown = (() => { try { const a = JSON.parse(localStorage.getItem(FACTS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+  const factId = (txt) => { let h = 2166136261; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  function markFact(f) {
+    if (!f) return f;
+    const id = factId(f), i = factsShown.indexOf(id);
+    if (i >= 0) factsShown.splice(i, 1);
+    factsShown.push(id);
+    if (factsShown.length > 800) factsShown.splice(0, factsShown.length - 800);
+    try { localStorage.setItem(FACTS_KEY, JSON.stringify(factsShown)); } catch (e) { /* */ }
+    return f;
+  }
+  function freshFact(pool) {
+    pool = [...new Set(pool.filter(Boolean))];
+    if (!pool.length) return "";
+    const shown = new Set(factsShown);
+    let fresh = pool.filter((f) => !shown.has(factId(f)));
+    // Todos vistos: vuelta nueva, empezando por los que hace más tiempo que salieron.
+    if (!fresh.length) { const order = (f) => factsShown.indexOf(factId(f)); fresh = pool.slice().sort((a, b) => order(a) - order(b)).slice(0, Math.max(1, Math.ceil(pool.length / 3))); }
+    return markFact(pick(fresh));
+  }
+  /** Repaso: datos de las lecciones hechas y de los extras (carteles, refranes y, en Navidad, Gabonak). */
+  const reviewFacts = () => lessons.filter(isDone).flatMap((l) => l.facts)
+    .concat(extraFacts("street"), extraFacts("esaerak"), BETA && gabonSeason() ? extraFacts("gabonak") : []);
   /** Cuántas tarjetas de un extra se han visto ya: { n, m, p } (p: porcentaje). */
   const extraSeen = (kind) => {
     const [list, pre] = kind === "gabonak" ? [GABONAK, "gb:"] : [STREET, "st:"];
@@ -974,9 +1000,9 @@
     const title = s.kind === "lesson" ? UI.lessonDone : UI.reviewDone || "Errepasoa eginda!";
     // Primera vez: el primer dato de la lección; al repetirla, los siguientes.
     const fact = s.kind === "lesson"
-      ? (s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
-      : EXTRA_FACTS[s.kind] ? pick(extraFacts(s.kind))
-      : pick(lessons.filter(isDone).flatMap((l) => l.facts).concat([""]));
+      ? markFact(s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
+      : EXTRA_FACTS[s.kind] ? freshFact(extraFacts(s.kind))
+      : freshFact(reviewFacts());
     const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
     const recapU = s.kind === "lesson" && s.lesson.unit.recap && unitDone(s.lesson.unit) ? s.lesson.unit : null;
@@ -2444,7 +2470,7 @@
             <h2>📜 Esaera zaharrak</h2>
             <p>${t("esaerakIntro")}</p>
           </div>
-          ${EXTRA_FACTS.esaerak ? `<div class="card">${factBox(pick(extraFacts("esaerak")))}</div>` : ""}
+          ${EXTRA_FACTS.esaerak ? `<div class="card">${factBox(freshFact(extraFacts("esaerak")))}</div>` : ""}
           ${ESAERAK.map((e) => {
             const eq = L(e.eq);
             return `
