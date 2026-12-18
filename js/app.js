@@ -966,6 +966,12 @@
       foot.classList.add("ok");
       let extra = "";
       if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
+      // Fichas y frases escritas: las fichas no llevan puntuación, así que al acertar se enseña
+      // la frase bien escrita cuando tiene comas o va en dos partes («Bai, eskerrik asko.»).
+      else if (ex.type === "build" || ex.type === "type") {
+        const shown = (ex.answers || [])[res.idx || 0] || res.correct;
+        if (shown && /[,;:]|[.!?…]\s/.test(shown)) extra = `<p class="fb-answer">${esc(shown)}</p>`;
+      }
       // Varias respuestas buenas: las demás formas, con su audio («También se dice…»).
       if (res.alts) extra += altsHtml(ex.answers.filter((a, i) => i !== (res.idx || 0)), t("alsoSay"));
       // Dictado y «Escucha y forma la frase»: la frase oída y su traducción, aunque se haya acertado.
