@@ -11,6 +11,7 @@
   const STREET = window.DANOK_STREET || [];
   const GABONAK = window.DANOK_GABONAK || [];
   const ESAERAK = window.DANOK_ESAERAK || [];
+  const GRAM = window.DANOK_GRAMATIKA || [];
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
 
@@ -392,7 +393,7 @@
     if (it.kind !== "word") continue;
     for (const e of it.eu) {
       const k = normalize(e);
-      if (!gloss.has(k)) gloss.set(k, it.es.slice(0, 3).join(" · ") + (it.hint ? ` (${it.hint})` : ""));
+      if (!gloss.has(k)) gloss.set(k, gl(it).slice(0, 3).join(" · ") + (it.hint ? ` (${it.hint})` : ""));
     }
   }
 
@@ -439,6 +440,9 @@
   }
 
   const textOf = (item, lang) => (lang === "eu" ? item.eu[0] : item.es[0]);
+  /** Significados para enseñar, con las dos formas juntas donde el euskera no marca género («contento/a»). */
+  function gl(item) { return item.esShow || (item.esShow = window.Danok.genderJoin(item.es, LANG)); }
+  function sh(item) { return gl(item)[0]; }
 
   /** Ordena candidatos por cercanía a la lección (misma lección, misma unidad, resto). */
   function byProximity(pool, lesson) {
@@ -629,7 +633,7 @@
         </div>
         ${w ? `<div class="wod">
           <div class="kicker">💬 Eguneko hitza</div>
-          <div class="wod-row">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.slice(0, 2).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></div>
+          <div class="wod-row">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(gl(w).slice(0, 2).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></div>
         </div>` : ""}
       </div>`;
   }
@@ -735,6 +739,77 @@
       </div>`;
   }
 
+  /* ── Gramatika-txokoa: trucos cortos que se abren al terminar una unidad ── */
+  const gramText = (o) => (o && (o[LANG] || o.es)) || "";
+  const gramUnit = (g) => COURSE.units.find((u) => u.id === g.after);
+  const gramOpen = (g) => { const u = gramUnit(g); return !!u && (state.unlockAll || unitDone(u)); };
+  const gramDone = (g) => !!state.seen["gr:" + g.id];
+  const gramList = () => GRAM.filter(gramUnit);
+  const gramPending = () => gramList().filter((g) => gramOpen(g) && !gramDone(g));
+  const unitNo = (g) => { const u = gramUnit(g); return u ? COURSE.units.indexOf(u) + 1 : 0; };
+  function gramItem(g, e, i) {
+    if (e.k) return items.find((it) => it.key === e.k) || null;
+    return { key: null, eu: [e.eu], es: [typeof e.es === "string" ? e.es : gramText(e.es)], lesson: null };
+  }
+  /** Ejercicios de la píldora: elegir entre dos formas en una frase con hueco. */
+  function gramExercises(g) {
+    return shuffle(g.ex.map((e, i) => {
+      const item = gramItem(g, e, i);
+      if (!item) return null;
+      const eu = item.eu[0];
+      const re = new RegExp("(^|[^\\p{L}])(" + e.a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\p{L}])", "u");
+      if (!re.test(eu)) return null;
+      return { type: "gap", item, eu, gap: eu.replace(re, "$1___"), a: e.a, opts: shuffle([e.a, e.b]), gkey: `gr:${g.id}:${i + 1}` };
+    }).filter(Boolean));
+  }
+  const gramRow = (g, extra = "") => `
+            <button class="gram-row${gramDone(g) ? " done" : ""}" data-go="gram/${g.id}">
+              <span class="gram-ic" aria-hidden="true">${gramDone(g) ? "✓" : "🧩"}</span>
+              <span class="gram-tx"><b lang="eu" dir="ltr">${esc(g.eu)}</b><small>${esc(gramText(g.t))}</small></span>
+              ${extra}
+            </button>`;
+  function gramSection() {
+    const all = gramList();
+    if (!all.length) return "";
+    const open = all.filter(gramOpen), todo = open.filter((g) => !gramDone(g)), done = open.filter(gramDone);
+    const next = all.find((g) => !gramOpen(g));
+    return `
+          <section class="x-sec">
+            <h3 class="x-head">🧩 Gramatika-txokoa <span class="muted">· ${esc(t("gramSub"))}</span><span class="x-count">${done.length}/${all.length}</span></h3>
+            ${todo.length ? `<div class="card gram-list">${todo.map((g) => gramRow(g, `<span class="badge">${esc(t("gramNewBadge"))}</span>`)).join("")}</div>`
+              : !open.length ? `<p class="small muted">${esc(t("gramText"))}</p>` : ""}
+            ${next ? `<p class="small muted x-next">🔒 ${esc(t(open.length ? "gramNext" : "gramFirst", { n: unitNo(next) }))}</p>` : ""}
+            ${done.length ? `<details class="x-done"><summary>${esc(t("doneList", { n: done.length }))}</summary><div class="card gram-list">${done.map((g) => gramRow(g)).join("")}</div></details>` : ""}
+          </section>`;
+  }
+  function renderGram(id) {
+    const g = gramList().find((x) => x.id === id);
+    if (!g || !gramOpen(g)) return go("extra");
+    const ex = g.see.map((k) => items.find((it) => it.key === k)).filter(Boolean);
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <button class="link-btn back-link" data-go="extra">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
+          <div class="card hero gram-hero">
+            <p class="kicker">🧩 Gramatika-txokoa</p>
+            <h2 lang="eu" dir="ltr">${esc(g.eu)}</h2>
+            <p>${esc(gramText(g.t))}</p>
+          </div>
+          <div class="card gram-body">${miniMarkdown(gramText(g.body), window.Danok.richInline)}</div>
+          ${ex.length ? `
+          <div class="card">
+            <p class="kicker">${esc(t("gramExamples"))}</p>
+            <ul class="vocab gram-see">${ex.map((w) => `<li>${speakerBtn(w.eu[0])}<b lang="eu" dir="ltr">${esc(w.eu[0])}</b><span>${esc(sh(w))}</span></li>`).join("")}</ul>
+          </div>` : ""}
+          ${g.ex.length
+            ? `<button class="btn primary big" data-gram-go="${g.id}">${esc(t("gramPractice"))} <span class="pill">+8 XP</span></button>`
+            : gramDone(g) ? "" : `<button class="btn primary big" data-gram-ok="${g.id}">${esc(t("gramGotIt"))}</button>`}
+        </main>
+        ${nav("extra")}
+      </div>`;
+  }
+
   /** Días desde la última vez que se vio un elemento (o se hizo su lección). */
   function staleDays(i) {
     const last = [state.seen[i.key], (state.done[i.lesson.id] || {}).last].filter(Boolean).sort().pop();
@@ -770,13 +845,20 @@
     const rest = doneItems.filter((i) => !due.includes(i)).map((i) => ({ i, w: Math.random() * (1 + 3 * (state.mistakes[i.key] || 0)) }));
     rest.sort((a, b) => b.w - a.w);
     const chosen = shuffle(due.concat(rest.slice(0, Math.max(0, 10 - due.length)).map((x) => x.i)));
-    return chosen.map((i) => exForItem(i, wordPool, doneItems)).filter(Boolean);
+    const out = chosen.map((i) => exForItem(i, wordPool, doneItems)).filter(Boolean);
+    // Gramatika-txokoa: uno o dos ejercicios de las píldoras ya hechas, antes los que se han fallado.
+    const gaps = gramList().filter(gramDone).flatMap(gramExercises)
+      .map((x) => ({ x, w: Math.random() * (1 + 3 * (state.mistakes[x.gkey] || 0)) }))
+      .sort((a, b) => b.w - a.w).slice(0, out.length >= 8 ? 2 : 1).map((o) => o.x);
+    for (const g of gaps) out.splice(1 + Math.floor(Math.random() * out.length), 0, g);
+    return out;
   }
 
   /** Vuelve a generar un ejercicio fallado (fichas barajadas de nuevo). */
   function regenerate(ex) {
     if (ex.type === "build" || ex.type === "listen") return { ...ex, tiles: shuffle(ex.tiles).map((t, id) => ({ id, text: t.text })) };
     if (ex.type === "mc") return { ...ex, isNew: false, options: shuffle(ex.options) };
+    if (ex.type === "gap") return { ...ex, opts: shuffle(ex.opts) };
     return { ...ex };
   }
 
@@ -815,7 +897,7 @@
 
   function startSession(kind, lesson) {
     const part = kind === "lesson" ? pillOf(lesson) : 0;
-    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : practiceExercises();
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : kind === "gram" ? gramExercises(lesson) : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
     S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
@@ -899,6 +981,7 @@
         fb.insertAdjacentHTML("beforeend", `<p class="fb-heart">${ICON.heart} ${esc(t("heartBack"))}</p>`);
       }
       if (key && (S.kind !== "lesson" && S.kind !== "reto" || ex.review)) { state.seen[key] = dayStr(); if (!ex.failed) srsAnswer(key, true); }
+      if (ex.gkey && state.mistakes[ex.gkey] && !ex.failed) { state.mistakes[ex.gkey]--; if (!state.mistakes[ex.gkey]) delete state.mistakes[ex.gkey]; }
       if (key && (S.kind !== "lesson" && S.kind !== "reto" || ex.review) && state.mistakes[key]) {
         state.mistakes[key]--;
         if (!state.mistakes[key]) delete state.mistakes[key];
@@ -921,6 +1004,7 @@
         document.querySelector(".hearts").classList.add("hit");
       }
       if (key) state.mistakes[key] = (state.mistakes[key] || 0) + 1;
+      if (ex.gkey) state.mistakes[ex.gkey] = (state.mistakes[ex.gkey] || 0) + 1;
       if (key && ex.item.lesson && isDone(ex.item.lesson)) srsAnswer(key, false);
       save();
       const again = regenerate(ex);
@@ -991,6 +1075,7 @@
     const day = dayStr();
     state.history[day] = (state.history[day] || 0) + xp;
     const firstTime = s.kind === "lesson" && !state.done[s.lesson.id];
+    if (s.kind === "gram") state.seen["gr:" + s.lesson.id] = day;
     if (s.kind === "lesson") {
       // Lo nuevo de la lección entra en el repaso espaciado: primer repaso, mañana.
       for (const i of items) if (i.lesson === s.lesson && !state.srs[i.key]) state.srs[i.key] = { b: 1, due: addDays(day, 1) };
@@ -1012,7 +1097,9 @@
       ? markFact(s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
       : EXTRA_FACTS[s.kind] ? freshFact(extraFacts(s.kind))
       : freshFact(reviewFacts());
-    const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
+    const sub = s.kind === "lesson" ? t("lessonDone") : s.kind === "gram" ? t("gramDoneMsg") : t("practiceDone");
+    // Unidad recién terminada que abre trucos de gramática: aviso discreto con enlace.
+    const gramNow = s.kind === "lesson" && firstTime && unitDone(s.lesson.unit) ? gramList().filter((g) => g.after === s.lesson.unit.id) : [];
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
     const recapU = s.kind === "lesson" && s.lesson.unit.recap && unitDone(s.lesson.unit) ? s.lesson.unit : null;
     const recapNow = recapU && !state.recapSeen[recapU.id];
@@ -1038,9 +1125,10 @@
             </div>` : ""}
           ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
           ${s.kind === "lesson" && firstTime && lessons.every(isDone) ? feedbackBlock() : ""}
+          ${gramNow.map((g) => `<button class="btn ghost gram-new" data-go="gram/${g.id}">🧩 ${esc(t("gramNew"))} · <b lang="eu">${esc(g.eu)}</b></button>`).join("")}
           ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
-        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : `data-act="home"`}>${t("continue")}</button></div>
+        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : s.kind === "gram" ? `data-go="extra"` : `data-act="home"`}>${t("continue")}</button></div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
   }
@@ -1290,10 +1378,46 @@
   /* ───────────────────────── Tipos de ejercicio ───────────────────────── */
 
   const RENDER = {
+    /* Gramatika-txokoa: frase con hueco y dos formas para elegir. */
+    gap(ex, body) {
+      const { item } = ex;
+      const [pre, post] = ex.gap.split("___");
+      body.innerHTML = `
+        ${S.kind !== "gram" ? `<p class="back-tag"><span class="badge">🧩 Gramatika-txokoa</span></p>` : ""}
+        <h2 class="ex-title">${t("gramPick")}</h2>
+        <div class="prompt-row gap-row" dir="ltr" lang="eu"><div class="prompt-word">${esc(pre)}<span class="gap-slot">＿＿</span>${esc(post)}</div></div>
+        <p class="muted center">${esc(sh(item))}</p>
+        <div class="options">
+          ${ex.opts.map((o, i) => `
+            <button class="opt" data-i="${i}" lang="eu" dir="ltr"><kbd>${i + 1}</kbd><span class="opt-text">${esc(o)}</span></button>`).join("")}
+        </div>`;
+      let sel = -1;
+      const choose = (i) => {
+        if (S.answered) return;
+        sel = i;
+        body.querySelectorAll(".opt").forEach((b, j) => b.classList.toggle("sel", j === i));
+        body.querySelector(".gap-slot").textContent = ex.opts[i];
+        sfx("tap");
+        updateCheck();
+      };
+      body.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.i)));
+      return {
+        ready: () => sel >= 0,
+        key: (k) => { const n = parseInt(k, 10); if (n >= 1 && n <= ex.opts.length) choose(n - 1); },
+        check: () => {
+          const ok = ex.opts[sel] === ex.a;
+          const btns = body.querySelectorAll(".opt");
+          btns[ex.opts.indexOf(ex.a)].classList.add("right");
+          if (!ok) btns[sel].classList.add("wrong");
+          return { ok, correct: ex.eu, meaning: sh(item), say: ex.eu };
+        }
+      };
+    },
+
     mc(ex, body) {
       const { item, dir } = ex;
       const optLang = dir === "eu2es" ? "es" : "eu";
-      const title = ex.card ? t(ex.card.q) : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(item.es[0]) });
+      const title = ex.card ? t(ex.card.q) : dir === "eu2es" ? t("whatMeans") : t("howSay", { x: esc(sh(item)) });
       const prompt = ex.card ? `<div class="sign-stage">${ex.card.html}${speakerBtn(item.eu[0], "round")}</div>` : dir === "eu2es"
         ? `<div class="prompt-row">${speakerBtn(item.eu[0], "round")}<div class="prompt-word">${hinted(item.eu[0])}</div></div>
            ${ex.isNew ? `<p class="new-tip"><span class="badge">${t("newWord")}</span> ${t("tapWord")}</p>` : ""}`
@@ -1305,7 +1429,7 @@
           ${ex.options.map((o, i) => `
             <button class="opt" data-i="${i}">
               <kbd>${i + 1}</kbd>
-              <span class="opt-text">${esc(textOf(o, optLang))}${optLang === "es" && o.hint ? `<small>${esc(o.hint)}</small>` : ""}</span>
+              <span class="opt-text">${esc(optLang === "es" ? sh(o) : textOf(o, optLang))}${optLang === "es" && o.hint ? `<small>${esc(o.hint)}</small>` : ""}</span>
             </button>`).join("")}
         </div>`;
       let sel = -1;
@@ -1327,14 +1451,14 @@
           const btns = body.querySelectorAll(".opt");
           btns[ex.options.indexOf(item)].classList.add("right");
           if (!ok) btns[sel].classList.add("wrong");
-          return { ok, correct: textOf(item, optLang), meaning: dir === "es2eu" ? "" : `${item.eu[0]} = ${item.es[0]}`, say: item.eu[0] };
+          return { ok, correct: optLang === "es" ? sh(item) : textOf(item, optLang), meaning: dir === "es2eu" ? "" : `${item.eu[0]} = ${sh(item)}`, say: item.eu[0] };
         }
       };
     },
 
     build(ex, body, listen = false) {
       const { item, dir } = ex;
-      const fromText = dir === "es2eu" ? item.es[0] : item.eu[0];
+      const fromText = dir === "es2eu" ? sh(item) : item.eu[0];
       const head = listen
         ? `<h2 class="ex-title">${t("listenBuild")}</h2>
            <div class="listen-row">
@@ -1387,7 +1511,7 @@
           const ok = r.ok && !r.typo;
           return {
             ok, other: r.other, idx: r.idx, correct: ex.answers[0], alts: dir === "es2eu" && !listen,
-            meaning: dir === "es2eu" ? (listen ? item.es[0] : "") : "",
+            meaning: dir === "es2eu" ? (listen ? sh(item) : "") : "",
             say: item.eu[0]
           };
         }
@@ -1400,7 +1524,7 @@
       const { item } = ex;
       body.innerHTML = `
         <h2 class="ex-title">${t("writeBasque")}</h2>
-        <div class="prompt-row"><div class="bubble">${esc(item.es[0])}${item.hint ? ` <small>(${esc(item.hint)})</small>` : ""}</div></div>
+        <div class="prompt-row"><div class="bubble">${esc(sh(item))}${item.hint ? ` <small>(${esc(item.hint)})</small>` : ""}</div></div>
         <textarea class="type-in autofocus" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="eu" placeholder="${t("writeHere")}"></textarea>
         <button class="link-btn" data-act="type-hint">${t("tooHard")}</button>`;
       const ta = body.querySelector("textarea");
@@ -1441,7 +1565,7 @@
         check: () => {
           ta.disabled = true;
           const r = judge(ta.value, ex.answers, "eu");
-          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], meaning: item.es[0], say: item.eu[0] };
+          return { ok: r.ok, typo: r.typo, other: r.other, correct: ex.answers[0], meaning: sh(item), say: item.eu[0] };
         }
       };
     },
@@ -1452,7 +1576,7 @@
         <h2 class="ex-title">${t("matchWords")}</h2>
         <div class="match">
           <div class="col">${left.map((p, i) => `<button class="tile m" data-side="l" data-i="${i}">${esc(p.eu[0])}</button>`).join("")}</div>
-          <div class="col">${right.map((p, i) => `<button class="tile m" data-side="r" data-i="${i}">${esc(p.es[0])}${p.hint ? `<small>${esc(p.hint)}</small>` : ""}</button>`).join("")}</div>
+          <div class="col">${right.map((p, i) => `<button class="tile m" data-side="r" data-i="${i}">${esc(sh(p))}${p.hint ? `<small>${esc(p.hint)}</small>` : ""}</button>`).join("")}</div>
         </div>`;
       let selL = null, selR = null, matched = 0, errors = 0;
       const btn = (side, i) => body.querySelector(`[data-side="${side}"][data-i="${i}"]`);
@@ -1859,7 +1983,7 @@
 
   function nav(active) {
     const due = dueItems().length;
-    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}</button>`;
+    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}${id === "extra" && gramPending().length ? `<i class="nav-dot" aria-label="${t("gramNew")}"></i>` : ""}</button>`;
     return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
@@ -2187,7 +2311,7 @@
         <h2>${esc(l.title)}</h2>
         <p class="muted">${esc(l.es)}</p>
         <div class="chips">
-          ${l.wordItems.map((w) => `<span class="chip" title="${esc(w.es[0])}"><b>${esc(w.eu[0])}</b> ${esc(w.es[0])}</span>`).join("")}
+          ${l.wordItems.map((w) => `<span class="chip" title="${esc(sh(w))}"><b>${esc(w.eu[0])}</b> ${esc(sh(w))}</span>`).join("")}
         </div>
         ${d ? `<p class="muted small">${d.count === 1 ? t("doneOnce") : t("doneTimes", { n: d.count })} · ${t("best", { n: d.best })}</p>` : ""}
         <p class="pill-step"><b>${t("pillOf", { n: pillOf(l) })}</b> · ${t(pillOf(l) === 1 ? "pillWords" : "pillSentences")} · ${t("pillMin")}</p>
@@ -2206,7 +2330,7 @@
         ${u.recap && unitDone(u) ? `<button class="btn ghost recap-btn" data-recap="${u.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         <h3>${t("vocab")}</h3>
         <ul class="vocab">
-          ${words.map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></li>`).join("")}
+          ${words.map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(gl(w).join(", "))}${w.hint ? ` <small>(${esc(w.hint)})</small>` : ""}</span></li>`).join("")}
         </ul>
       </div>`);
   }
@@ -2218,7 +2342,7 @@
   function recapHtml(u) {
     const r = u.recap;
     const list = (keys) => keys.map((k) => ITEM.get(k)).filter(Boolean)
-      .map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es[0])}</span></li>`).join("");
+      .map((w) => `<li>${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(sh(w))}</span></li>`).join("");
     return `
       <div class="recap" style="--c:${u.color}">
         <div class="kicker">${t("unit", { n: u.index + 1 })} · ${esc(UI.recap)}</div>
@@ -2281,7 +2405,7 @@
             ${learned.length ? `
               <input class="search" type="search" placeholder="${t("search")}" aria-label="${t("searchWord")}">
               <ul class="vocab" id="vocab">
-                ${learned.map((w) => `<li data-q="${esc(normalize(w.eu.join(" ") + " " + w.es.join(" ")))}">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(w.es.join(", "))}</span></li>`).join("")}
+                ${learned.map((w) => `<li data-q="${esc(normalize(w.eu.join(" ") + " " + w.es.join(" ")))}">${speakerBtn(w.eu[0])}<b>${esc(w.eu[0])}</b><span>${esc(gl(w).join(", "))}</span></li>`).join("")}
               </ul>` : `<p class="muted">${t("noWords")}</p>`}
           </div>
         </main>
@@ -2421,11 +2545,12 @@
   const inLang = (arr) => (arr && (arr[LI] != null ? arr[LI] : null));
 
   /** Retos en Extra: jugar una píldora de una lección hecha y mandarla, o abrir un reto recibido. */
-  function retoCard() {
+  function retoCard(mini) {
     const done = lessons.filter(isDone);
     return `
-          <div class="card reto-card">
-            <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>
+          ${mini ? `<details class="card reto-card reto-mini"><summary><b>⚔️ Erronkak</b> <span class="muted small">· ${esc(t("retosMini"))}</span></summary>`
+            : `<div class="card reto-card">
+            <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>`}
             <p class="small">${esc(t("retosText"))}</p>
             ${done.length ? `
             <select class="reto-pick" aria-label="${esc(t("challengeBtn"))}">
@@ -2434,38 +2559,50 @@
             <button class="btn primary big" data-act="reto-make">⚔️ ${esc(t("retosPlay"))}</button>` : `<p class="small muted">${esc(t("retosNone"))}</p>`}
             <p class="small reto-got">${esc(t("retosGot"))}</p>
             <button class="btn ghost" data-act="reto-paste">📥 ${esc(t("retosOpen"))}</button>
-          </div>`;
+          ${mini ? "</details>" : "</div>"}`;
   }
 
-  function renderExtra() {
+  /* Material extra ordenado: retos arriba en pequeño, gramática, novedades;
+     lo ya terminado se pliega en «Hechas» para que la página no se llene. */
+  function esaerakCard() {
+    if (!ESAERAK.length) return "";
     const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
-    app.innerHTML = `
-      <div class="screen">
-        ${topbar()}
-        <main class="page">
-          <div class="card hero">
-            <h2>${t("extraTitle")}</h2>
-            <p>${t("extraText")}</p>
-          </div>
-          ${gabonSeason() ? gabonakCard() : ""}
-          ${retoCard()}
-          ${streetCard()}
-          ${ESAERAK.length ? `
+    return `
           <div class="card esaera-card">
             <h3>📜 Esaera zaharrak <span class="muted">· ${t("esaerakSub")}</span></h3>
             ${sample ? `<p class="esaera-sample" dir="ltr" lang="eu">«${esc(sample.eu)}»</p>` : ""}
             <p class="small">${t("esaerakText")}</p>
             <button class="btn primary big" data-go="esaerak">${t("esaerakGo")}</button>
             <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
-          </div>` : ""}
-          ${gabonSeason() ? "" : gabonakCard()}
-          <div class="card soon-card">
-            <h3>🎶 Kantak <span class="muted">· ${t("kantakSub")}</span></h3>
-            <p class="small muted">${t("kantakSoon")}</p>
-          </div>
+          </div>`;
+  }
+  function renderExtraNew() {
+    const cards = [];
+    if (GABONAK.length && gabonSeason()) cards.push(["gabonak", gabonakCard()]);
+    if (STREET.length) cards.push(["street", streetCard()]);
+    cards.push(["esaerak", esaerakCard()]);
+    if (GABONAK.length && !gabonSeason()) cards.push(["gabonak", gabonakCard()]);
+    const full = (k) => (k === "street" || k === "gabonak") && extraSeen(k).p >= 100;
+    const live = cards.filter(([k]) => !full(k)), done = cards.filter(([k]) => full(k));
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <h2 class="x-title">${t("extraTitle")}</h2>
+          ${retoCard(true)}
+          ${gramSection()}
+          <section class="x-sec">
+            <h3 class="x-head">✨ ${esc(t("newsTitle"))}</h3>
+            ${live.map(([, h]) => h).join("")}
+            ${done.length ? `<details class="x-done"><summary>${esc(t("doneList", { n: done.length }))}</summary>${done.map(([, h]) => h).join("")}</details>` : ""}
+          </section>
         </main>
         ${nav("extra")}
       </div>`;
+  }
+
+  function renderExtra() {
+    return renderExtraNew();
   }
 
   function renderEsaerak() {
@@ -2515,6 +2652,7 @@
     if (h === "repaso") renderReview();
     else if (h === "extra") renderExtra();
     else if (h === "esaerak") renderEsaerak();
+    else if (h.startsWith("gram/")) renderGram(h.slice(5));
     else if (h === "perfil") renderProfile();
     else renderHome();
     window.scrollTo(0, 0);
@@ -2543,6 +2681,10 @@
     const slow = tg.closest("[data-say-slow]");
     if (slow) return speak(slow.dataset.saySlow, true);
 
+    const gg = tg.closest("[data-gram-go]");
+    if (gg) return startSession("gram", gramList().find((g) => g.id === gg.dataset.gramGo));
+    const gk = tg.closest("[data-gram-ok]");
+    if (gk) { state.seen["gr:" + gk.dataset.gramOk] = dayStr(); save(); persist(); return go("extra"); }
     const goto = tg.closest("[data-go]");
     if (goto) return go(goto.dataset.go);
     const un = tg.closest("[data-unlock]");

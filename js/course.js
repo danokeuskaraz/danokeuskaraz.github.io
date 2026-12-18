@@ -15,7 +15,7 @@
 window.COURSE = {
   title: "Danok",
   /** Versión del contenido. Súbela en cada actualización. */
-  version: "2026.12.18u",
+  version: "2026.12.18z",
   /** Contacto para comentarios y peticiones de más niveles. Rellenar cuando existan las cuentas. */
   contact: { email: "danok.euskaraz@gmail.com", instagram: "danok.euskaraz", whatsapp: "https://chat.whatsapp.com/GZI3TWX9onpJRnurn7Fu8X",
     // Grupos de la comunidad de WhatsApp «Danok · Laguntzaileak» (sección Colabora).
@@ -928,7 +928,7 @@ Para preguntar cómo es algo o alguien: *Nolakoa da?* (¿Cómo es?).
             ["Nolakoa da zure ama?", "¿Cómo es tu madre?"],
             ["Nire ama altua eta jatorra da.", "Mi madre es alta y maja.|Mi madre es alta y simpática."],
             ["Jon gaztea da.", "Jon es joven."],
-            ["Zure lagunak jatorrak dira.", "Tus amigos son majos.|Tus amigos son simpáticos."],
+            ["Zure lagunak jatorrak dira.", "Tus amigos son majos.|Tus amigas son majas.|Tus amigos son simpáticos.|Tus amigas son simpáticas."],
             ["Ni ez naiz altua.|Ez naiz altua.", "Yo no soy alto.|No soy alto.|Yo no soy alta.|No soy alta."]
           ]
         },
@@ -1771,13 +1771,13 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["joan den asteburuan", "el fin de semana pasado"],
             ["ikusi nuen", "vi"],
             ["afaldu nuen", "cené"],
-            ["lagunekin", "con amigos|con los amigos|con mis amigos"],
+            ["lagunekin", "con amigos|con amigas|con los amigos|con las amigas|con mis amigos|con mis amigas"],
             ["pelikula|filma", "película|la película"],
             ["ondo pasatu nuen", "me lo pasé bien|lo pasé bien"]
           ],
           sentences: [
             ["Joan den asteburuan mendira joan nintzen.", "El fin de semana pasado fui al monte."],
-            ["Lagunekin afaldu nuen.", "Cené con mis amigos.|Cené con los amigos.|Cené con amigos."],
+            ["Lagunekin afaldu nuen.", "Cené con mis amigos.|Cené con mis amigas.|Cené con los amigos.|Cené con amigos."],
             ["Pelikula bat ikusi nuen.", "Vi una película."],
             ["Oso ondo pasatu nuen.", "Me lo pasé muy bien.|Lo pasé muy bien."],
             ["Zer egin zenuen asteburuan?", "¿Qué hiciste el fin de semana?|¿Qué hiciste el fin de semana pasado?|¿Qué hizo usted el fin de semana?"]
@@ -2326,7 +2326,7 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
           ],
           sentences: [
             ["Barkatu, nire errua da.", "Perdona, es culpa mía.|Perdón, es mi culpa.|Perdona, es mi culpa."],
-            ["Ez da ezer, lasai.", "No es nada, tranquilo.|No pasa nada, tranquilo.|No pasa nada, tranquila."],
+            ["Ez da ezer, lasai.", "No es nada, tranquilo.|No es nada, tranquila.|No pasa nada, tranquilo.|No pasa nada, tranquila."],
             ["Barkatu berandu iristeagatik.", "Perdona por llegar tarde.|Perdón por llegar tarde."],
             ["Ez da berriro gertatuko.", "No volverá a pasar.|No volverá a ocurrir."],
             ["Barkatu, ez dut ulertzen.", "Perdona, no entiendo.|Perdón, no lo entiendo.|Perdona, no lo entiendo."]
@@ -2522,14 +2522,14 @@ El participio suele acabar en **-tu**, **-i** o **-n**: *ikasi*, *erosi*, *ikusi
             ["biloba", "nieto|nieta"],
             ["osaba", "tío|el tío"],
             ["izeba", "tía|la tía"],
-            ["lehengusua", "primo|el primo", "prima: lehengusina"]
+            ["lehengusua", "primo|prima|el primo|la prima", "prima: lehengusina"]
           ],
           sentences: [
             ["Nire amonak laurogei urte ditu.", "Mi abuela tiene ochenta años."],
             ["Aitona herrian bizi da.", "El abuelo vive en el pueblo."],
             ["Osaba eta izeba Gasteizen bizi dira.", "El tío y la tía viven en Vitoria.|Mis tíos viven en Vitoria.|El tío y la tía viven en Gasteiz."],
-            ["Lehengusuekin jolasten dut.|Lehengusuekin jolasten naiz.", "Juego con los primos.|Juego con mis primos."],
-            ["Amonak bost biloba ditu.", "La abuela tiene cinco nietos."]
+            ["Lehengusuekin jolasten dut.|Lehengusuekin jolasten naiz.", "Juego con los primos.|Juego con las primas.|Juego con mis primos.|Juego con mis primas."],
+            ["Amonak bost biloba ditu.", "La abuela tiene cinco nietos.|La abuela tiene cinco nietas."]
           ]
         },
         {
@@ -2626,7 +2626,7 @@ Otra forma: *…-k min ematen dit* (me duele): *belaunak min ematen dit*.
             ["eztula", "tos|la tos"]
           ],
           sentences: [
-            ["Medikuarekin hitzordua nahi nuke.", "Querría una cita con el médico.|Quisiera una cita con el médico."],
+            ["Medikuarekin hitzordua nahi nuke.", "Querría una cita con el médico.|Querría una cita con la médica.|Quisiera una cita con el médico.|Quisiera una cita con la médica."],
             ["Gaixorik nago.", "Estoy enfermo.|Estoy enferma."],
             ["Sukarra eta eztula ditut.", "Tengo fiebre y tos."],
             ["Bihar hamarretan etor zaitezke.", "Puede venir mañana a las diez.|Puedes venir mañana a las diez."],
@@ -3347,7 +3347,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Bermeoko portua oso ezaguna da.", "El puerto de Bermeo es muy conocido."],
-            ["Arrantzaleak goizean goiz irteten dira.", "Los pescadores salen temprano por la mañana."],
+            ["Arrantzaleak goizean goiz irteten dira.", "Los pescadores salen temprano por la mañana.|Las pescadoras salen temprano por la mañana."],
             ["Arrain freskoa erosiko dugu.", "Compraremos pescado fresco.|Vamos a comprar pescado fresco."],
             ["Antxoak udaberrian harrapatzen dira.", "Las anchoas se pescan en primavera."],
             ["Itsasargira igoko gara.", "Subiremos al faro.|Vamos a subir al faro."]
@@ -3447,7 +3447,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Astelehenetan azoka dago Gernikan.", "Los lunes hay mercado en Gernika."],
-            ["Baserritarrek barazkiak saltzen dituzte.", "Los caseros venden verduras.|Los baserritarras venden verduras."],
+            ["Baserritarrek barazkiak saltzen dituzte.", "Los caseros venden verduras.|Las caseras venden verduras.|Los baserritarras venden verduras."],
             ["Sagar kilo bat, mesedez.", "Un kilo de manzanas, por favor."],
             ["Barazki hauek oso freskoak dira.", "Estas verduras son muy frescas."],
             ["Zenbat balio du?", "¿Cuánto vale?|¿Cuánto cuesta?"]
@@ -3649,7 +3649,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["Danborrada urtarrilaren hogeian da.", "La tamborrada es el veinte de enero."],
             ["Gauerdian hasten da.", "Empieza a medianoche."],
             ["Hogeita lau orduz danborra jotzen da.", "Se toca el tambor durante veinticuatro horas."],
-            ["Haurrek ere danborra jotzen dute.", "Los niños también tocan el tambor."],
+            ["Haurrek ere danborra jotzen dute.", "Los niños también tocan el tambor.|Las niñas también tocan el tambor."],
             ["Sukaldariz jantzita nago.", "Estoy vestido de cocinero.|Estoy vestida de cocinera.|Voy vestido de cocinero."]
           ]
         },
@@ -3668,7 +3668,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
             ["Olentzerok opariak ekartzen ditu.", "Olentzero trae los regalos.|Olentzero trae regalos."],
             ["Olentzero ikazkina da.", "Olentzero es carbonero.|Olentzero es un carbonero."],
             ["Gabon gauean menditik jaisten da.", "En Nochebuena baja del monte."],
-            ["Haurrek Olentzeroren kantak abesten dituzte.", "Los niños cantan canciones de Olentzero.|Los niños cantan las canciones de Olentzero."],
+            ["Haurrek Olentzeroren kantak abesten dituzte.", "Los niños cantan canciones de Olentzero.|Las niñas cantan canciones de Olentzero.|Los niños cantan las canciones de Olentzero."],
             ["Eguberri on eta urte berri on!", "¡Feliz Navidad y feliz año nuevo!|¡Feliz Navidad y próspero año nuevo!"]
           ]
         },
@@ -3839,7 +3839,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           fact: "Los *herri kirolak* nacieron del trabajo en el caserío: cortar troncos, levantar piedras, segar hierba… y apostar sobre quién lo hacía mejor.",
           words: [
             ["aizkolaria", "aizkolari|cortador de troncos"],
-            ["harri-jasotzailea", "levantador de piedras|harrijasotzaile"],
+            ["harri-jasotzailea", "levantador de piedras|levantadora de piedras|harrijasotzaile"],
             ["sokatira", "soga-tira|tira de cuerda|sokatira"],
             ["enborra", "tronco|el tronco"],
             ["harria", "piedra|la piedra"],
@@ -3866,9 +3866,9 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Kontxako bandera irailean jokatzen da.", "La Bandera de La Concha se disputa en septiembre."],
-            ["Traineruak hamahiru arraunlari ditu.", "La trainera tiene trece remeros."],
+            ["Traineruak hamahiru arraunlari ditu.", "La trainera tiene trece remeros.|La trainera tiene trece remeras."],
             ["Gure herriko trainerua azkarrena da.", "La trainera de nuestro pueblo es la más rápida."],
-            ["Arraunlariak oso nekatuta daude.", "Los remeros están muy cansados."],
+            ["Arraunlariak oso nekatuta daude.", "Los remeros están muy cansados.|Las remeras están muy cansadas."],
             ["Bandera irabazi dugu!", "¡Hemos ganado la bandera!"]
           ]
         },
@@ -3945,7 +3945,7 @@ Las profesiones acaban en *-a* y valen para hombre y mujer: *erizaina* (enfermer
           ],
           sentences: [
             ["Basajauna basoko jauna da.", "Basajaun es el señor del bosque."],
-            ["Basajaunak artzainak babesten zituen.", "Basajaun protegía a los pastores."],
+            ["Basajaunak artzainak babesten zituen.", "Basajaun protegía a los pastores.|Basajaun protegía a las pastoras."],
             ["Lamiak ibaiaren ondoan bizi ziren.", "Las lamias vivían junto al río."],
             ["Lamiek urrezko orrazia zuten.", "Las lamias tenían un peine de oro."],
             ["Ez ukitu lamiaren orrazia!", "¡No toques el peine de la lamia!"]

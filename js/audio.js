@@ -8532,6 +8532,11 @@ window.DANOK_AUDIO = {
   "kind": "tts",
   "b": 12240
  },
+ "ura-edo-zukua-nahi-dut": {
+  "src": "audio/tts/ura-edo-zukua-nahi-dut.mp3",
+  "kind": "tts",
+  "b": 17280
+ },
  "ura-eraman-behar-duzu": {
   "src": "audio/tts/ura-eraman-behar-duzu.mp3",
   "kind": "tts",
