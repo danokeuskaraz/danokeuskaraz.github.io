@@ -712,3 +712,35 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .fb-also { margin-top: 8px; }
 .fb-answer.fb-alt { display: flex; align-items: center; gap: 8px; }
 .fb-alt .speaker.sm { width: 34px; height: 34px; flex: none; }
+
+/* ── Material extra ordenado (BETA) y Gramatika-txokoa ── */
+.x-hero h2 { margin-bottom: 4px; }
+.x-sec { margin: 22px 0 8px; }
+.x-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 1.05rem; margin: 0 2px 10px; }
+.x-head .muted { font-weight: 500; font-size: .9rem; }
+.x-count { margin-inline-start: auto; font-size: .85rem; color: var(--muted); font-weight: 700; }
+.x-next { margin: 4px 4px 10px; }
+.x-done { margin: 6px 0 12px; }
+.x-done > summary { cursor: pointer; list-style: none; padding: 10px 14px; border-radius: 12px; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 700; font-size: .9rem; }
+.x-done > summary::-webkit-details-marker, .reto-mini > summary::-webkit-details-marker { display: none; }
+.x-done > summary::after, .reto-mini > summary::after { content: "▾"; float: inline-end; opacity: .7; }
+.x-done[open] > summary { margin-bottom: 10px; }
+.x-done[open] > summary::after, .reto-mini[open] > summary::after { content: "▴"; }
+.reto-mini { padding-block: 12px; }
+.reto-mini > summary { cursor: pointer; list-style: none; }
+.reto-mini[open] > summary { margin-bottom: 10px; }
+.gram-list { padding: 4px 12px; }
+.gram-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.gram-row:last-child { border-bottom: 0; }
+.gram-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--primary-soft); font-size: 1.05rem; }
+.gram-row.done .gram-ic { background: var(--ok-soft); color: var(--ok); font-weight: 800; }
+.gram-tx { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gram-tx small { color: var(--muted); }
+.gram-hero h2 { margin: 4px 0; }
+.gram-body ul { margin: 6px 0 10px; padding-inline-start: 20px; }
+.gram-body li { margin: 4px 0; }
+.gram-body p { margin: 6px 0; }
+.gap-slot { display: inline-block; min-width: 3ch; padding: 0 6px; margin: 0 2px; border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 800; }
+.gram-new { width: 100%; margin-top: 10px; }
+.nav-dot { position: absolute; top: 4px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+.x-title { font-size: 1.35rem; margin: 6px 4px 12px; }

@@ -149,6 +149,27 @@
     return course;
   }
 
+  /** Negrita y cursiva bien anidadas aunque se mezclen («*Bilbo**n***»): para Gramatika-txokoa.
+      Se pasa como «esc» a miniMarkdown, que ya no encuentra asteriscos que tocar. */
+  function richInline(t) {
+    const open = [], out = [];
+    const tag = { "**": "strong", "*": "em" };
+    const src = escapeHtml(String(t));
+    for (let i = 0; i < src.length; i++) {
+      const mk = src.startsWith("**", i) ? "**" : src[i] === "*" ? "*" : null;
+      if (!mk) { out.push(src[i]); continue; }
+      if (mk === "**") i++;
+      const at = open.lastIndexOf(mk);
+      if (at < 0) { open.push(mk); out.push(`<${tag[mk]}>`); continue; }
+      const reopen = open.slice(at + 1);
+      for (const m of open.slice(at).reverse()) out.push(`</${tag[m]}>`);
+      open.length = at;
+      for (const m of reopen) { open.push(m); out.push(`<${tag[m]}>`); }
+    }
+    for (const m of open.reverse()) out.push(`</${tag[m]}>`);
+    return out.join("").replace(/<(strong|em)><\/\1>/g, "");
+  }
+
   /* El euskera no marca género: «pozik nago» vale para «contento» y «contenta».
      Si las alternativas de la traducción traen las dos formas, se enseñan juntas
      («Estoy contento/a.») y se aceptan las dos al corregir, como siempre. */
@@ -206,5 +227,5 @@
     return out;
   }
 
-  root.Danok = { normalize, audioSlug, split, flatten, audioTexts, miniMarkdown, escapeHtml, levenshtein, localize, genderJoin };
+  root.Danok = { normalize, audioSlug, split, flatten, audioTexts, miniMarkdown, escapeHtml, levenshtein, localize, genderJoin, richInline };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -11,6 +11,7 @@
   const STREET = window.DANOK_STREET || [];
   const GABONAK = window.DANOK_GABONAK || [];
   const ESAERAK = window.DANOK_ESAERAK || [];
+  const GRAM = window.DANOK_GRAMATIKA || [];
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
 
@@ -738,6 +739,77 @@
       </div>`;
   }
 
+  /* ── Gramatika-txokoa (BETA): trucos cortos que se abren al terminar una unidad ── */
+  const gramText = (o) => (o && (o[LANG] || o.es)) || "";
+  const gramUnit = (g) => COURSE.units.find((u) => u.id === g.after);
+  const gramOpen = (g) => { const u = gramUnit(g); return !!u && (state.unlockAll || unitDone(u)); };
+  const gramDone = (g) => !!state.seen["gr:" + g.id];
+  const gramList = () => (BETA ? GRAM.filter(gramUnit) : []);
+  const gramPending = () => gramList().filter((g) => gramOpen(g) && !gramDone(g));
+  const unitNo = (g) => { const u = gramUnit(g); return u ? COURSE.units.indexOf(u) + 1 : 0; };
+  function gramItem(g, e, i) {
+    if (e.k) return items.find((it) => it.key === e.k) || null;
+    return { key: null, eu: [e.eu], es: [e.es], lesson: null };
+  }
+  /** Ejercicios de la píldora: elegir entre dos formas en una frase con hueco. */
+  function gramExercises(g) {
+    return shuffle(g.ex.map((e, i) => {
+      const item = gramItem(g, e, i);
+      if (!item) return null;
+      const eu = item.eu[0];
+      const re = new RegExp("(^|[^\\p{L}])(" + e.a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\p{L}])", "u");
+      if (!re.test(eu)) return null;
+      return { type: "gap", item, eu, gap: eu.replace(re, "$1___"), a: e.a, opts: shuffle([e.a, e.b]) };
+    }).filter(Boolean));
+  }
+  const gramRow = (g, extra = "") => `
+            <button class="gram-row${gramDone(g) ? " done" : ""}" data-go="gram/${g.id}">
+              <span class="gram-ic" aria-hidden="true">${gramDone(g) ? "✓" : "🧩"}</span>
+              <span class="gram-tx"><b lang="eu" dir="ltr">${esc(g.eu)}</b><small>${esc(gramText(g.t))}</small></span>
+              ${extra}
+            </button>`;
+  function gramSection() {
+    const all = gramList();
+    if (!all.length) return "";
+    const open = all.filter(gramOpen), todo = open.filter((g) => !gramDone(g)), done = open.filter(gramDone);
+    const next = all.find((g) => !gramOpen(g));
+    return `
+          <section class="x-sec">
+            <h3 class="x-head">🧩 Gramatika-txokoa <span class="muted">· ${esc(t("gramSub"))}</span><span class="x-count">${done.length}/${all.length}</span></h3>
+            ${todo.length ? `<div class="card gram-list">${todo.map((g) => gramRow(g, `<span class="badge">${esc(t("gramNewBadge"))}</span>`)).join("")}</div>`
+              : !open.length ? `<p class="small muted">${esc(t("gramText"))}</p>` : ""}
+            ${next ? `<p class="small muted x-next">🔒 ${esc(t(open.length ? "gramNext" : "gramFirst", { n: unitNo(next) }))}</p>` : ""}
+            ${done.length ? `<details class="x-done"><summary>${esc(t("doneList", { n: done.length }))}</summary><div class="card gram-list">${done.map((g) => gramRow(g)).join("")}</div></details>` : ""}
+          </section>`;
+  }
+  function renderGram(id) {
+    const g = gramList().find((x) => x.id === id);
+    if (!g || !gramOpen(g)) return go("extra");
+    const ex = g.see.map((k) => items.find((it) => it.key === k)).filter(Boolean);
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <button class="link-btn back-link" data-go="extra">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
+          <div class="card hero gram-hero">
+            <p class="kicker">🧩 Gramatika-txokoa</p>
+            <h2 lang="eu" dir="ltr">${esc(g.eu)}</h2>
+            <p>${esc(gramText(g.t))}</p>
+          </div>
+          <div class="card gram-body">${miniMarkdown(gramText(g.body), window.Danok.richInline)}</div>
+          ${ex.length ? `
+          <div class="card">
+            <p class="kicker">${esc(t("gramExamples"))}</p>
+            <ul class="vocab gram-see">${ex.map((w) => `<li>${speakerBtn(w.eu[0])}<b lang="eu" dir="ltr">${esc(w.eu[0])}</b><span>${esc(sh(w))}</span></li>`).join("")}</ul>
+          </div>` : ""}
+          ${g.ex.length
+            ? `<button class="btn primary big" data-gram-go="${g.id}">${esc(t("gramPractice"))} <span class="pill">+8 XP</span></button>`
+            : gramDone(g) ? "" : `<button class="btn primary big" data-gram-ok="${g.id}">${esc(t("gramGotIt"))}</button>`}
+        </main>
+        ${nav("extra")}
+      </div>`;
+  }
+
   /** Días desde la última vez que se vio un elemento (o se hizo su lección). */
   function staleDays(i) {
     const last = [state.seen[i.key], (state.done[i.lesson.id] || {}).last].filter(Boolean).sort().pop();
@@ -780,6 +852,7 @@
   function regenerate(ex) {
     if (ex.type === "build" || ex.type === "listen") return { ...ex, tiles: shuffle(ex.tiles).map((t, id) => ({ id, text: t.text })) };
     if (ex.type === "mc") return { ...ex, isNew: false, options: shuffle(ex.options) };
+    if (ex.type === "gap") return { ...ex, opts: shuffle(ex.opts) };
     return { ...ex };
   }
 
@@ -818,7 +891,7 @@
 
   function startSession(kind, lesson) {
     const part = kind === "lesson" ? pillOf(lesson) : 0;
-    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : practiceExercises();
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : kind === "gram" ? gramExercises(lesson) : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
     S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
@@ -994,6 +1067,7 @@
     const day = dayStr();
     state.history[day] = (state.history[day] || 0) + xp;
     const firstTime = s.kind === "lesson" && !state.done[s.lesson.id];
+    if (s.kind === "gram") state.seen["gr:" + s.lesson.id] = day;
     if (s.kind === "lesson") {
       // Lo nuevo de la lección entra en el repaso espaciado: primer repaso, mañana.
       for (const i of items) if (i.lesson === s.lesson && !state.srs[i.key]) state.srs[i.key] = { b: 1, due: addDays(day, 1) };
@@ -1015,7 +1089,9 @@
       ? markFact(s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
       : EXTRA_FACTS[s.kind] ? freshFact(extraFacts(s.kind))
       : freshFact(reviewFacts());
-    const sub = s.kind === "lesson" ? t("lessonDone") : t("practiceDone");
+    const sub = s.kind === "lesson" ? t("lessonDone") : s.kind === "gram" ? t("gramDoneMsg") : t("practiceDone");
+    // Unidad recién terminada que abre trucos de gramática: aviso discreto con enlace.
+    const gramNow = s.kind === "lesson" && firstTime && unitDone(s.lesson.unit) ? gramList().filter((g) => g.after === s.lesson.unit.id) : [];
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
     const recapU = s.kind === "lesson" && s.lesson.unit.recap && unitDone(s.lesson.unit) ? s.lesson.unit : null;
     const recapNow = recapU && !state.recapSeen[recapU.id];
@@ -1041,9 +1117,10 @@
             </div>` : ""}
           ${bumped ? `<p class="streak-note">${streakNow() > 1 ? t("streakDays", { n: streakNow() }) : t("streakStart")} ${t("streakTomorrow")}</p>` : ""}
           ${s.kind === "lesson" && firstTime && lessons.every(isDone) ? feedbackBlock() : ""}
+          ${gramNow.map((g) => `<button class="btn ghost gram-new" data-go="gram/${g.id}">🧩 ${esc(t("gramNew"))} · <b lang="eu">${esc(g.eu)}</b></button>`).join("")}
           ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
-        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : `data-act="home"`}>${t("continue")}</button></div>
+        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : s.kind === "gram" ? `data-go="extra"` : `data-act="home"`}>${t("continue")}</button></div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
   }
@@ -1293,6 +1370,41 @@
   /* ───────────────────────── Tipos de ejercicio ───────────────────────── */
 
   const RENDER = {
+    /* Gramatika-txokoa: frase con hueco y dos formas para elegir. */
+    gap(ex, body) {
+      const { item } = ex;
+      const [pre, post] = ex.gap.split("___");
+      body.innerHTML = `
+        <h2 class="ex-title">${t("gramPick")}</h2>
+        <div class="prompt-row gap-row" dir="ltr" lang="eu"><div class="prompt-word">${esc(pre)}<span class="gap-slot">＿＿</span>${esc(post)}</div></div>
+        <p class="muted center">${esc(sh(item))}</p>
+        <div class="options">
+          ${ex.opts.map((o, i) => `
+            <button class="opt" data-i="${i}" lang="eu" dir="ltr"><kbd>${i + 1}</kbd><span class="opt-text">${esc(o)}</span></button>`).join("")}
+        </div>`;
+      let sel = -1;
+      const choose = (i) => {
+        if (S.answered) return;
+        sel = i;
+        body.querySelectorAll(".opt").forEach((b, j) => b.classList.toggle("sel", j === i));
+        body.querySelector(".gap-slot").textContent = ex.opts[i];
+        sfx("tap");
+        updateCheck();
+      };
+      body.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => choose(+b.dataset.i)));
+      return {
+        ready: () => sel >= 0,
+        key: (k) => { const n = parseInt(k, 10); if (n >= 1 && n <= ex.opts.length) choose(n - 1); },
+        check: () => {
+          const ok = ex.opts[sel] === ex.a;
+          const btns = body.querySelectorAll(".opt");
+          btns[ex.opts.indexOf(ex.a)].classList.add("right");
+          if (!ok) btns[sel].classList.add("wrong");
+          return { ok, correct: ex.eu, meaning: sh(item), say: ex.eu };
+        }
+      };
+    },
+
     mc(ex, body) {
       const { item, dir } = ex;
       const optLang = dir === "eu2es" ? "es" : "eu";
@@ -1862,7 +1974,7 @@
 
   function nav(active) {
     const due = dueItems().length;
-    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}</button>`;
+    const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}${id === "extra" && gramPending().length ? `<i class="nav-dot" aria-label="${t("gramNew")}"></i>` : ""}</button>`;
     return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
@@ -2424,11 +2536,12 @@
   const inLang = (arr) => (arr && (arr[LI] != null ? arr[LI] : null));
 
   /** Retos en Extra: jugar una píldora de una lección hecha y mandarla, o abrir un reto recibido. */
-  function retoCard() {
+  function retoCard(mini) {
     const done = lessons.filter(isDone);
     return `
-          <div class="card reto-card">
-            <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>
+          ${mini ? `<details class="card reto-card reto-mini"><summary><b>⚔️ Erronkak</b> <span class="muted small">· ${esc(t("retosMini"))}</span></summary>`
+            : `<div class="card reto-card">
+            <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>`}
             <p class="small">${esc(t("retosText"))}</p>
             ${done.length ? `
             <select class="reto-pick" aria-label="${esc(t("challengeBtn"))}">
@@ -2437,10 +2550,50 @@
             <button class="btn primary big" data-act="reto-make">⚔️ ${esc(t("retosPlay"))}</button>` : `<p class="small muted">${esc(t("retosNone"))}</p>`}
             <p class="small reto-got">${esc(t("retosGot"))}</p>
             <button class="btn ghost" data-act="reto-paste">📥 ${esc(t("retosOpen"))}</button>
+          ${mini ? "</details>" : "</div>"}`;
+  }
+
+  /* Material extra ordenado (BETA): retos arriba en pequeño, gramática, novedades;
+     lo ya terminado se pliega en «Hechas» para que la página no se llene. */
+  function esaerakCard() {
+    if (!ESAERAK.length) return "";
+    const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
+    return `
+          <div class="card esaera-card">
+            <h3>📜 Esaera zaharrak <span class="muted">· ${t("esaerakSub")}</span></h3>
+            ${sample ? `<p class="esaera-sample" dir="ltr" lang="eu">«${esc(sample.eu)}»</p>` : ""}
+            <p class="small">${t("esaerakText")}</p>
+            <button class="btn primary big" data-go="esaerak">${t("esaerakGo")}</button>
+            <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
           </div>`;
+  }
+  function renderExtraBeta() {
+    const cards = [];
+    if (GABONAK.length && gabonSeason()) cards.push(["gabonak", gabonakCard()]);
+    if (STREET.length) cards.push(["street", streetCard()]);
+    cards.push(["esaerak", esaerakCard()]);
+    if (GABONAK.length && !gabonSeason()) cards.push(["gabonak", gabonakCard()]);
+    const full = (k) => (k === "street" || k === "gabonak") && extraSeen(k).p >= 100;
+    const live = cards.filter(([k]) => !full(k)), done = cards.filter(([k]) => full(k));
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page">
+          <h2 class="x-title">${t("extraTitle")}</h2>
+          ${retoCard(true)}
+          ${gramSection()}
+          <section class="x-sec">
+            <h3 class="x-head">✨ ${esc(t("newsTitle"))}</h3>
+            ${live.map(([, h]) => h).join("")}
+            ${done.length ? `<details class="x-done"><summary>${esc(t("doneList", { n: done.length }))}</summary>${done.map(([, h]) => h).join("")}</details>` : ""}
+          </section>
+        </main>
+        ${nav("extra")}
+      </div>`;
   }
 
   function renderExtra() {
+    if (BETA) return renderExtraBeta();
     const sample = ESAERAK.find((e) => e.id === "katurik") || ESAERAK[0];
     app.innerHTML = `
       <div class="screen">
@@ -2518,6 +2671,7 @@
     if (h === "repaso") renderReview();
     else if (h === "extra") renderExtra();
     else if (h === "esaerak") renderEsaerak();
+    else if (h.startsWith("gram/")) renderGram(h.slice(5));
     else if (h === "perfil") renderProfile();
     else renderHome();
     window.scrollTo(0, 0);
@@ -2546,6 +2700,10 @@
     const slow = tg.closest("[data-say-slow]");
     if (slow) return speak(slow.dataset.saySlow, true);
 
+    const gg = tg.closest("[data-gram-go]");
+    if (gg) return startSession("gram", gramList().find((g) => g.id === gg.dataset.gramGo));
+    const gk = tg.closest("[data-gram-ok]");
+    if (gk) { state.seen["gr:" + gk.dataset.gramOk] = dayStr(); save(); persist(); return go("extra"); }
     const goto = tg.closest("[data-go]");
     if (goto) return go(goto.dataset.go);
     const un = tg.closest("[data-unlock]");
