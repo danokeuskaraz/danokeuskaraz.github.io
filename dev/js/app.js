@@ -278,6 +278,15 @@
     await c.put(url, res);
     return true;
   }
+  /** Borra los audios guardados que ya no están en la lista (versiones viejas de un audio
+      rehecho: la dirección lleva «?v=huella» y cambia cuando cambia el fichero). */
+  async function pruneAudio() {
+    if (!OFFLINE_AUDIO || !(await caches.has(AUDIO_CACHE))) return;
+    const live = new Set(Object.values(AUDIO).map((a) => absUrl(a.src)));
+    const c = await caches.open(AUDIO_CACHE);
+    for (const r of await c.keys()) if (!live.has(r.url)) await c.delete(r);
+  }
+  setTimeout(() => pruneAudio().catch(() => {}), 4000);
   /** Descarga en curso (una sola a la vez); la interfaz se pinta desde aquí con paintAudio(). */
   const DL = { running: false, done: 0, total: 0, failed: false };
   async function downloadAudio() {
