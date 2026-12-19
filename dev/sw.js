@@ -1,11 +1,11 @@
 /* Service worker: permite usar Danok sin conexión.
  * Estrategia: red primero para que el contenido nuevo llegue enseguida;
  * si no hay red, se usa la copia guardada. */
-const CACHE = "danok-dev-v80";
+const CACHE = "danok-dev-v81";
 /* Audios sin conexión: caché aparte que no se borra al actualizar ("danok:audio";
    en la web de pruebas, "danok-dev:audio"). La llena la app (Perfil → Audios sin conexión). */
 const AUDIO_CACHE = CACHE.replace(/-v\d+$/, ":audio");
-const CORE = ["./", "index.html", "css/app.css", "js/course.js", "js/i18n.js", "js/lang/en.js", "js/lang/fr.js", "js/lang/it.js", "js/lang/de.js", "js/lang/ar.js", "js/shared.js", "js/art.js", "js/audio.js", "js/street.js", "js/gabonak.js", "js/gramatika.js", "js/esaerak.js", "js/app.js", "icon.svg", "icons/apple-touch-icon.png", "icons/icon-192.png", "manifest.webmanifest"];
+const CORE = ["./", "index.html", "css/app.css", "js/course.js", "js/i18n.js", "js/lang/en.js", "js/lang/fr.js", "js/lang/it.js", "js/lang/de.js", "js/lang/ar.js", "js/shared.js", "js/art.js", "js/audio.js", "js/street.js", "js/gabonak.js", "js/gramatika.js", "js/ordena.js", "js/esaerak.js", "js/app.js", "icon.svg", "icons/apple-touch-icon.png", "icons/icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
