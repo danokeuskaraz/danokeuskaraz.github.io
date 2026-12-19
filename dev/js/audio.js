@@ -5,7 +5,7 @@ window.DANOK_AUDIO = {
  "abendua": {
   "src": "audio/human/abendua.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 5997,
   "by": "Betizu"
  },
  "abeslari-horrek-ahots-ederra-du": {
@@ -56,13 +56,13 @@ window.DANOK_AUDIO = {
  "adimen-artifiziala": {
   "src": "audio/human/adimen-artifiziala.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 8589,
   "by": "Betizu"
  },
  "adimen-artifizialak-itzulpena-egin-du": {
   "src": "audio/human/adimen-artifizialak-itzulpena-egin-du.mp3",
   "kind": "human",
-  "b": 13629,
+  "b": 13341,
   "by": "Betizu"
  },
  "ados-gero-arte": {
@@ -103,25 +103,25 @@ window.DANOK_AUDIO = {
  "agur-eskerrik-asko": {
   "src": "audio/human/agur-eskerrik-asko.mp3",
   "kind": "human",
-  "b": 10749,
+  "b": 10317,
   "by": "Betizu"
  },
  "agur-gero-arte": {
   "src": "audio/human/agur-gero-arte.mp3",
   "kind": "human",
-  "b": 11325,
+  "b": 10893,
   "by": "Betizu"
  },
  "agur": {
   "src": "audio/human/agur.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5421,
   "by": "Betizu"
  },
  "ahizpa": {
   "src": "audio/human/ahizpa.mp3",
   "kind": "human",
-  "b": 7293
+  "b": 7005
  },
  "ahots-mezu-bat-utzi-dut": {
   "src": "audio/tts/ahots-mezu-bat-utzi-dut.mp3",
@@ -156,7 +156,7 @@ window.DANOK_AUDIO = {
  "aita": {
   "src": "audio/human/aita.mp3",
   "kind": "human",
-  "b": 6429
+  "b": 5997
  },
  "aitari-futbola-gustatzen-zaio": {
   "src": "audio/tts/aitari-futbola-gustatzen-zaio.mp3",
@@ -166,7 +166,7 @@ window.DANOK_AUDIO = {
  "aitona-gaixorik-dago": {
   "src": "audio/human/aitona-gaixorik-dago.mp3",
   "kind": "human",
-  "b": 12045
+  "b": 11325
  },
  "aitona-herrian-bizi-da": {
   "src": "audio/tts/aitona-herrian-bizi-da.mp3",
@@ -176,7 +176,7 @@ window.DANOK_AUDIO = {
  "aitona": {
   "src": "audio/human/aitona.mp3",
   "kind": "human",
-  "b": 7293
+  "b": 6861
  },
  "aitonak-esaera-asko-daki": {
   "src": "audio/tts/aitonak-esaera-asko-daki.mp3",
@@ -211,7 +211,7 @@ window.DANOK_AUDIO = {
  "alaba": {
   "src": "audio/human/alaba.mp3",
   "kind": "human",
-  "b": 6429
+  "b": 5997
  },
  "alboka": {
   "src": "audio/tts/alboka.mp3",
@@ -231,13 +231,13 @@ window.DANOK_AUDIO = {
  "alokairuan": {
   "src": "audio/human/alokairuan.mp3",
   "kind": "human",
-  "b": 7437,
+  "b": 7149,
   "by": "Betizu"
  },
  "altua": {
   "src": "audio/human/altua.mp3",
   "kind": "human",
-  "b": 6141,
+  "b": 5565,
   "by": "Betizu"
  },
  "ama-bezalakoa-da": {
@@ -248,12 +248,12 @@ window.DANOK_AUDIO = {
  "ama-lanean-dago": {
   "src": "audio/human/ama-lanean-dago.mp3",
   "kind": "human",
-  "b": 10317
+  "b": 9741
  },
  "ama": {
   "src": "audio/human/ama.mp3",
   "kind": "human",
-  "b": 5709
+  "b": 5277
  },
  "amak-haginetako-mina-du": {
   "src": "audio/tts/amak-haginetako-mina-du.mp3",
@@ -273,7 +273,7 @@ window.DANOK_AUDIO = {
  "amona": {
   "src": "audio/human/amona.mp3",
   "kind": "human",
-  "b": 7149
+  "b": 6717
  },
  "amonak-bost-biloba-ditu": {
   "src": "audio/tts/amonak-bost-biloba-ditu.mp3",
@@ -293,7 +293,7 @@ window.DANOK_AUDIO = {
  "anaia": {
   "src": "audio/human/anaia.mp3",
   "kind": "human",
-  "b": 6573
+  "b": 6285
  },
  "anboto": {
   "src": "audio/tts/anboto.mp3",
@@ -308,7 +308,7 @@ window.DANOK_AUDIO = {
  "ane-donostian-dago": {
   "src": "audio/human/ane-donostian-dago.mp3",
   "kind": "human",
-  "b": 11613
+  "b": 10893
  },
  "ane-donostiara-doa": {
   "src": "audio/tts/ane-donostiara-doa.mp3",
@@ -318,12 +318,12 @@ window.DANOK_AUDIO = {
  "ane-eta-jon-nire-seme-alabak-dira": {
   "src": "audio/human/ane-eta-jon-nire-seme-alabak-dira.mp3",
   "kind": "human",
-  "b": 15789
+  "b": 15357
  },
  "ane-irakaslea-da": {
   "src": "audio/human/ane-irakaslea-da.mp3",
   "kind": "human",
-  "b": 9021,
+  "b": 8589,
   "by": "Betizu"
  },
  "ane-naiz-mikel-hor-dago": {
@@ -369,25 +369,25 @@ window.DANOK_AUDIO = {
  "aparkalekua": {
   "src": "audio/human/aparkalekua.mp3",
   "kind": "human",
-  "b": 8589,
+  "b": 9885,
   "by": "Betizu"
  },
  "aplikazio-hau-instalatu-dut": {
   "src": "audio/human/aplikazio-hau-instalatu-dut.mp3",
   "kind": "human",
-  "b": 10893,
+  "b": 10461,
   "by": "Betizu"
  },
  "aplikazioa-eguneratu-behar-da": {
   "src": "audio/human/aplikazioa-eguneratu-behar-da.mp3",
   "kind": "human",
-  "b": 11181,
+  "b": 10893,
   "by": "Betizu"
  },
  "aplikazioa": {
   "src": "audio/human/aplikazioa.mp3",
   "kind": "human",
-  "b": 7437,
+  "b": 7005,
   "by": "Betizu"
  },
  "araba": {
@@ -413,13 +413,13 @@ window.DANOK_AUDIO = {
  "ardoa-ala-garagardoa": {
   "src": "audio/human/ardoa-ala-garagardoa.mp3",
   "kind": "human",
-  "b": 11757,
+  "b": 11181,
   "by": "Betizu"
  },
  "ardoa-edo-garagardoa": {
   "src": "audio/human/ardoa-edo-garagardoa.mp3",
   "kind": "human",
-  "b": 14349,
+  "b": 13917,
   "by": "Betizu"
  },
  "ardoa": {
@@ -456,13 +456,13 @@ window.DANOK_AUDIO = {
  "arraina-nahi-dut-ez-haragia": {
   "src": "audio/human/arraina-nahi-dut-ez-haragia.mp3",
   "kind": "human",
-  "b": 12477,
+  "b": 12333,
   "by": "Betizu"
  },
  "arraina": {
   "src": "audio/human/arraina.mp3",
   "kind": "human",
-  "b": 7437,
+  "b": 9165,
   "by": "Betizu"
  },
  "arrano-bat-ikusi-dut-zeruan": {
@@ -488,13 +488,13 @@ window.DANOK_AUDIO = {
  "arratsalde-on-jon": {
   "src": "audio/human/arratsalde-on-jon.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 9453,
   "by": "Betizu"
  },
  "arratsalde-on": {
   "src": "audio/human/arratsalde-on.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 7293,
   "by": "Betizu"
  },
  "arratsaldean-etxera-joaten-naiz": {
@@ -535,12 +535,12 @@ window.DANOK_AUDIO = {
  "arreba": {
   "src": "audio/human/arreba.mp3",
   "kind": "human",
-  "b": 7149
+  "b": 6717
  },
  "arriskua": {
   "src": "audio/human/arriskua.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 7437,
   "by": "Betizu"
  },
  "arropa-garbigailuan-dago": {
@@ -776,7 +776,7 @@ window.DANOK_AUDIO = {
  "auto-gorria-berria-da": {
   "src": "audio/human/auto-gorria-berria-da.mp3",
   "kind": "human",
-  "b": 10029,
+  "b": 9597,
   "by": "Betizu"
  },
  "auto-hori-mikelena-da": {
@@ -787,13 +787,13 @@ window.DANOK_AUDIO = {
  "autoa": {
   "src": "audio/human/autoa.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5565,
   "by": "Betizu"
  },
  "autobus-geltokia": {
   "src": "audio/human/autobus-geltokia.mp3",
   "kind": "human",
-  "b": 9021,
+  "b": 9165,
   "by": "Betizu"
  },
  "autobusez": {
@@ -879,7 +879,7 @@ window.DANOK_AUDIO = {
  "bai-eskerrik-asko": {
   "src": "audio/human/bai-eskerrik-asko.mp3",
   "kind": "human",
-  "b": 11181,
+  "b": 10605,
   "by": "Betizu"
  },
  "bai-gaur-etorri-da": {
@@ -895,13 +895,13 @@ window.DANOK_AUDIO = {
  "bai-mesedez": {
   "src": "audio/human/bai-mesedez.mp3",
   "kind": "human",
-  "b": 10029,
+  "b": 9597,
   "by": "Betizu"
  },
  "bai-ni-ane-naiz": {
   "src": "audio/human/bai-ni-ane-naiz.mp3",
   "kind": "human",
-  "b": 12045,
+  "b": 11757,
   "by": "Betizu"
  },
  "bai-pixka-bat": {
@@ -912,13 +912,13 @@ window.DANOK_AUDIO = {
  "bai": {
   "src": "audio/human/bai.mp3",
   "kind": "human",
-  "b": 5133,
+  "b": 4845,
   "by": "Betizu"
  },
  "baina": {
   "src": "audio/human/baina.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 5997,
   "by": "Betizu"
  },
  "baino": {
@@ -1014,7 +1014,7 @@ window.DANOK_AUDIO = {
  "barkatu-mesedez": {
   "src": "audio/human/barkatu-mesedez.mp3",
   "kind": "human",
-  "b": 10029,
+  "b": 12189,
   "by": "Betizu"
  },
  "barkatu-nire-errua-da": {
@@ -1030,7 +1030,7 @@ window.DANOK_AUDIO = {
  "barkatu": {
   "src": "audio/human/barkatu.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5709,
   "by": "Betizu"
  },
  "barruan": {
@@ -1091,12 +1091,12 @@ window.DANOK_AUDIO = {
  "bat-bi-hiru-lau-bost": {
   "src": "audio/human/bat-bi-hiru-lau-bost.mp3",
   "kind": "human",
-  "b": 20829
+  "b": 20685
  },
  "bat": {
   "src": "audio/human/bat.mp3",
   "kind": "human",
-  "b": 6717
+  "b": 6429
  },
  "bateria": {
   "src": "audio/tts/bateria.mp3",
@@ -1121,7 +1121,7 @@ window.DANOK_AUDIO = {
  "baxua": {
   "src": "audio/human/baxua.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "bazen-behin-errege-bat": {
@@ -1142,19 +1142,19 @@ window.DANOK_AUDIO = {
  "bazkaria-oso-ona-da": {
   "src": "audio/human/bazkaria-oso-ona-da.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 8733,
   "by": "Betizu"
  },
  "bazkaria": {
   "src": "audio/human/bazkaria.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6285,
   "by": "Betizu"
  },
  "bederatzi": {
   "src": "audio/human/bederatzi.mp3",
   "kind": "human",
-  "b": 8301
+  "b": 8013
  },
  "bederatzietan-lanean-nago": {
   "src": "audio/tts/bederatzietan-lanean-nago.mp3",
@@ -1184,7 +1184,7 @@ window.DANOK_AUDIO = {
  "begietatik-urruti-bihotzetik-urruti": {
   "src": "audio/human/begietatik-urruti-bihotzetik-urruti.mp3",
   "kind": "human",
-  "b": 17373,
+  "b": 19533,
   "by": "Betizu"
  },
  "beharbada-arrazoia-duzu": {
@@ -1200,7 +1200,7 @@ window.DANOK_AUDIO = {
  "beherapenak": {
   "src": "audio/human/beherapenak.mp3",
   "kind": "human",
-  "b": 8877,
+  "b": 10173,
   "by": "Betizu"
  },
  "behia": {
@@ -1266,7 +1266,7 @@ window.DANOK_AUDIO = {
  "beltza": {
   "src": "audio/human/beltza.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5565,
   "by": "Betizu"
  },
  "benetan-eskertzen-dut": {
@@ -1292,7 +1292,7 @@ window.DANOK_AUDIO = {
  "berdea": {
   "src": "audio/human/berdea.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6429,
   "by": "Betizu"
  },
  "berdin": {
@@ -1308,12 +1308,12 @@ window.DANOK_AUDIO = {
  "bere-aita-bilbokoa-da": {
   "src": "audio/human/bere-aita-bilbokoa-da.mp3",
   "kind": "human",
-  "b": 12909
+  "b": 12621
  },
  "bere": {
   "src": "audio/human/bere.mp3",
   "kind": "human",
-  "b": 5565
+  "b": 4845
  },
  "bermeoko-portua-oso-ezaguna-da": {
   "src": "audio/tts/bermeoko-portua-oso-ezaguna-da.mp3",
@@ -1323,7 +1323,7 @@ window.DANOK_AUDIO = {
  "bero": {
   "src": "audio/human/bero.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 5853,
   "by": "Betizu"
  },
  "beroa": {
@@ -1344,7 +1344,7 @@ window.DANOK_AUDIO = {
  "berria": {
   "src": "audio/human/berria.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "berriro-etorriko-gara": {
@@ -1415,7 +1415,7 @@ window.DANOK_AUDIO = {
  "bi-kafe-mesedez": {
   "src": "audio/human/bi-kafe-mesedez.mp3",
   "kind": "human",
-  "b": 10461
+  "b": 10029
  },
  "bi-lagunentzako-mahaia-nahi-nuke": {
   "src": "audio/tts/bi-lagunentzako-mahaia-nahi-nuke.mp3",
@@ -1425,7 +1425,7 @@ window.DANOK_AUDIO = {
  "bi-neba-ditut": {
   "src": "audio/human/bi-neba-ditut.mp3",
   "kind": "human",
-  "b": 9165
+  "b": 8877
  },
  "bi-pintxo-hartuko-ditut": {
   "src": "audio/tts/bi-pintxo-hartuko-ditut.mp3",
@@ -1435,7 +1435,7 @@ window.DANOK_AUDIO = {
  "bi-sagar-mesedez": {
   "src": "audio/human/bi-sagar-mesedez.mp3",
   "kind": "human",
-  "b": 8877,
+  "b": 8445,
   "by": "Betizu"
  },
  "bi-txartel-mesedez": {
@@ -1451,7 +1451,7 @@ window.DANOK_AUDIO = {
  "bi": {
   "src": "audio/human/bi.mp3",
   "kind": "human",
-  "b": 5853
+  "b": 6573
  },
  "bidaia-on": {
   "src": "audio/tts/bidaia-on.mp3",
@@ -1551,7 +1551,7 @@ window.DANOK_AUDIO = {
  "bihar-arte": {
   "src": "audio/human/bihar-arte.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 7437,
   "by": "Betizu"
  },
  "bihar-asteartea-da": {
@@ -1638,25 +1638,25 @@ window.DANOK_AUDIO = {
  "bilbokoa-naiz": {
   "src": "audio/human/bilbokoa-naiz.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7293,
   "by": "Betizu"
  },
  "bilbokoa": {
   "src": "audio/human/bilbokoa.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 6861,
   "by": "Betizu"
  },
  "bilbokoak-gara": {
   "src": "audio/human/bilbokoak-gara.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8013,
   "by": "Betizu"
  },
  "bilbon-bizi-naiz": {
   "src": "audio/human/bilbon-bizi-naiz.mp3",
   "kind": "human",
-  "b": 9021,
+  "b": 8589,
   "by": "Betizu"
  },
  "bilbon-gasteizen-baino-euri-gehiago-egiten-du": {
@@ -1672,7 +1672,7 @@ window.DANOK_AUDIO = {
  "bilbon": {
   "src": "audio/human/bilbon.mp3",
   "kind": "human",
-  "b": 6717
+  "b": 6429
  },
  "bilbora-noa": {
   "src": "audio/tts/bilbora-noa.mp3",
@@ -1717,7 +1717,7 @@ window.DANOK_AUDIO = {
  "bisigua": {
   "src": "audio/human/bisigua.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6285,
   "by": "Betizu"
  },
  "bisita-gidatua-euskaraz-dago": {
@@ -1753,12 +1753,12 @@ window.DANOK_AUDIO = {
  "bizi-naiz": {
   "src": "audio/human/bizi-naiz.mp3",
   "kind": "human",
-  "b": 8445
+  "b": 7869
  },
  "bizi-zara": {
   "src": "audio/human/bizi-zara.mp3",
   "kind": "human",
-  "b": 8589
+  "b": 8157
  },
  "bizikletaz-zatoz": {
   "src": "audio/tts/bizikletaz-zatoz.mp3",
@@ -1808,12 +1808,12 @@ window.DANOK_AUDIO = {
  "bost-eta-bost-hamar-dira": {
   "src": "audio/human/bost-eta-bost-hamar-dira.mp3",
   "kind": "human",
-  "b": 13197
+  "b": 12765
  },
  "bost": {
   "src": "audio/human/bost.mp3",
   "kind": "human",
-  "b": 4989
+  "b": 5565
  },
  "bostak-dira-ez-laurak-dira": {
   "src": "audio/tts/bostak-dira-ez-laurak-dira.mp3",
@@ -1854,7 +1854,7 @@ window.DANOK_AUDIO = {
  "burdina-berotan-jo-behar-da": {
   "src": "audio/human/burdina-berotan-jo-behar-da.mp3",
   "kind": "human",
-  "b": 11037,
+  "b": 10461,
   "by": "Betizu"
  },
  "burua": {
@@ -1895,13 +1895,13 @@ window.DANOK_AUDIO = {
  "da": {
   "src": "audio/human/da.mp3",
   "kind": "human",
-  "b": 5133,
+  "b": 4845,
   "by": "Betizu"
  },
  "dago": {
   "src": "audio/human/dago.mp3",
   "kind": "human",
-  "b": 6573
+  "b": 6141
  },
  "danborra": {
   "src": "audio/tts/danborra.mp3",
@@ -1981,7 +1981,7 @@ window.DANOK_AUDIO = {
  "daude": {
   "src": "audio/human/daude.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 5997
  },
  "deitu-anbulantzia-bati": {
   "src": "audio/tts/deitu-anbulantzia-bati.mp3",
@@ -2021,7 +2021,7 @@ window.DANOK_AUDIO = {
  "deskargatu": {
   "src": "audio/human/deskargatu.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 7437,
   "by": "Betizu"
  },
  "dezakezu": {
@@ -2032,13 +2032,13 @@ window.DANOK_AUDIO = {
  "dira": {
   "src": "audio/human/dira.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 5277,
   "by": "Betizu"
  },
  "ditut": {
   "src": "audio/human/ditut.mp3",
   "kind": "human",
-  "b": 5997
+  "b": 6717
  },
  "doa": {
   "src": "audio/tts/doa.mp3",
@@ -2048,7 +2048,7 @@ window.DANOK_AUDIO = {
  "doan": {
   "src": "audio/human/doan.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5997,
   "by": "Betizu"
  },
  "doinu-ezagun-bat-aukeratu-du": {
@@ -2074,13 +2074,13 @@ window.DANOK_AUDIO = {
  "donostiakoa": {
   "src": "audio/human/donostiakoa.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7869,
   "by": "Betizu"
  },
  "donostian": {
   "src": "audio/human/donostian.mp3",
   "kind": "human",
-  "b": 8013
+  "b": 7581
  },
  "donostiara-trenez-noa": {
   "src": "audio/tts/donostiara-trenez-noa.mp3",
@@ -2130,7 +2130,7 @@ window.DANOK_AUDIO = {
  "edo": {
   "src": "audio/human/edo.mp3",
   "kind": "human",
-  "b": 5277,
+  "b": 5565,
   "by": "Betizu"
  },
  "egarria-daukat": {
@@ -2196,7 +2196,7 @@ window.DANOK_AUDIO = {
  "eguberri-eguna": {
   "src": "audio/human/eguberri-eguna.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7869,
   "by": "Betizu"
  },
  "eguberri-on-eta-urte-berri-on": {
@@ -2212,7 +2212,7 @@ window.DANOK_AUDIO = {
  "eguberriak": {
   "src": "audio/human/eguberriak.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 7005,
   "by": "Betizu"
  },
  "eguerdian-bazkaltzen-dut": {
@@ -2228,19 +2228,19 @@ window.DANOK_AUDIO = {
  "egun-on-eta-eskerrik-asko": {
   "src": "audio/human/egun-on-eta-eskerrik-asko.mp3",
   "kind": "human",
-  "b": 11325,
+  "b": 10893,
   "by": "Betizu"
  },
  "egun-on-miren": {
   "src": "audio/human/egun-on-miren.mp3",
   "kind": "human",
-  "b": 8589,
+  "b": 8301,
   "by": "Betizu"
  },
  "egun-on": {
   "src": "audio/human/egun-on.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6141,
   "by": "Betizu"
  },
  "egunean-hiru-aldiz": {
@@ -2261,7 +2261,7 @@ window.DANOK_AUDIO = {
  "eguneratu": {
   "src": "audio/human/eguneratu.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 8013,
   "by": "Betizu"
  },
  "egunero-fruta-jaten-dut": {
@@ -2287,7 +2287,7 @@ window.DANOK_AUDIO = {
  "eguraldia": {
   "src": "audio/human/eguraldia.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 7293,
   "by": "Betizu"
  },
  "eguraldiaren-iragarpena-ikusi-duzu": {
@@ -2318,7 +2318,7 @@ window.DANOK_AUDIO = {
  "eguzkia": {
   "src": "audio/human/eguzkia.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 9165,
   "by": "Betizu"
  },
  "eguzkilorea-atean-jartzen-da": {
@@ -2389,7 +2389,7 @@ window.DANOK_AUDIO = {
  "elurra": {
   "src": "audio/human/elurra.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5709,
   "by": "Betizu"
  },
  "emaztea": {
@@ -2420,13 +2420,13 @@ window.DANOK_AUDIO = {
  "erantzuna-ez-da-zuzena": {
   "src": "audio/human/erantzuna-ez-da-zuzena.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9165,
   "by": "Betizu"
  },
  "erantzuna": {
   "src": "audio/human/erantzuna.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6285,
   "by": "Betizu"
  },
  "erdi-arokoa": {
@@ -2437,7 +2437,7 @@ window.DANOK_AUDIO = {
  "erdigunea": {
   "src": "audio/human/erdigunea.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6429,
   "by": "Betizu"
  },
  "ere": {
@@ -2453,7 +2453,7 @@ window.DANOK_AUDIO = {
  "eroriz-eroriz-oinez-ikasten-da": {
   "src": "audio/human/eroriz-eroriz-oinez-ikasten-da.mp3",
   "kind": "human",
-  "b": 16365,
+  "b": 16509,
   "by": "Betizu"
  },
  "erosi-dut": {
@@ -2484,7 +2484,7 @@ window.DANOK_AUDIO = {
  "errege-magoak": {
   "src": "audio/human/errege-magoak.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7869,
   "by": "Betizu"
  },
  "erregea": {
@@ -2515,7 +2515,7 @@ window.DANOK_AUDIO = {
  "erretzea-debekatuta": {
   "src": "audio/human/erretzea-debekatuta.mp3",
   "kind": "human",
-  "b": 9453,
+  "b": 9021,
   "by": "Betizu"
  },
  "errezeta-behar-duzu": {
@@ -2556,25 +2556,25 @@ window.DANOK_AUDIO = {
  "eskailerak": {
   "src": "audio/human/eskailerak.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6573,
   "by": "Betizu"
  },
  "eskerrik-asko-ez-horregaitik": {
   "src": "audio/human/eskerrik-asko-ez-horregaitik.mp3",
   "kind": "human",
-  "b": 15213,
+  "b": 14781,
   "by": "Betizu"
  },
  "eskerrik-asko-ez-horregatik": {
   "src": "audio/human/eskerrik-asko-ez-horregatik.mp3",
   "kind": "human",
-  "b": 14061,
+  "b": 13629,
   "by": "Betizu"
  },
  "eskerrik-asko": {
   "src": "audio/human/eskerrik-asko.mp3",
   "kind": "human",
-  "b": 8013,
+  "b": 8589,
   "by": "Betizu"
  },
  "eskertzen-dut": {
@@ -2585,7 +2585,7 @@ window.DANOK_AUDIO = {
  "eskolan": {
   "src": "audio/human/eskolan.mp3",
   "kind": "human",
-  "b": 8013
+  "b": 7581
  },
  "eskolara-oinez-joaten-gara": {
   "src": "audio/tts/eskolara-oinez-joaten-gara.mp3",
@@ -2665,7 +2665,7 @@ window.DANOK_AUDIO = {
  "esnea-nahi-duzu": {
   "src": "audio/human/esnea-nahi-duzu.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7725,
   "by": "Betizu"
  },
  "esnea": {
@@ -2693,7 +2693,7 @@ window.DANOK_AUDIO = {
  "esteka": {
   "src": "audio/human/esteka.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6141,
   "by": "Betizu"
  },
  "estropada": {
@@ -2719,7 +2719,7 @@ window.DANOK_AUDIO = {
  "eta": {
   "src": "audio/human/eta.mp3",
   "kind": "human",
-  "b": 5277,
+  "b": 6141,
   "by": "Betizu"
  },
  "etorri-da": {
@@ -2745,7 +2745,7 @@ window.DANOK_AUDIO = {
  "etxe-berria-oso-polita-da": {
   "src": "audio/human/etxe-berria-oso-polita-da.mp3",
   "kind": "human",
-  "b": 10317,
+  "b": 9741,
   "by": "Betizu"
  },
  "etxe-hau-gurea-da": {
@@ -2761,13 +2761,13 @@ window.DANOK_AUDIO = {
  "etxea-zuria-da": {
   "src": "audio/human/etxea-zuria-da.mp3",
   "kind": "human",
-  "b": 8157,
+  "b": 10605,
   "by": "Betizu"
  },
  "etxea": {
   "src": "audio/human/etxea.mp3",
   "kind": "human",
-  "b": 5853,
+  "b": 5709,
   "by": "Betizu"
  },
  "etxean-afaltzen-dut": {
@@ -2783,12 +2783,12 @@ window.DANOK_AUDIO = {
  "etxean-nago": {
   "src": "audio/human/etxean-nago.mp3",
   "kind": "human",
-  "b": 8301
+  "b": 7725
  },
  "etxean": {
   "src": "audio/human/etxean.mp3",
   "kind": "human",
-  "b": 7293
+  "b": 6861
  },
  "etxebizitza-berria-oso-polita-da": {
   "src": "audio/tts/etxebizitza-berria-oso-polita-da.mp3",
@@ -2838,25 +2838,25 @@ window.DANOK_AUDIO = {
  "euria-ari-du": {
   "src": "audio/human/euria-ari-du.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 6717,
   "by": "Betizu"
  },
  "euria-egiten-du": {
   "src": "audio/human/euria-egiten-du.mp3",
   "kind": "human",
-  "b": 8013,
+  "b": 7581,
   "by": "Betizu"
  },
  "euria": {
   "src": "audio/human/euria.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5565,
   "by": "Betizu"
  },
  "euro": {
   "src": "audio/human/euro.mp3",
   "kind": "human",
-  "b": 5133,
+  "b": 4845,
   "by": "Betizu"
  },
  "euskal-herriak-zazpi-herrialde-ditu": {
@@ -2877,7 +2877,7 @@ window.DANOK_AUDIO = {
  "euskalduna": {
   "src": "audio/human/euskalduna.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 7149,
   "by": "Betizu"
  },
  "euskara-ez-da-hain-zaila": {
@@ -2968,7 +2968,7 @@ window.DANOK_AUDIO = {
  "ez-deskargatu-fitxategi-hori": {
   "src": "audio/human/ez-deskargatu-fitxategi-hori.mp3",
   "kind": "human",
-  "b": 10605,
+  "b": 10461,
   "by": "Betizu"
  },
  "ez-didazu-erantzun": {
@@ -2989,13 +2989,13 @@ window.DANOK_AUDIO = {
  "ez-eskerrik-asko": {
   "src": "audio/human/ez-eskerrik-asko.mp3",
   "kind": "human",
-  "b": 11613,
+  "b": 11325,
   "by": "Betizu"
  },
  "ez-ezabatu-mesedez": {
   "src": "audio/human/ez-ezabatu-mesedez.mp3",
   "kind": "human",
-  "b": 10461,
+  "b": 11757,
   "by": "Betizu"
  },
  "ez-gaur-osteguna-da": {
@@ -3006,7 +3006,7 @@ window.DANOK_AUDIO = {
  "ez-horregaitik": {
   "src": "audio/human/ez-horregaitik.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6429,
   "by": "Betizu"
  },
  "ez-horregatik": {
@@ -3033,18 +3033,18 @@ window.DANOK_AUDIO = {
  "ez-nago-etxean-kalean-nago": {
   "src": "audio/human/ez-nago-etxean-kalean-nago.mp3",
   "kind": "human",
-  "b": 16365
+  "b": 15789
  },
  "ez-nago-triste": {
   "src": "audio/human/ez-nago-triste.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 7149,
   "by": "Betizu"
  },
  "ez-naiz-altua": {
   "src": "audio/human/ez-naiz-altua.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 6717,
   "by": "Betizu"
  },
  "ez-oso-gertu-dago": {
@@ -3055,7 +3055,7 @@ window.DANOK_AUDIO = {
  "ez-pasatu": {
   "src": "audio/human/ez-pasatu.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 7725,
   "by": "Betizu"
  },
  "ez-ukitu-lamiaren-orrazia": {
@@ -3076,19 +3076,19 @@ window.DANOK_AUDIO = {
  "ez": {
   "src": "audio/human/ez.mp3",
   "kind": "human",
-  "b": 5133,
+  "b": 6285,
   "by": "Betizu"
  },
  "ezabatu": {
   "src": "audio/human/ezabatu.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6861,
   "by": "Betizu"
  },
  "ezarpenak": {
   "src": "audio/human/ezarpenak.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 8157,
   "by": "Betizu"
  },
  "ezer": {
@@ -3104,13 +3104,13 @@ window.DANOK_AUDIO = {
  "ezin-naiz-sartu": {
   "src": "audio/human/ezin-naiz-sartu.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 8733,
   "by": "Betizu"
  },
  "ezina-ekinez-egina": {
   "src": "audio/human/ezina-ekinez-egina.mp3",
   "kind": "human",
-  "b": 12909,
+  "b": 12477,
   "by": "Betizu"
  },
  "ezkerrera": {
@@ -3206,12 +3206,12 @@ window.DANOK_AUDIO = {
  "familia": {
   "src": "audio/human/familia.mp3",
   "kind": "human",
-  "b": 7437
+  "b": 7149
  },
  "farmazia": {
   "src": "audio/human/farmazia.mp3",
   "kind": "human",
-  "b": 7437,
+  "b": 7005,
   "by": "Betizu"
  },
  "filma-zortzi-eta-erdietan-hasten-da": {
@@ -3227,13 +3227,13 @@ window.DANOK_AUDIO = {
  "fitxategia-gorde-dut": {
   "src": "audio/human/fitxategia-gorde-dut.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 11757,
   "by": "Betizu"
  },
  "fitxategia": {
   "src": "audio/human/fitxategia.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7149,
   "by": "Betizu"
  },
  "frontoia": {
@@ -3259,13 +3259,13 @@ window.DANOK_AUDIO = {
  "gabon-eta-bihar-arte": {
   "src": "audio/human/gabon-eta-bihar-arte.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9165,
   "by": "Betizu"
  },
  "gabon-gaua": {
   "src": "audio/human/gabon-gaua.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 7437,
   "by": "Betizu"
  },
  "gabon-gauean-mendian-behera-dator": {
@@ -3281,31 +3281,31 @@ window.DANOK_AUDIO = {
  "gabon-kantak": {
   "src": "audio/human/gabon-kantak.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8013,
   "by": "Betizu"
  },
  "gabon-zoriontsuak": {
   "src": "audio/human/gabon-zoriontsuak.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 11469,
   "by": "Betizu"
  },
  "gabon-zuhaitza": {
   "src": "audio/human/gabon-zuhaitza.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8013,
   "by": "Betizu"
  },
  "gabon": {
   "src": "audio/human/gabon.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6285,
   "by": "Betizu"
  },
  "gabonak": {
   "src": "audio/human/gabonak.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6429,
   "by": "Betizu"
  },
  "gabonetan-olentzero-etortzen-da": {
@@ -3346,24 +3346,24 @@ window.DANOK_AUDIO = {
  "gaixorik": {
   "src": "audio/human/gaixorik.mp3",
   "kind": "human",
-  "b": 7005
+  "b": 7581
  },
  "gaizki-oso-gaizki": {
   "src": "audio/human/gaizki-oso-gaizki.mp3",
   "kind": "human",
-  "b": 12477,
+  "b": 14493,
   "by": "Betizu"
  },
  "gaizki": {
   "src": "audio/human/gaizki.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 6573,
   "by": "Betizu"
  },
  "galdetu-euskaraz": {
   "src": "audio/human/galdetu-euskaraz.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8157,
   "by": "Betizu"
  },
  "galdetu": {
@@ -3390,7 +3390,7 @@ window.DANOK_AUDIO = {
  "gara": {
   "src": "audio/human/gara.mp3",
   "kind": "human",
-  "b": 5709,
+  "b": 5277,
   "by": "Betizu"
  },
  "garagardo-bat-mesedez": {
@@ -3401,7 +3401,7 @@ window.DANOK_AUDIO = {
  "garagardoa": {
   "src": "audio/human/garagardoa.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 7149,
   "by": "Betizu"
  },
  "garbia": {
@@ -3452,12 +3452,12 @@ window.DANOK_AUDIO = {
  "gasteizen": {
   "src": "audio/human/gasteizen.mp3",
   "kind": "human",
-  "b": 9021
+  "b": 8445
  },
  "gasteizkoa": {
   "src": "audio/human/gasteizkoa.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7293,
   "by": "Betizu"
  },
  "gatz-pixka-bat-bota": {
@@ -3483,7 +3483,7 @@ window.DANOK_AUDIO = {
  "gaude": {
   "src": "audio/human/gaude.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 5853
  },
  "gauean-etxean-gaude": {
   "src": "audio/tts/gauean-etxean-gaude.mp3",
@@ -3548,19 +3548,19 @@ window.DANOK_AUDIO = {
  "gaur-bero-egiten-du": {
   "src": "audio/human/gaur-bero-egiten-du.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8157,
   "by": "Betizu"
  },
  "gaur-eguzki-egiten-du": {
   "src": "audio/human/gaur-eguzki-egiten-du.mp3",
   "kind": "human",
-  "b": 9885,
+  "b": 9453,
   "by": "Betizu"
  },
  "gaur-eguzkia-dago": {
   "src": "audio/human/gaur-eguzkia-dago.mp3",
   "kind": "human",
-  "b": 9021,
+  "b": 9597,
   "by": "Betizu"
  },
  "gaur-euria-ari-du": {
@@ -3646,19 +3646,19 @@ window.DANOK_AUDIO = {
  "gaur": {
   "src": "audio/human/gaur.mp3",
   "kind": "human",
-  "b": 4989,
+  "b": 4557,
   "by": "Betizu"
  },
  "gaurko-izerdia-biharko-ogia": {
   "src": "audio/human/gaurko-izerdia-biharko-ogia.mp3",
   "kind": "human",
-  "b": 16221,
+  "b": 16941,
   "by": "Betizu"
  },
  "gazta-hau-oso-ona-da": {
   "src": "audio/human/gazta-hau-oso-ona-da.mp3",
   "kind": "human",
-  "b": 9309,
+  "b": 8877,
   "by": "Betizu"
  },
  "gazta-intxaurrekin-postrerako": {
@@ -3669,19 +3669,19 @@ window.DANOK_AUDIO = {
  "gazta": {
   "src": "audio/human/gazta.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 7869,
   "by": "Betizu"
  },
  "gaztaina-erreak": {
   "src": "audio/human/gaztaina-erreak.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 8589,
   "by": "Betizu"
  },
  "gaztea": {
   "src": "audio/human/gaztea.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "gehiago": {
@@ -3737,7 +3737,7 @@ window.DANOK_AUDIO = {
  "gero-arte": {
   "src": "audio/human/gero-arte.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6573,
   "by": "Betizu"
  },
  "gero-deituko-dizut": {
@@ -3768,7 +3768,7 @@ window.DANOK_AUDIO = {
  "gezurrak-hankak-motzak-ditu": {
   "src": "audio/human/gezurrak-hankak-motzak-ditu.mp3",
   "kind": "human",
-  "b": 13485,
+  "b": 14205,
   "by": "Betizu"
  },
  "gida": {
@@ -3864,13 +3864,13 @@ window.DANOK_AUDIO = {
  "gorde": {
   "src": "audio/human/gorde.mp3",
   "kind": "human",
-  "b": 5853,
+  "b": 5565,
   "by": "Betizu"
  },
  "gorria": {
   "src": "audio/human/gorria.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 7869,
   "by": "Betizu"
  },
  "gorriak-irabazi-du-urdinak-galdu-du": {
@@ -3891,7 +3891,7 @@ window.DANOK_AUDIO = {
  "gosaria-etxean-bazkaria-jatetxean": {
   "src": "audio/human/gosaria-etxean-bazkaria-jatetxean.mp3",
   "kind": "human",
-  "b": 18381,
+  "b": 18669,
   "by": "Betizu"
  },
  "gosaria-sartuta-dago": {
@@ -3907,7 +3907,7 @@ window.DANOK_AUDIO = {
  "gosaria": {
   "src": "audio/human/gosaria.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6285,
   "by": "Betizu"
  },
  "gosea-dut-jan-dezagun": {
@@ -3953,45 +3953,45 @@ window.DANOK_AUDIO = {
  "gu-bilbokoak-gara": {
   "src": "audio/human/gu-bilbokoak-gara.mp3",
   "kind": "human",
-  "b": 9309,
+  "b": 9165,
   "by": "Betizu"
  },
  "gu-irunean-bizi-gara": {
   "src": "audio/human/gu-irunean-bizi-gara.mp3",
   "kind": "human",
-  "b": 12909
+  "b": 11901
  },
  "gu-kalean-gaude": {
   "src": "audio/human/gu-kalean-gaude.mp3",
   "kind": "human",
-  "b": 9885
+  "b": 9453
  },
  "gu-lagunak-gara": {
   "src": "audio/human/gu-lagunak-gara.mp3",
   "kind": "human",
-  "b": 8589,
+  "b": 8157,
   "by": "Betizu"
  },
  "gu": {
   "src": "audio/human/gu.mp3",
   "kind": "human",
-  "b": 5133,
+  "b": 5709,
   "by": "Betizu"
  },
  "gurasoak": {
   "src": "audio/human/gurasoak.mp3",
   "kind": "human",
-  "b": 7869
+  "b": 8301
  },
  "gure-aitona-donostiakoa-da": {
   "src": "audio/human/gure-aitona-donostiakoa-da.mp3",
   "kind": "human",
-  "b": 14061
+  "b": 13629
  },
  "gure-etxea-zaharra-da-baina-polita": {
   "src": "audio/human/gure-etxea-zaharra-da-baina-polita.mp3",
   "kind": "human",
-  "b": 14205,
+  "b": 13917,
   "by": "Betizu"
  },
  "gure-herriko-trainerua-azkarrena-da": {
@@ -4002,12 +4002,12 @@ window.DANOK_AUDIO = {
  "gure-txakurra-txikia-da": {
   "src": "audio/human/gure-txakurra-txikia-da.mp3",
   "kind": "human",
-  "b": 12189
+  "b": 11757
  },
  "gure": {
   "src": "audio/human/gure.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 5997
  },
  "gurea": {
   "src": "audio/tts/gurea.mp3",
@@ -4062,13 +4062,13 @@ window.DANOK_AUDIO = {
  "haiek-irakasleak-dira": {
   "src": "audio/human/haiek-irakasleak-dira.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9165,
   "by": "Betizu"
  },
  "haiek": {
   "src": "audio/human/haiek.mp3",
   "kind": "human",
-  "b": 5853,
+  "b": 5421,
   "by": "Betizu"
  },
  "haize-handia-dabil": {
@@ -4089,32 +4089,32 @@ window.DANOK_AUDIO = {
  "hamabi-ikasle-gara": {
   "src": "audio/human/hamabi-ikasle-gara.mp3",
   "kind": "human",
-  "b": 10317
+  "b": 9885
  },
  "hamabi": {
   "src": "audio/human/hamabi.mp3",
   "kind": "human",
-  "b": 7005
+  "b": 6573
  },
  "hamabost-lagun-dira": {
   "src": "audio/human/hamabost-lagun-dira.mp3",
   "kind": "human",
-  "b": 10317
+  "b": 9885
  },
  "hamabost": {
   "src": "audio/human/hamabost.mp3",
   "kind": "human",
-  "b": 7581
+  "b": 7293
  },
  "hamahiru": {
   "src": "audio/human/hamahiru.mp3",
   "kind": "human",
-  "b": 7005
+  "b": 6573
  },
  "hamaika": {
   "src": "audio/human/hamaika.mp3",
   "kind": "human",
-  "b": 7437
+  "b": 7005
  },
  "hamaiketan-ohera-joaten-naiz": {
   "src": "audio/tts/hamaiketan-ohera-joaten-naiz.mp3",
@@ -4129,28 +4129,28 @@ window.DANOK_AUDIO = {
  "hamalau": {
   "src": "audio/human/hamalau.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 6141
  },
  "hamar-eta-hamar-hogei-dira": {
   "src": "audio/human/hamar-eta-hamar-hogei-dira.mp3",
   "kind": "human",
-  "b": 12765
+  "b": 12477
  },
  "hamar-euro-dira": {
   "src": "audio/human/hamar-euro-dira.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7293,
   "by": "Betizu"
  },
  "hamar-lagun-dira": {
   "src": "audio/human/hamar-lagun-dira.mp3",
   "kind": "human",
-  "b": 10173
+  "b": 9741
  },
  "hamar": {
   "src": "audio/human/hamar.mp3",
   "kind": "human",
-  "b": 6573
+  "b": 6141
  },
  "hamarretan-bilera-dut": {
   "src": "audio/tts/hamarretan-bilera-dut.mp3",
@@ -4170,22 +4170,22 @@ window.DANOK_AUDIO = {
  "hamasei": {
   "src": "audio/human/hamasei.mp3",
   "kind": "human",
-  "b": 7149
+  "b": 7005
  },
  "hamazazpi": {
   "src": "audio/human/hamazazpi.mp3",
   "kind": "human",
-  "b": 7869
+  "b": 7437
  },
  "han": {
   "src": "audio/human/han.mp3",
   "kind": "human",
-  "b": 5565
+  "b": 4989
  },
  "handia": {
   "src": "audio/human/handia.mp3",
   "kind": "human",
-  "b": 7437
+  "b": 7005
  },
  "handiagoa": {
   "src": "audio/tts/handiagoa.mp3",
@@ -4205,7 +4205,7 @@ window.DANOK_AUDIO = {
  "haragia": {
   "src": "audio/human/haragia.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 8877,
   "by": "Betizu"
  },
  "harana": {
@@ -4331,37 +4331,37 @@ window.DANOK_AUDIO = {
  "hau-nire-ama-da": {
   "src": "audio/human/hau-nire-ama-da.mp3",
   "kind": "human",
-  "b": 9885
+  "b": 9453
  },
  "hau-nire-anaia-da": {
   "src": "audio/human/hau-nire-anaia-da.mp3",
   "kind": "human",
-  "b": 11469
+  "b": 11037
  },
  "hau-nire-katua-da": {
   "src": "audio/human/hau-nire-katua-da.mp3",
   "kind": "human",
-  "b": 10173
+  "b": 9741
  },
  "hau-zuen-alaba-da": {
   "src": "audio/human/hau-zuen-alaba-da.mp3",
   "kind": "human",
-  "b": 9885
+  "b": 9453
  },
  "hau": {
   "src": "audio/human/hau.mp3",
   "kind": "human",
-  "b": 5277
+  "b": 4845
  },
  "hauek-nire-gurasoak-dira": {
   "src": "audio/human/hauek-nire-gurasoak-dira.mp3",
   "kind": "human",
-  "b": 13485
+  "b": 12909
  },
  "hauek": {
   "src": "audio/human/hauek.mp3",
   "kind": "human",
-  "b": 6141
+  "b": 7005
  },
  "haur-bat-izango-dugu": {
   "src": "audio/tts/haur-bat-izango-dugu.mp3",
@@ -4416,13 +4416,13 @@ window.DANOK_AUDIO = {
  "hemen-nago": {
   "src": "audio/human/hemen-nago.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6141,
   "by": "Betizu"
  },
  "hemen": {
   "src": "audio/human/hemen.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 5853
  },
  "hemendik-ikuspegi-ederra-dago": {
   "src": "audio/tts/hemendik-ikuspegi-ederra-dago.mp3",
@@ -4442,22 +4442,22 @@ window.DANOK_AUDIO = {
  "hemeretzi-urte-dituzu": {
   "src": "audio/human/hemeretzi-urte-dituzu.mp3",
   "kind": "human",
-  "b": 11613
+  "b": 11181
  },
  "hemeretzi": {
   "src": "audio/human/hemeretzi.mp3",
   "kind": "human",
-  "b": 7869
+  "b": 7437
  },
  "hemezortzi-urte-ditut": {
   "src": "audio/human/hemezortzi-urte-ditut.mp3",
   "kind": "human",
-  "b": 10893
+  "b": 10605
  },
  "hemezortzi": {
   "src": "audio/human/hemezortzi.mp3",
   "kind": "human",
-  "b": 8445
+  "b": 8157
  },
  "herensugea": {
   "src": "audio/tts/herensugea.mp3",
@@ -4542,7 +4542,7 @@ window.DANOK_AUDIO = {
  "hiru-ahizpa-gara": {
   "src": "audio/human/hiru-ahizpa-gara.mp3",
   "kind": "human",
-  "b": 9885
+  "b": 9453
  },
  "hiru-hizkuntza-hitz-egiten-ditut": {
   "src": "audio/tts/hiru-hizkuntza-hitz-egiten-ditut.mp3",
@@ -4552,7 +4552,7 @@ window.DANOK_AUDIO = {
  "hiru-lagun-gara": {
   "src": "audio/human/hiru-lagun-gara.mp3",
   "kind": "human",
-  "b": 9021
+  "b": 8589
  },
  "hiru-orduko-ibilaldia-da": {
   "src": "audio/tts/hiru-orduko-ibilaldia-da.mp3",
@@ -4562,7 +4562,7 @@ window.DANOK_AUDIO = {
  "hiru": {
   "src": "audio/human/hiru.mp3",
   "kind": "human",
-  "b": 6429
+  "b": 6573
  },
  "hirurak-dira": {
   "src": "audio/tts/hirurak-dira.mp3",
@@ -4582,7 +4582,7 @@ window.DANOK_AUDIO = {
  "hitzontzi-hutsontzi": {
   "src": "audio/human/hitzontzi-hutsontzi.mp3",
   "kind": "human",
-  "b": 12477,
+  "b": 13341,
   "by": "Betizu"
  },
  "hitzordua": {
@@ -4623,12 +4623,12 @@ window.DANOK_AUDIO = {
  "hogei-urte-ditut": {
   "src": "audio/human/hogei-urte-ditut.mp3",
   "kind": "human",
-  "b": 9309
+  "b": 8877
  },
  "hogei": {
   "src": "audio/human/hogei.mp3",
   "kind": "human",
-  "b": 6573
+  "b": 6141
  },
  "hogeita-bi-tantora-jokatzen-da": {
   "src": "audio/tts/hogeita-bi-tantora-jokatzen-da.mp3",
@@ -4673,7 +4673,7 @@ window.DANOK_AUDIO = {
  "hondartza": {
   "src": "audio/human/hondartza.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6429,
   "by": "Betizu"
  },
  "hondartzara-noa-eta-zu": {
@@ -4699,7 +4699,7 @@ window.DANOK_AUDIO = {
  "horia": {
   "src": "audio/human/horia.mp3",
   "kind": "human",
-  "b": 5709,
+  "b": 8157,
   "by": "Betizu"
  },
  "horiek": {
@@ -4725,13 +4725,13 @@ window.DANOK_AUDIO = {
  "hotz-egiten-du": {
   "src": "audio/human/hotz-egiten-du.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6573,
   "by": "Betizu"
  },
  "hotz": {
   "src": "audio/human/hotz.mp3",
   "kind": "human",
-  "b": 4989,
+  "b": 4557,
   "by": "Betizu"
  },
  "hotzago": {
@@ -4772,13 +4772,13 @@ window.DANOK_AUDIO = {
  "hura-mikel-da": {
   "src": "audio/human/hura-mikel-da.mp3",
   "kind": "human",
-  "b": 8733,
+  "b": 8301,
   "by": "Betizu"
  },
  "hura": {
   "src": "audio/human/hura.mp3",
   "kind": "human",
-  "b": 5133,
+  "b": 4845,
   "by": "Betizu"
  },
  "hurrengoan-bai": {
@@ -4894,7 +4894,7 @@ window.DANOK_AUDIO = {
  "igogailua": {
   "src": "audio/human/igogailua.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6717,
   "by": "Betizu"
  },
  "ikasi-dut": {
@@ -4916,7 +4916,7 @@ window.DANOK_AUDIO = {
  "ikasleak-eskolan-daude": {
   "src": "audio/human/ikasleak-eskolan-daude.mp3",
   "kind": "human",
-  "b": 12333
+  "b": 11469
  },
  "ikasteko-gogoa-daukat": {
   "src": "audio/tts/ikasteko-gogoa-daukat.mp3",
@@ -4941,7 +4941,7 @@ window.DANOK_AUDIO = {
  "ikatza": {
   "src": "audio/human/ikatza.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6141,
   "by": "Betizu"
  },
  "ikazkina": {
@@ -5002,7 +5002,7 @@ window.DANOK_AUDIO = {
  "informazioa": {
   "src": "audio/human/informazioa.mp3",
   "kind": "human",
-  "b": 8013,
+  "b": 7581,
   "by": "Betizu"
  },
  "ingeniaria": {
@@ -5028,7 +5028,7 @@ window.DANOK_AUDIO = {
  "instalatu": {
   "src": "audio/human/instalatu.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 8301,
   "by": "Betizu"
  },
  "interesgarria": {
@@ -5039,13 +5039,13 @@ window.DANOK_AUDIO = {
  "internet": {
   "src": "audio/human/internet.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 8301,
   "by": "Betizu"
  },
  "interneten-bilatuko-dut": {
   "src": "audio/human/interneten-bilatuko-dut.mp3",
   "kind": "human",
-  "b": 10749,
+  "b": 10317,
   "by": "Betizu"
  },
  "intxaurrak": {
@@ -5086,7 +5086,7 @@ window.DANOK_AUDIO = {
  "irakaslea": {
   "src": "audio/human/irakaslea.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 7005,
   "by": "Betizu"
  },
  "irakurri": {
@@ -5117,7 +5117,7 @@ window.DANOK_AUDIO = {
  "ireki-ezarpenak": {
   "src": "audio/human/ireki-ezarpenak.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 9165,
   "by": "Betizu"
  },
  "ireki": {
@@ -5128,13 +5128,13 @@ window.DANOK_AUDIO = {
  "irekita": {
   "src": "audio/human/irekita.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 5997,
   "by": "Betizu"
  },
  "irteera": {
   "src": "audio/human/irteera.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 7005,
   "by": "Betizu"
  },
  "irtenbidea": {
@@ -5155,13 +5155,13 @@ window.DANOK_AUDIO = {
  "irunean-bizi-gara": {
   "src": "audio/human/irunean-bizi-gara.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8013,
   "by": "Betizu"
  },
  "irunean": {
   "src": "audio/human/irunean.mp3",
   "kind": "human",
-  "b": 8445
+  "b": 7869
  },
  "irungoa-naiz": {
   "src": "audio/tts/irungoa-naiz.mp3",
@@ -5226,7 +5226,7 @@ window.DANOK_AUDIO = {
  "itsusia": {
   "src": "audio/human/itsusia.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6141,
   "by": "Betizu"
  },
  "itxaron-momentu-bat-mesedez": {
@@ -5247,25 +5247,25 @@ window.DANOK_AUDIO = {
  "itxita": {
   "src": "audio/human/itxita.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "itzulpena": {
   "src": "audio/human/itzulpena.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6285,
   "by": "Betizu"
  },
  "itzulpenak-ez-dira-beti-onak": {
   "src": "audio/human/itzulpenak-ez-dira-beti-onak.mp3",
   "kind": "human",
-  "b": 11757,
+  "b": 12621,
   "by": "Betizu"
  },
  "izarra": {
   "src": "audio/human/izarra.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "izeba": {
@@ -5276,7 +5276,7 @@ window.DANOK_AUDIO = {
  "izena": {
   "src": "audio/human/izena.mp3",
   "kind": "human",
-  "b": 5853,
+  "b": 5997,
   "by": "Betizu"
  },
  "jai-zoriontsuak": {
@@ -5307,7 +5307,7 @@ window.DANOK_AUDIO = {
  "jaiotza": {
   "src": "audio/human/jaiotza.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6573,
   "by": "Betizu"
  },
  "jaitsi-poliki-mesedez": {
@@ -5348,13 +5348,13 @@ window.DANOK_AUDIO = {
  "jakinarazpen-bat-jaso-dut": {
   "src": "audio/human/jakinarazpen-bat-jaso-dut.mp3",
   "kind": "human",
-  "b": 11901,
+  "b": 11469,
   "by": "Betizu"
  },
  "jakinarazpena": {
   "src": "audio/human/jakinarazpena.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8157,
   "by": "Betizu"
  },
  "jan-dut": {
@@ -5410,19 +5410,19 @@ window.DANOK_AUDIO = {
  "jatetxea": {
   "src": "audio/human/jatetxea.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 8301,
   "by": "Betizu"
  },
  "jatetxean": {
   "src": "audio/human/jatetxean.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6573,
   "by": "Betizu"
  },
  "jatorra": {
   "src": "audio/human/jatorra.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 6285,
   "by": "Betizu"
  },
  "jo": {
@@ -5493,18 +5493,18 @@ window.DANOK_AUDIO = {
  "jon-gaztea-da": {
   "src": "audio/human/jon-gaztea-da.mp3",
   "kind": "human",
-  "b": 8157,
+  "b": 7869,
   "by": "Betizu"
  },
  "jon-han-dago": {
   "src": "audio/human/jon-han-dago.mp3",
   "kind": "human",
-  "b": 11613
+  "b": 11469
  },
  "jon-naiz": {
   "src": "audio/human/jon-naiz.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6429,
   "by": "Betizu"
  },
  "kafe-bat-edan-dut": {
@@ -5515,7 +5515,7 @@ window.DANOK_AUDIO = {
  "kafe-bat-mesedez": {
   "src": "audio/human/kafe-bat-mesedez.mp3",
   "kind": "human",
-  "b": 10029
+  "b": 9597
  },
  "kafea-ez-zait-gustatzen": {
   "src": "audio/tts/kafea-ez-zait-gustatzen.mp3",
@@ -5525,13 +5525,13 @@ window.DANOK_AUDIO = {
  "kafea-nahi-dut": {
   "src": "audio/human/kafea-nahi-dut.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 10029,
   "by": "Betizu"
  },
  "kafea": {
   "src": "audio/human/kafea.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 6429
  },
  "kafesnea": {
   "src": "audio/tts/kafesnea.mp3",
@@ -5541,25 +5541,25 @@ window.DANOK_AUDIO = {
  "kaixo-eta-agur": {
   "src": "audio/human/kaixo-eta-agur.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7437,
   "by": "Betizu"
  },
  "kaixo-zer-moduz": {
   "src": "audio/human/kaixo-zer-moduz.mp3",
   "kind": "human",
-  "b": 10317,
+  "b": 10893,
   "by": "Betizu"
  },
  "kaixo": {
   "src": "audio/human/kaixo.mp3",
   "kind": "human",
-  "b": 5421,
+  "b": 7437,
   "by": "Betizu"
  },
  "kale-nagusia": {
   "src": "audio/human/kale-nagusia.mp3",
   "kind": "human",
-  "b": 8013,
+  "b": 8445,
   "by": "Betizu"
  },
  "kale-nagusian-denda-asko-daude": {
@@ -5570,13 +5570,13 @@ window.DANOK_AUDIO = {
  "kalean-gaude": {
   "src": "audio/human/kalean-gaude.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 6717,
   "by": "Betizu"
  },
  "kalean": {
   "src": "audio/human/kalean.mp3",
   "kind": "human",
-  "b": 7005
+  "b": 6573
  },
  "kalejira-plazan-amaitzen-da": {
   "src": "audio/tts/kalejira-plazan-amaitzen-da.mp3",
@@ -5591,13 +5591,13 @@ window.DANOK_AUDIO = {
  "kamera": {
   "src": "audio/human/kamera.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 5133,
   "by": "Betizu"
  },
  "kamerak-ez-du-funtzionatzen": {
   "src": "audio/human/kamerak-ez-du-funtzionatzen.mp3",
   "kind": "human",
-  "b": 9885,
+  "b": 9597,
   "by": "Betizu"
  },
  "kamiseta-hau-probatu-nahi-nuke": {
@@ -5628,13 +5628,13 @@ window.DANOK_AUDIO = {
  "kandela": {
   "src": "audio/human/kandela.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 5997,
   "by": "Betizu"
  },
  "kanpaiak": {
   "src": "audio/human/kanpaiak.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 7149,
   "by": "Betizu"
  },
  "kanpina-hondartzaren-ondoan-dago": {
@@ -5670,7 +5670,7 @@ window.DANOK_AUDIO = {
  "katua": {
   "src": "audio/human/katua.mp3",
   "kind": "human",
-  "b": 6717
+  "b": 6285
  },
  "katurik-ez-dagoen-etxean-saguak-dantzan": {
   "src": "audio/human/katurik-ez-dagoen-etxean-saguak-dantzan.mp3",
@@ -5741,7 +5741,7 @@ window.DANOK_AUDIO = {
  "komunak": {
   "src": "audio/human/komunak.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 8877,
   "by": "Betizu"
  },
  "konexioa-oso-txarra-da": {
@@ -5787,19 +5787,19 @@ window.DANOK_AUDIO = {
  "kontua-mesedez": {
   "src": "audio/human/kontua-mesedez.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 8733,
   "by": "Betizu"
  },
  "kontua": {
   "src": "audio/human/kontua.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5565,
   "by": "Betizu"
  },
  "kontuz": {
   "src": "audio/human/kontuz.mp3",
   "kind": "human",
-  "b": 6141,
+  "b": 5565,
   "by": "Betizu"
  },
  "kontxako-bandera-irailean-jokatzen-da": {
@@ -5870,18 +5870,18 @@ window.DANOK_AUDIO = {
  "lagunak-gara": {
   "src": "audio/human/lagunak-gara.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7293,
   "by": "Betizu"
  },
  "lagunak-tabernan-daude": {
   "src": "audio/human/lagunak-tabernan-daude.mp3",
   "kind": "human",
-  "b": 13053
+  "b": 12333
  },
  "lagunak": {
   "src": "audio/human/lagunak.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6285,
   "by": "Betizu"
  },
  "lagundu-didazu-mila-esker": {
@@ -5997,7 +5997,7 @@ window.DANOK_AUDIO = {
  "lanean": {
   "src": "audio/human/lanean.mp3",
   "kind": "human",
-  "b": 8589
+  "b": 8013
  },
  "lanera-autobusez-joaten-naiz": {
   "src": "audio/tts/lanera-autobusez-joaten-naiz.mp3",
@@ -6052,7 +6052,7 @@ window.DANOK_AUDIO = {
  "larrialdiak": {
   "src": "audio/human/larrialdiak.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7869,
   "by": "Betizu"
  },
  "larrialdietako-zenbakia-112-da": {
@@ -6088,7 +6088,7 @@ window.DANOK_AUDIO = {
  "lau-ikasle-dira": {
   "src": "audio/human/lau-ikasle-dira.mp3",
   "kind": "human",
-  "b": 9885
+  "b": 9453
  },
  "lau-ohe-libre-daude": {
   "src": "audio/tts/lau-ohe-libre-daude.mp3",
@@ -6098,7 +6098,7 @@ window.DANOK_AUDIO = {
  "lau": {
   "src": "audio/human/lau.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 5997
  },
  "laurak": {
   "src": "audio/tts/laurak.mp3",
@@ -6173,7 +6173,7 @@ window.DANOK_AUDIO = {
  "liburutegia": {
   "src": "audio/human/liburutegia.mp3",
   "kind": "human",
-  "b": 8013,
+  "b": 7581,
   "by": "Betizu"
  },
  "liburuxka-hauek-doakoak-dira": {
@@ -6309,7 +6309,7 @@ window.DANOK_AUDIO = {
  "mari-domingi": {
   "src": "audio/human/mari-domingi.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7437,
   "by": "Betizu"
  },
  "mari-ekaitzekin-etortzen-omen-da": {
@@ -6365,7 +6365,7 @@ window.DANOK_AUDIO = {
  "mendiak-mendia-behar-ez-du-baina-gizonak-gizona-bai": {
   "src": "audio/human/mendiak-mendia-behar-ez-du-baina-gizonak-gizona-bai.mp3",
   "kind": "human",
-  "b": 21837,
+  "b": 21549,
   "by": "Betizu"
  },
  "mendira-joatea-asko-gustatzen-zait": {
@@ -6406,7 +6406,7 @@ window.DANOK_AUDIO = {
  "mesedez": {
   "src": "audio/human/mesedez.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 6573,
   "by": "Betizu"
  },
  "mezu-bat-bidaliko-dizut": {
@@ -6442,7 +6442,7 @@ window.DANOK_AUDIO = {
  "mila-esker-ane": {
   "src": "audio/human/mila-esker-ane.mp3",
   "kind": "human",
-  "b": 9453,
+  "b": 12333,
   "by": "Betizu"
  },
  "mila-esker-laguntzagatik": {
@@ -6453,7 +6453,7 @@ window.DANOK_AUDIO = {
  "mila-esker": {
   "src": "audio/human/mila-esker.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6573,
   "by": "Betizu"
  },
  "min-ematen-dit": {
@@ -6469,7 +6469,7 @@ window.DANOK_AUDIO = {
  "miren-donostiakoa-da": {
   "src": "audio/human/miren-donostiakoa-da.mp3",
   "kind": "human",
-  "b": 9741,
+  "b": 9885,
   "by": "Betizu"
  },
  "mitologia": {
@@ -6560,7 +6560,7 @@ window.DANOK_AUDIO = {
  "nago": {
   "src": "audio/human/nago.mp3",
   "kind": "human",
-  "b": 5853
+  "b": 5421
  },
  "nagusia-bileran-dago": {
   "src": "audio/tts/nagusia-bileran-dago.mp3",
@@ -6575,13 +6575,13 @@ window.DANOK_AUDIO = {
  "nahi-dut": {
   "src": "audio/human/nahi-dut.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 8877,
   "by": "Betizu"
  },
  "nahi-duzu": {
   "src": "audio/human/nahi-duzu.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 7869,
   "by": "Betizu"
  },
  "nahi-nuke": {
@@ -6602,19 +6602,19 @@ window.DANOK_AUDIO = {
  "nahiko-ondo": {
   "src": "audio/human/nahiko-ondo.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6285,
   "by": "Betizu"
  },
  "nahiko": {
   "src": "audio/human/nahiko.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 6141,
   "by": "Betizu"
  },
  "naiz": {
   "src": "audio/human/naiz.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5565,
   "by": "Betizu"
  },
  "nasa": {
@@ -6630,7 +6630,7 @@ window.DANOK_AUDIO = {
  "neba": {
   "src": "audio/human/neba.mp3",
   "kind": "human",
-  "b": 7293
+  "b": 6861
  },
  "negua": {
   "src": "audio/tts/negua.mp3",
@@ -6660,12 +6660,12 @@ window.DANOK_AUDIO = {
  "nekatuta-zaude": {
   "src": "audio/human/nekatuta-zaude.mp3",
   "kind": "human",
-  "b": 10029
+  "b": 9597
  },
  "nekatuta": {
   "src": "audio/human/nekatuta.mp3",
   "kind": "human",
-  "b": 7725
+  "b": 7437
  },
  "nerbioi-ibaia-bilbotik-pasatzen-da": {
   "src": "audio/tts/nerbioi-ibaia-bilbotik-pasatzen-da.mp3",
@@ -6680,34 +6680,34 @@ window.DANOK_AUDIO = {
  "ni-bilbokoa-naiz": {
   "src": "audio/human/ni-bilbokoa-naiz.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9309,
   "by": "Betizu"
  },
  "ni-bilbon-bizi-naiz": {
   "src": "audio/human/ni-bilbon-bizi-naiz.mp3",
   "kind": "human",
-  "b": 11469
+  "b": 9885
  },
  "ni-ere-bilbokoa-naiz": {
   "src": "audio/human/ni-ere-bilbokoa-naiz.mp3",
   "kind": "human",
-  "b": 11469
+  "b": 11037
  },
  "ni-ez-nago-triste": {
   "src": "audio/human/ni-ez-nago-triste.mp3",
   "kind": "human",
-  "b": 12045
+  "b": 11469
  },
  "ni-ez-naiz-altua": {
   "src": "audio/human/ni-ez-naiz-altua.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7869,
   "by": "Betizu"
  },
  "ni-gasteizkoa-naiz-baina-zu-bilbokoa-zara": {
   "src": "audio/human/ni-gasteizkoa-naiz-baina-zu-bilbokoa-zara.mp3",
   "kind": "human",
-  "b": 19533,
+  "b": 18957,
   "by": "Betizu"
  },
  "ni-gipuzkoakoa-naiz": {
@@ -6718,12 +6718,12 @@ window.DANOK_AUDIO = {
  "ni-hemen-nago": {
   "src": "audio/human/ni-hemen-nago.mp3",
   "kind": "human",
-  "b": 9165
+  "b": 8589
  },
  "ni-ikaslea-naiz": {
   "src": "audio/human/ni-ikaslea-naiz.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9165,
   "by": "Betizu"
  },
  "ni-irungoa-naiz": {
@@ -6734,7 +6734,7 @@ window.DANOK_AUDIO = {
  "ni-jon-naiz": {
   "src": "audio/human/ni-jon-naiz.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8013,
   "by": "Betizu"
  },
  "ni-kontra-nago": {
@@ -6745,19 +6745,19 @@ window.DANOK_AUDIO = {
  "ni": {
   "src": "audio/human/ni.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 8157,
   "by": "Betizu"
  },
  "nik-ardoa-nahi-dut": {
   "src": "audio/human/nik-ardoa-nahi-dut.mp3",
   "kind": "human",
-  "b": 8733,
+  "b": 8301,
   "by": "Betizu"
  },
  "nik-garagardo-bat-nahi-dut": {
   "src": "audio/human/nik-garagardo-bat-nahi-dut.mp3",
   "kind": "human",
-  "b": 10029,
+  "b": 9597,
   "by": "Betizu"
  },
  "nik-kafesne-bat-hartuko-dut": {
@@ -6773,7 +6773,7 @@ window.DANOK_AUDIO = {
  "nik": {
   "src": "audio/human/nik.mp3",
   "kind": "human",
-  "b": 4845,
+  "b": 4557,
   "by": "Betizu"
  },
  "nire-ahizpa-erizaina-da": {
@@ -6784,7 +6784,7 @@ window.DANOK_AUDIO = {
  "nire-ahizpa-gasteizkoa-da": {
   "src": "audio/human/nire-ahizpa-gasteizkoa-da.mp3",
   "kind": "human",
-  "b": 13917
+  "b": 13773
  },
  "nire-ahizpak-ile-horia-du": {
   "src": "audio/tts/nire-ahizpak-ile-horia-du.mp3",
@@ -6794,12 +6794,12 @@ window.DANOK_AUDIO = {
  "nire-aita-gasteizen-bizi-da": {
   "src": "audio/human/nire-aita-gasteizen-bizi-da.mp3",
   "kind": "human",
-  "b": 14205
+  "b": 13485
  },
  "nire-ama-altua-eta-jatorra-da": {
   "src": "audio/human/nire-ama-altua-eta-jatorra-da.mp3",
   "kind": "human",
-  "b": 13341,
+  "b": 12765,
   "by": "Betizu"
  },
  "nire-amonak-laurogei-urte-ditu": {
@@ -6810,7 +6810,7 @@ window.DANOK_AUDIO = {
  "nire-autoa-zaharra-da": {
   "src": "audio/human/nire-autoa-zaharra-da.mp3",
   "kind": "human",
-  "b": 10173,
+  "b": 10317,
   "by": "Betizu"
  },
  "nire-bikotea-mikel-da": {
@@ -6831,7 +6831,7 @@ window.DANOK_AUDIO = {
  "nire-familia-handia-da": {
   "src": "audio/human/nire-familia-handia-da.mp3",
   "kind": "human",
-  "b": 13053
+  "b": 12045
  },
  "nire-gurasoak-irunean-bizi-dira": {
   "src": "audio/tts/nire-gurasoak-irunean-bizi-dira.mp3",
@@ -6841,13 +6841,13 @@ window.DANOK_AUDIO = {
  "nire-izena-jon-da": {
   "src": "audio/human/nire-izena-jon-da.mp3",
   "kind": "human",
-  "b": 9885,
+  "b": 9453,
   "by": "Betizu"
  },
  "nire-katua-beltza-da": {
   "src": "audio/human/nire-katua-beltza-da.mp3",
   "kind": "human",
-  "b": 9885,
+  "b": 10173,
   "by": "Betizu"
  },
  "nire-koinatua-oso-jatorra-da": {
@@ -6873,7 +6873,7 @@ window.DANOK_AUDIO = {
  "nire-semea-ikaslea-da": {
   "src": "audio/human/nire-semea-ikaslea-da.mp3",
   "kind": "human",
-  "b": 13053
+  "b": 12189
  },
  "nire-senarra-sukaldaria-da": {
   "src": "audio/tts/nire-senarra-sukaldaria-da.mp3",
@@ -6898,7 +6898,7 @@ window.DANOK_AUDIO = {
  "nire": {
   "src": "audio/human/nire.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 5277,
   "by": "Betizu"
  },
  "nirea": {
@@ -6944,24 +6944,24 @@ window.DANOK_AUDIO = {
  "nolakoa-da-zure-ama": {
   "src": "audio/human/nolakoa-da-zure-ama.mp3",
   "kind": "human",
-  "b": 9885,
+  "b": 9453,
   "by": "Betizu"
  },
  "nolakoa": {
   "src": "audio/human/nolakoa.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6429,
   "by": "Betizu"
  },
  "non-bizi-zara": {
   "src": "audio/human/non-bizi-zara.mp3",
   "kind": "human",
-  "b": 9165
+  "b": 8589
  },
  "non-dago-miren": {
   "src": "audio/human/non-dago-miren.mp3",
   "kind": "human",
-  "b": 9165
+  "b": 8589
  },
  "non-dago-tren-geltokia": {
   "src": "audio/tts/non-dago-tren-geltokia.mp3",
@@ -6981,12 +6981,12 @@ window.DANOK_AUDIO = {
  "non-zaude": {
   "src": "audio/human/non-zaude.mp3",
   "kind": "human",
-  "b": 8013
+  "b": 7725
  },
  "non": {
   "src": "audio/human/non.mp3",
   "kind": "human",
-  "b": 5565
+  "b": 5277
  },
  "nondik-zatoz": {
   "src": "audio/tts/nondik-zatoz.mp3",
@@ -7001,13 +7001,13 @@ window.DANOK_AUDIO = {
  "nongoa-zara": {
   "src": "audio/human/nongoa-zara.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 7149,
   "by": "Betizu"
  },
  "nongoa": {
   "src": "audio/human/nongoa.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 6141,
   "by": "Betizu"
  },
  "nor-da": {
@@ -7018,19 +7018,19 @@ window.DANOK_AUDIO = {
  "nor-dira-haiek": {
   "src": "audio/human/nor-dira-haiek.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 7581,
   "by": "Betizu"
  },
  "nor-zara-zu": {
   "src": "audio/human/nor-zara-zu.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 10461,
   "by": "Betizu"
  },
  "nor": {
   "src": "audio/human/nor.mp3",
   "kind": "human",
-  "b": 5277,
+  "b": 4845,
   "by": "Betizu"
  },
  "nora-joan-zara": {
@@ -7106,13 +7106,13 @@ window.DANOK_AUDIO = {
  "ogia-eta-gazta-nahi-dut": {
   "src": "audio/human/ogia-eta-gazta-nahi-dut.mp3",
   "kind": "human",
-  "b": 9741,
+  "b": 9885,
   "by": "Betizu"
  },
  "ogia": {
   "src": "audio/human/ogia.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 7149,
   "by": "Betizu"
  },
  "ogirik": {
@@ -7183,7 +7183,7 @@ window.DANOK_AUDIO = {
  "okindegia": {
   "src": "audio/human/okindegia.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 7437,
   "by": "Betizu"
  },
  "olatuak": {
@@ -7199,7 +7199,7 @@ window.DANOK_AUDIO = {
  "olentzero": {
   "src": "audio/human/olentzero.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6573,
   "by": "Betizu"
  },
  "olentzerok-opariak-ekartzen-ditu": {
@@ -7235,7 +7235,7 @@ window.DANOK_AUDIO = {
  "on-egin": {
   "src": "audio/human/on-egin.mp3",
   "kind": "human",
-  "b": 5997,
+  "b": 5565,
   "by": "Betizu"
  },
  "ona-dela-uste-dut": {
@@ -7246,13 +7246,13 @@ window.DANOK_AUDIO = {
  "ona": {
   "src": "audio/human/ona.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 5133,
   "by": "Betizu"
  },
  "ondo-eskerrik-asko": {
   "src": "audio/human/ondo-eskerrik-asko.mp3",
   "kind": "human",
-  "b": 10605,
+  "b": 10029,
   "by": "Betizu"
  },
  "ondo-pasatu-nuen": {
@@ -7268,7 +7268,7 @@ window.DANOK_AUDIO = {
  "ondo": {
   "src": "audio/human/ondo.mp3",
   "kind": "human",
-  "b": 5709,
+  "b": 5565,
   "by": "Betizu"
  },
  "ondoan": {
@@ -7279,13 +7279,13 @@ window.DANOK_AUDIO = {
  "ongi-etorri-bilbora": {
   "src": "audio/human/ongi-etorri-bilbora.mp3",
   "kind": "human",
-  "b": 9309,
+  "b": 8877,
   "by": "Betizu"
  },
  "ongi-etorri": {
   "src": "audio/human/ongi-etorri.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6429,
   "by": "Betizu"
  },
  "ontziak-garbitu-behar-ditut": {
@@ -7311,7 +7311,7 @@ window.DANOK_AUDIO = {
  "opariak": {
   "src": "audio/human/opariak.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6285,
   "by": "Betizu"
  },
  "oparitarako-da": {
@@ -7407,7 +7407,7 @@ window.DANOK_AUDIO = {
  "ordutegia": {
   "src": "audio/human/ordutegia.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 7005,
   "by": "Betizu"
  },
  "oroigarria": {
@@ -7453,7 +7453,7 @@ window.DANOK_AUDIO = {
  "osasuna-paregabeko-ondasuna": {
   "src": "audio/human/osasuna-paregabeko-ondasuna.mp3",
   "kind": "human",
-  "b": 14061,
+  "b": 13629,
   "by": "Betizu"
  },
  "osasunak-eta-athleticek-berdindu-dute": {
@@ -7504,7 +7504,7 @@ window.DANOK_AUDIO = {
  "oso-ondo-eta-zu": {
   "src": "audio/human/oso-ondo-eta-zu.mp3",
   "kind": "human",
-  "b": 10029,
+  "b": 9597,
   "by": "Betizu"
  },
  "oso-ondo-pasatu-nuen": {
@@ -7515,7 +7515,7 @@ window.DANOK_AUDIO = {
  "oso": {
   "src": "audio/human/oso.mp3",
   "kind": "human",
-  "b": 5709,
+  "b": 5277,
   "by": "Betizu"
  },
  "ospatu": {
@@ -7526,7 +7526,7 @@ window.DANOK_AUDIO = {
  "ospitalea": {
   "src": "audio/human/ospitalea.mp3",
   "kind": "human",
-  "b": 7437,
+  "b": 7005,
   "by": "Betizu"
  },
  "ospitalean-egiten-dut-lan": {
@@ -7577,13 +7577,13 @@ window.DANOK_AUDIO = {
  "pantaila-beltza-dago": {
   "src": "audio/human/pantaila-beltza-dago.mp3",
   "kind": "human",
-  "b": 9453,
+  "b": 9021,
   "by": "Betizu"
  },
  "pantaila": {
   "src": "audio/human/pantaila.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 8157,
   "by": "Betizu"
  },
  "parke-naturala": {
@@ -7724,7 +7724,7 @@ window.DANOK_AUDIO = {
  "polita": {
   "src": "audio/human/polita.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "poltsa-bat-nahi-duzu": {
@@ -7760,12 +7760,12 @@ window.DANOK_AUDIO = {
  "pozik-nago": {
   "src": "audio/human/pozik-nago.mp3",
   "kind": "human",
-  "b": 8013
+  "b": 7725
  },
  "pozik": {
   "src": "audio/human/pozik.mp3",
   "kind": "human",
-  "b": 5565
+  "b": 5421
  },
  "probatu": {
   "src": "audio/tts/probatu.mp3",
@@ -7780,13 +7780,13 @@ window.DANOK_AUDIO = {
  "robota": {
   "src": "audio/human/robota.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 8589,
   "by": "Betizu"
  },
  "robotari-galdera-bat-egin-diot": {
   "src": "audio/human/robotari-galdera-bat-egin-diot.mp3",
   "kind": "human",
-  "b": 11757,
+  "b": 12621,
   "by": "Betizu"
  },
  "sabela": {
@@ -7807,13 +7807,13 @@ window.DANOK_AUDIO = {
  "sagar-bat-nahi-duzu": {
   "src": "audio/human/sagar-bat-nahi-duzu.mp3",
   "kind": "human",
-  "b": 10173,
+  "b": 11325,
   "by": "Betizu"
  },
  "sagar-gorria-nahi-dut": {
   "src": "audio/human/sagar-gorria-nahi-dut.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 9453,
   "by": "Betizu"
  },
  "sagar-kilo-bat-mesedez": {
@@ -7839,7 +7839,7 @@ window.DANOK_AUDIO = {
  "sagarra": {
   "src": "audio/human/sagarra.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6573,
   "by": "Betizu"
  },
  "sagarrak-gustatzen-zaizkit": {
@@ -7855,7 +7855,7 @@ window.DANOK_AUDIO = {
  "sagua": {
   "src": "audio/human/sagua.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 6285,
   "by": "Betizu"
  },
  "saguzarra": {
@@ -7872,7 +7872,7 @@ window.DANOK_AUDIO = {
  "salgai": {
   "src": "audio/human/salgai.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "sanferminak-uztailaren-seian-hasten-dira": {
@@ -7898,7 +7898,7 @@ window.DANOK_AUDIO = {
  "santo-tomas-azoka": {
   "src": "audio/human/santo-tomas-azoka.mp3",
   "kind": "human",
-  "b": 9885,
+  "b": 9309,
   "by": "Betizu"
  },
  "sare-sozialak-erabiltzen-dituzu": {
@@ -7914,7 +7914,7 @@ window.DANOK_AUDIO = {
  "sarrera": {
   "src": "audio/human/sarrera.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 6717,
   "by": "Betizu"
  },
  "sarrerak-erosiko-ditut": {
@@ -7925,23 +7925,23 @@ window.DANOK_AUDIO = {
  "sartu": {
   "src": "audio/human/sartu.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5853,
   "by": "Betizu"
  },
  "sei-eta-sei-hamabi-dira": {
   "src": "audio/human/sei-eta-sei-hamabi-dira.mp3",
   "kind": "human",
-  "b": 13053
+  "b": 12765
  },
  "sei-zazpi-zortzi-bederatzi-hamar": {
   "src": "audio/human/sei-zazpi-zortzi-bederatzi-hamar.mp3",
   "kind": "human",
-  "b": 20829
+  "b": 20397
  },
  "sei": {
   "src": "audio/human/sei.mp3",
   "kind": "human",
-  "b": 6141
+  "b": 5709
  },
  "seiak-eta-erdiak-dira": {
   "src": "audio/tts/seiak-eta-erdiak-dira.mp3",
@@ -7956,12 +7956,12 @@ window.DANOK_AUDIO = {
  "seme-alabak": {
   "src": "audio/human/seme-alabak.mp3",
   "kind": "human",
-  "b": 8157
+  "b": 9741
  },
  "semea": {
   "src": "audio/human/semea.mp3",
   "kind": "human",
-  "b": 7005
+  "b": 7149
  },
  "senarra": {
   "src": "audio/tts/senarra.mp3",
@@ -7981,7 +7981,7 @@ window.DANOK_AUDIO = {
  "senide-urruna-baino-auzo-hurra-hobe": {
   "src": "audio/human/senide-urruna-baino-auzo-hurra-hobe.mp3",
   "kind": "human",
-  "b": 16221,
+  "b": 16365,
   "by": "Betizu"
  },
  "sentitzen-dut": {
@@ -8042,7 +8042,7 @@ window.DANOK_AUDIO = {
  "su-gaberik-ez-da-kerik": {
   "src": "audio/human/su-gaberik-ez-da-kerik.mp3",
   "kind": "human",
-  "b": 11613,
+  "b": 12045,
   "by": "Betizu"
  },
  "sua": {
@@ -8113,7 +8113,7 @@ window.DANOK_AUDIO = {
  "tabernan": {
   "src": "audio/human/tabernan.mp3",
   "kind": "human",
-  "b": 7869
+  "b": 7581
  },
  "taldea": {
   "src": "audio/tts/taldea.mp3",
@@ -8123,7 +8123,7 @@ window.DANOK_AUDIO = {
  "tantaka-tantaka-upela-bete": {
   "src": "audio/human/tantaka-tantaka-upela-bete.mp3",
   "kind": "human",
-  "b": 13341,
+  "b": 13629,
   "by": "Betizu"
  },
  "taxi-bat-eskatuko-didazu": {
@@ -8139,25 +8139,25 @@ window.DANOK_AUDIO = {
  "tea-nahi-duzu": {
   "src": "audio/human/tea-nahi-duzu.mp3",
   "kind": "human",
-  "b": 7293,
+  "b": 6861,
   "by": "Betizu"
  },
  "tea": {
   "src": "audio/human/tea.mp3",
   "kind": "human",
-  "b": 5277,
+  "b": 5421,
   "by": "Betizu"
  },
  "teklatua-ez-dabil": {
   "src": "audio/human/teklatua-ez-dabil.mp3",
   "kind": "human",
-  "b": 8589,
+  "b": 8301,
   "by": "Betizu"
  },
  "teklatua": {
   "src": "audio/human/teklatua.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 8301,
   "by": "Betizu"
  },
  "telebista": {
@@ -8188,7 +8188,7 @@ window.DANOK_AUDIO = {
  "tira": {
   "src": "audio/human/tira.mp3",
   "kind": "human",
-  "b": 4845,
+  "b": 6429,
   "by": "Betizu"
  },
  "tolosako-babarrunak-oso-famatuak-dira": {
@@ -8259,7 +8259,7 @@ window.DANOK_AUDIO = {
  "triste": {
   "src": "audio/human/triste.mp3",
   "kind": "human",
-  "b": 6861
+  "b": 6285
  },
  "turismo-bulegoa": {
   "src": "audio/tts/turismo-bulegoa.mp3",
@@ -8269,7 +8269,7 @@ window.DANOK_AUDIO = {
  "turroia": {
   "src": "audio/human/turroia.mp3",
   "kind": "human",
-  "b": 6717,
+  "b": 6141,
   "by": "Betizu"
  },
  "txakur-bat-daukat": {
@@ -8285,19 +8285,19 @@ window.DANOK_AUDIO = {
  "txakur-beltza-eta-katu-zuria": {
   "src": "audio/human/txakur-beltza-eta-katu-zuria.mp3",
   "kind": "human",
-  "b": 13053,
+  "b": 12621,
   "by": "Betizu"
  },
  "txakur-txikia-oso-polita-da": {
   "src": "audio/human/txakur-txikia-oso-polita-da.mp3",
   "kind": "human",
-  "b": 10749,
+  "b": 10317,
   "by": "Betizu"
  },
  "txakur-zaunkaria-gutxitan-ozkaria": {
   "src": "audio/human/txakur-zaunkaria-gutxitan-ozkaria.mp3",
   "kind": "human",
-  "b": 15357,
+  "b": 16365,
   "by": "Betizu"
  },
  "txakurra-etxe-barruan-dago": {
@@ -8308,7 +8308,7 @@ window.DANOK_AUDIO = {
  "txakurra": {
   "src": "audio/human/txakurra.mp3",
   "kind": "human",
-  "b": 7149
+  "b": 6717
  },
  "txalaparta-bi-lagunek-jotzen-dute": {
   "src": "audio/tts/txalaparta-bi-lagunek-jotzen-dute.mp3",
@@ -8388,7 +8388,7 @@ window.DANOK_AUDIO = {
  "txarteldegia": {
   "src": "audio/human/txarteldegia.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 7437,
   "by": "Betizu"
  },
  "txartelez-ordain-dezaket": {
@@ -8404,7 +8404,7 @@ window.DANOK_AUDIO = {
  "txikia": {
   "src": "audio/human/txikia.mp3",
   "kind": "human",
-  "b": 7005
+  "b": 6717
  },
  "txikiagoa-nahi-dut": {
   "src": "audio/tts/txikiagoa-nahi-dut.mp3",
@@ -8434,7 +8434,7 @@ window.DANOK_AUDIO = {
  "txistorra": {
   "src": "audio/human/txistorra.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6285,
   "by": "Betizu"
  },
  "txistua": {
@@ -8525,7 +8525,7 @@ window.DANOK_AUDIO = {
  "udaletxea": {
   "src": "audio/human/udaletxea.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 7005,
   "by": "Betizu"
  },
  "udan-atzerrira-bidaiatuko-dut": {
@@ -8601,13 +8601,13 @@ window.DANOK_AUDIO = {
  "ura-nahi-dut-mesedez": {
   "src": "audio/human/ura-nahi-dut-mesedez.mp3",
   "kind": "human",
-  "b": 10461,
+  "b": 9885,
   "by": "Betizu"
  },
  "ura": {
   "src": "audio/human/ura.mp3",
   "kind": "human",
-  "b": 4845,
+  "b": 4557,
   "by": "Betizu"
  },
  "urdaibai-biosfera-erreserba-da": {
@@ -8618,7 +8618,7 @@ window.DANOK_AUDIO = {
  "urdina": {
   "src": "audio/human/urdina.mp3",
   "kind": "human",
-  "b": 6141,
+  "b": 5709,
   "by": "Betizu"
  },
  "urduri-nago-azterketagatik": {
@@ -8654,13 +8654,13 @@ window.DANOK_AUDIO = {
  "urte-berri-on": {
   "src": "audio/human/urte-berri-on.mp3",
   "kind": "human",
-  "b": 7869,
+  "b": 7437,
   "by": "Betizu"
  },
  "urte": {
   "src": "audio/human/urte.mp3",
   "kind": "human",
-  "b": 6573
+  "b": 6285
  },
  "urtebetetzea": {
   "src": "audio/tts/urtebetetzea.mp3",
@@ -8670,7 +8670,7 @@ window.DANOK_AUDIO = {
  "urtezahar-gaua": {
   "src": "audio/human/urtezahar-gaua.mp3",
   "kind": "human",
-  "b": 9021,
+  "b": 8589,
   "by": "Betizu"
  },
  "uste-dut": {
@@ -8686,13 +8686,13 @@ window.DANOK_AUDIO = {
  "webgune-hau-euskaraz-dago": {
   "src": "audio/human/webgune-hau-euskaraz-dago.mp3",
   "kind": "human",
-  "b": 11901,
+  "b": 11469,
   "by": "Betizu"
  },
  "webgunea": {
   "src": "audio/human/webgunea.mp3",
   "kind": "human",
-  "b": 6861,
+  "b": 6285,
   "by": "Betizu"
  },
  "wifia": {
@@ -8718,13 +8718,13 @@ window.DANOK_AUDIO = {
  "zahar-hitz-zuhur-hitz": {
   "src": "audio/human/zahar-hitz-zuhur-hitz.mp3",
   "kind": "human",
-  "b": 13485,
+  "b": 13197,
   "by": "Betizu"
  },
  "zaharra": {
   "src": "audio/human/zaharra.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6861,
   "by": "Betizu"
  },
  "zaila": {
@@ -8755,7 +8755,7 @@ window.DANOK_AUDIO = {
  "zara": {
   "src": "audio/human/zara.mp3",
   "kind": "human",
-  "b": 6285,
+  "b": 5997,
   "by": "Betizu"
  },
  "zarata-gehiegi-dago": {
@@ -8776,7 +8776,7 @@ window.DANOK_AUDIO = {
  "zarete": {
   "src": "audio/human/zarete.mp3",
   "kind": "human",
-  "b": 6429,
+  "b": 6141,
   "by": "Betizu"
  },
  "zartagina-zikina-dago": {
@@ -8802,22 +8802,22 @@ window.DANOK_AUDIO = {
  "zaudete": {
   "src": "audio/human/zaudete.mp3",
   "kind": "human",
-  "b": 8013
+  "b": 7725
  },
  "zazpi-eta-zazpi-hamalau-dira": {
   "src": "audio/human/zazpi-eta-zazpi-hamalau-dira.mp3",
   "kind": "human",
-  "b": 13773
+  "b": 13917
  },
  "zazpi-kafe-mesedez": {
   "src": "audio/human/zazpi-kafe-mesedez.mp3",
   "kind": "human",
-  "b": 12189
+  "b": 11901
  },
  "zazpi": {
   "src": "audio/human/zazpi.mp3",
   "kind": "human",
-  "b": 6717
+  "b": 6573
  },
  "zazpiak": {
   "src": "audio/tts/zazpiak.mp3",
@@ -8847,7 +8847,7 @@ window.DANOK_AUDIO = {
  "zein-da-zure-izena": {
   "src": "audio/human/zein-da-zure-izena.mp3",
   "kind": "human",
-  "b": 9165,
+  "b": 8877,
   "by": "Betizu"
  },
  "zein-da-zure-telefono-zenbakia": {
@@ -8909,7 +8909,7 @@ window.DANOK_AUDIO = {
  "zenbat-buru-hainbat-aburu": {
   "src": "audio/human/zenbat-buru-hainbat-aburu.mp3",
   "kind": "human",
-  "b": 13629,
+  "b": 13197,
   "by": "Betizu"
  },
  "zenbat-da-gau-bat": {
@@ -8925,23 +8925,23 @@ window.DANOK_AUDIO = {
  "zenbat-da": {
   "src": "audio/human/zenbat-da.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6429,
   "by": "Betizu"
  },
  "zenbat-ikasle-zarete": {
   "src": "audio/human/zenbat-ikasle-zarete.mp3",
   "kind": "human",
-  "b": 11469
+  "b": 11037
  },
  "zenbat-urte-dituzu": {
   "src": "audio/human/zenbat-urte-dituzu.mp3",
   "kind": "human",
-  "b": 10605
+  "b": 10029
  },
  "zenbat": {
   "src": "audio/human/zenbat.mp3",
   "kind": "human",
-  "b": 6285
+  "b": 5997
  },
  "zer-dago-postrerako": {
   "src": "audio/tts/zer-dago-postrerako.mp3",
@@ -8981,7 +8981,7 @@ window.DANOK_AUDIO = {
  "zer-eguraldi-egiten-du": {
   "src": "audio/human/zer-eguraldi-egiten-du.mp3",
   "kind": "human",
-  "b": 10029,
+  "b": 9597,
   "by": "Betizu"
  },
  "zer-esperientzia-duzu": {
@@ -9002,7 +9002,7 @@ window.DANOK_AUDIO = {
  "zer-moduz": {
   "src": "audio/human/zer-moduz.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6429,
   "by": "Betizu"
  },
  "zer-mozorro-jantziko-duzu": {
@@ -9023,7 +9023,7 @@ window.DANOK_AUDIO = {
  "zer-nahi-duzu": {
   "src": "audio/human/zer-nahi-duzu.mp3",
   "kind": "human",
-  "b": 7581,
+  "b": 8589,
   "by": "Betizu"
  },
  "zer-nahiago-duzu-zinema-ala-antzerkia": {
@@ -9069,7 +9069,7 @@ window.DANOK_AUDIO = {
  "zer": {
   "src": "audio/human/zer.mp3",
   "kind": "human",
-  "b": 5421,
+  "b": 4989,
   "by": "Betizu"
  },
  "zergatik-ez-zaizu-gustatzen": {
@@ -9150,13 +9150,13 @@ window.DANOK_AUDIO = {
  "zorionak-mikel": {
   "src": "audio/human/zorionak-mikel.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9165,
   "by": "Betizu"
  },
  "zorionak": {
   "src": "audio/human/zorionak.mp3",
   "kind": "human",
-  "b": 7149,
+  "b": 6717,
   "by": "Betizu"
  },
  "zorte-on-azterketan": {
@@ -9172,7 +9172,7 @@ window.DANOK_AUDIO = {
  "zortzi-ikasle-gara": {
   "src": "audio/human/zortzi-ikasle-gara.mp3",
   "kind": "human",
-  "b": 11325
+  "b": 10893
  },
  "zortzi-ordu-lo-egiten-dut": {
   "src": "audio/tts/zortzi-ordu-lo-egiten-dut.mp3",
@@ -9182,7 +9182,7 @@ window.DANOK_AUDIO = {
  "zortzi": {
   "src": "audio/human/zortzi.mp3",
   "kind": "human",
-  "b": 7149
+  "b": 7005
  },
  "zortziak-laurden-gutxi-dira": {
   "src": "audio/tts/zortziak-laurden-gutxi-dira.mp3",
@@ -9207,13 +9207,13 @@ window.DANOK_AUDIO = {
  "zoru-bustia": {
   "src": "audio/human/zoru-bustia.mp3",
   "kind": "human",
-  "b": 8877,
+  "b": 8589,
   "by": "Betizu"
  },
  "zozoak-beleari-ipurbeltz": {
   "src": "audio/human/zozoak-beleari-ipurbeltz.mp3",
   "kind": "human",
-  "b": 13053,
+  "b": 12765,
   "by": "Betizu"
  },
  "zu-ere-etorriko-zara": {
@@ -9224,7 +9224,7 @@ window.DANOK_AUDIO = {
  "zu-euskalduna-zara": {
   "src": "audio/human/zu-euskalduna-zara.mp3",
   "kind": "human",
-  "b": 9309,
+  "b": 8877,
   "by": "Betizu"
  },
  "zu-goiz-jaikitzen-zara": {
@@ -9235,19 +9235,19 @@ window.DANOK_AUDIO = {
  "zu-irakaslea-zara": {
   "src": "audio/human/zu-irakaslea-zara.mp3",
   "kind": "human",
-  "b": 9597,
+  "b": 9021,
   "by": "Betizu"
  },
  "zu-miren-zara": {
   "src": "audio/human/zu-miren-zara.mp3",
   "kind": "human",
-  "b": 8301,
+  "b": 7869,
   "by": "Betizu"
  },
  "zu": {
   "src": "audio/human/zu.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 4989,
   "by": "Betizu"
  },
  "zuberoa-ekialdean-dago": {
@@ -9258,24 +9258,24 @@ window.DANOK_AUDIO = {
  "zuek-ikasleak-zarete": {
   "src": "audio/human/zuek-ikasleak-zarete.mp3",
   "kind": "human",
-  "b": 10461,
+  "b": 9885,
   "by": "Betizu"
  },
  "zuek-ondo-zaudete": {
   "src": "audio/human/zuek-ondo-zaudete.mp3",
   "kind": "human",
-  "b": 11613
+  "b": 11469
  },
  "zuek": {
   "src": "audio/human/zuek.mp3",
   "kind": "human",
-  "b": 5709,
+  "b": 5277,
   "by": "Betizu"
  },
  "zuen": {
   "src": "audio/human/zuen.mp3",
   "kind": "human",
-  "b": 7581
+  "b": 7293
  },
  "zugarramurdiko-kobazuloa-oso-ezaguna-da": {
   "src": "audio/tts/zugarramurdiko-kobazuloa-oso-ezaguna-da.mp3",
@@ -9310,41 +9310,41 @@ window.DANOK_AUDIO = {
  "zuk-zer-nahi-duzu": {
   "src": "audio/human/zuk-zer-nahi-duzu.mp3",
   "kind": "human",
-  "b": 8445,
+  "b": 8157,
   "by": "Betizu"
  },
  "zuk": {
   "src": "audio/human/zuk.mp3",
   "kind": "human",
-  "b": 5421,
+  "b": 5277,
   "by": "Betizu"
  },
  "zukua-nahi-duzu": {
   "src": "audio/human/zukua-nahi-duzu.mp3",
   "kind": "human",
-  "b": 8013,
+  "b": 7725,
   "by": "Betizu"
  },
  "zukua": {
   "src": "audio/human/zukua.mp3",
   "kind": "human",
-  "b": 7005,
+  "b": 6717,
   "by": "Betizu"
  },
  "zure-aitona-eta-amona-bilbokoak-dira": {
   "src": "audio/human/zure-aitona-eta-amona-bilbokoak-dira.mp3",
   "kind": "human",
-  "b": 16509
+  "b": 15069
  },
  "zure-ama-irakaslea-da": {
   "src": "audio/human/zure-ama-irakaslea-da.mp3",
   "kind": "human",
-  "b": 12189
+  "b": 11469
  },
  "zure-arreba-ikaslea-da": {
   "src": "audio/human/zure-arreba-ikaslea-da.mp3",
   "kind": "human",
-  "b": 13341
+  "b": 12333
  },
  "zure-begiak-oso-politak-dira": {
   "src": "audio/tts/zure-begiak-oso-politak-dira.mp3",
@@ -9354,18 +9354,18 @@ window.DANOK_AUDIO = {
  "zure-etxea-horia-da": {
   "src": "audio/human/zure-etxea-horia-da.mp3",
   "kind": "human",
-  "b": 9741,
+  "b": 9309,
   "by": "Betizu"
  },
  "zure-familia-txikia-da": {
   "src": "audio/human/zure-familia-txikia-da.mp3",
   "kind": "human",
-  "b": 12333
+  "b": 11325
  },
  "zure-lagunak-jatorrak-dira": {
   "src": "audio/human/zure-lagunak-jatorrak-dira.mp3",
   "kind": "human",
-  "b": 11037,
+  "b": 10749,
   "by": "Betizu"
  },
  "zure-laguntza-oso-lagungarria-izan-da": {
@@ -9381,7 +9381,7 @@ window.DANOK_AUDIO = {
  "zure": {
   "src": "audio/human/zure.mp3",
   "kind": "human",
-  "b": 5565,
+  "b": 5277,
   "by": "Betizu"
  },
  "zurea": {
@@ -9397,13 +9397,13 @@ window.DANOK_AUDIO = {
  "zuri-guztiak-ez-dira-irin": {
   "src": "audio/human/zuri-guztiak-ez-dira-irin.mp3",
   "kind": "human",
-  "b": 13053,
+  "b": 12621,
   "by": "Betizu"
  },
  "zuria": {
   "src": "audio/human/zuria.mp3",
   "kind": "human",
-  "b": 6573,
+  "b": 5997,
   "by": "Betizu"
  },
  "zuritoa": {
@@ -9424,7 +9424,7 @@ window.DANOK_AUDIO = {
  "zuzena": {
   "src": "audio/human/zuzena.mp3",
   "kind": "human",
-  "b": 7725,
+  "b": 8301,
   "by": "Betizu"
  }
 };
