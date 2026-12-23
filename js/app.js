@@ -12,6 +12,7 @@
   const GABONAK = window.DANOK_GABONAK || [];
   const ESAERAK = window.DANOK_ESAERAK || [];
   const GRAM = window.DANOK_GRAMATIKA || [];
+  const ORDENA = window.DANOK_ORDENA || {};
 
   /* ───────────────────────── Idioma de origen ───────────────────────── */
 
@@ -277,6 +278,15 @@
     await c.put(url, res);
     return true;
   }
+  /** Borra los audios guardados que ya no están en la lista (versiones viejas de un audio
+      rehecho: la dirección lleva «?v=huella» y cambia cuando cambia el fichero). */
+  async function pruneAudio() {
+    if (!OFFLINE_AUDIO || !(await caches.has(AUDIO_CACHE))) return;
+    const live = new Set(Object.values(AUDIO).map((a) => absUrl(a.src)));
+    const c = await caches.open(AUDIO_CACHE);
+    for (const r of await c.keys()) if (!live.has(r.url)) await c.delete(r);
+  }
+  setTimeout(() => pruneAudio().catch(() => {}), 4000);
   /** Descarga en curso (una sola a la vez); la interfaz se pinta desde aquí con paintAudio(). */
   const DL = { running: false, done: 0, total: 0, failed: false };
   async function downloadAudio() {
@@ -868,6 +878,39 @@
   for (const it of items) for (const lang of ["eu", "es"]) for (const t of it[lang]) for (const w of normalize(t).split(" ")) if (w) KNOWN[lang].add(w);
 
   /** Comprueba una respuesta escrita contra las alternativas aceptadas. */
+  /** Otros órdenes correctos de una frase (js/ordena.js): los sintagmas se pueden mover,
+      el verbo no se separa, la interrogativa va justo delante del verbo y, en negativa,
+      delante de «ez + auxiliar» va como mucho un sintagma y el participio detrás. */
+  function ordersOf(item) {
+    if (!item) return [];
+    if (item.orders) return item.orders;
+    const spec = ORDENA[item.key];
+    item.orders = [];
+    if (!spec) return item.orders;
+    const parts = spec.split(" / ").map((s) => /^[@=?!~]/.test(s) ? { m: s[0], t: s.slice(1) } : { m: "", t: s });
+    const out = new Set();
+    const perm = (rest, acc) => {
+      if (!rest.length) {
+        const v = acc.findIndex((p) => "@=!".includes(p.m) && p.m);
+        if (v < 0) return;
+        if (acc[0].m === "=") return;
+        const q = acc.findIndex((p) => p.m === "?");
+        if (q >= 0 && q !== v - 1) return;
+        if (acc[v].m === "!") {
+          if (v - (q >= 0 ? 1 : 0) > 1) return;
+          if (acc.some((p, i) => p.m === "~" && i < v)) return;
+        }
+        out.add(acc.map((p) => p.t).join(" "));
+        return;
+      }
+      rest.forEach((p, i) => perm(rest.filter((_, j) => j !== i), [...acc, p]));
+    };
+    if (parts.length <= 6) perm(parts, []);
+    const own = new Set(item.eu.map(normalize));
+    item.orders = [...out].filter((s) => !own.has(normalize(s)));
+    return item.orders;
+  }
+
   function judge(input, answers, lang = "eu") {
     const u = normalize(input);
     if (!u) return { ok: false };
@@ -968,6 +1011,8 @@
       if (res.typo) extra = `<p>${t("typo")}</p><p class="fb-answer">${esc(res.correct)}</p>`;
       // Fichas y frases escritas: las fichas no llevan puntuación, así que al acertar se enseña
       // la frase bien escrita cuando tiene comas o va en dos partes («Bai, eskerrik asko.»).
+      // Otro orden correcto: se acepta y se enseña también el nuestro.
+      else if (res.reordered) extra = `<p>${esc(t("orderOk"))}</p><p class="fb-answer">${esc(res.correct)}</p>`;
       else if (ex.type === "build" || ex.type === "type") {
         const shown = (ex.answers || [])[res.idx || 0] || res.correct;
         if (shown && /[,;:]|[.!?…]\s/.test(shown)) extra = `<p class="fb-answer">${esc(shown)}</p>`;
@@ -1513,10 +1558,13 @@
         },
         check: () => {
           const text = chosen.map((id) => ex.tiles[id].text).join(ex.letters ? "" : " ");
-          const r = judge(text, ex.answers, dir === "eu2es" ? "es" : "eu");
+          // Traducir al euskera acepta otros órdenes correctos; escuchar y formar la frase, no.
+          const more = dir === "es2eu" && !listen && !ex.letters ? ordersOf(item) : [];
+          const r = judge(text, [...ex.answers, ...more], dir === "eu2es" ? "es" : "eu");
+          if (r.idx >= ex.answers.length) r.reordered = true;
           const ok = r.ok && !r.typo;
           return {
-            ok, other: r.other, idx: r.idx, correct: ex.answers[0], alts: dir === "es2eu" && !listen,
+            ok, other: r.other, idx: r.reordered ? 0 : r.idx, reordered: r.reordered, correct: ex.answers[0], alts: dir === "es2eu" && !listen,
             meaning: dir === "es2eu" ? (listen ? sh(item) : "") : "",
             say: item.eu[0]
           };
@@ -1540,8 +1588,9 @@
         ready: () => ta.value.trim().length > 0,
         check: () => {
           ta.disabled = true;
-          const r = judge(ta.value, ex.answers, "eu");
-          return { ok: r.ok, typo: r.typo, other: r.other, idx: r.idx, correct: ex.answers[r.typo ? r.idx : 0], say: item.eu[0], alts: true };
+          const r = judge(ta.value, [...ex.answers, ...ordersOf(item)], "eu");
+          const re = r.idx >= ex.answers.length;
+          return { ok: r.ok, typo: r.typo && !re, other: r.other, idx: re ? 0 : r.idx, reordered: re, correct: ex.answers[r.typo && !re ? r.idx : 0], say: item.eu[0], alts: true };
         }
       };
     },
