@@ -5164,14 +5164,14 @@ window.DANOK_AUDIO = {
   "b": 7869
  },
  "irungoa-naiz": {
-  "src": "audio/tts/irungoa-naiz.mp3?v=bd59416c",
-  "kind": "tts",
-  "b": 12384
+  "src": "audio/human/irungoa-naiz.mp3?v=4b82079b",
+  "kind": "human",
+  "b": 8445
  },
  "irungoa": {
-  "src": "audio/tts/irungoa.mp3?v=10026bce",
-  "kind": "tts",
-  "b": 11232
+  "src": "audio/human/irungoa.mp3?v=7986597e",
+  "kind": "human",
+  "b": 6861
  },
  "iruzkin-polita-idatzi-duzu": {
   "src": "audio/tts/iruzkin-polita-idatzi-duzu.mp3?v=912e9991",
@@ -6727,9 +6727,9 @@ window.DANOK_AUDIO = {
   "by": "Betizu"
  },
  "ni-irungoa-naiz": {
-  "src": "audio/tts/ni-irungoa-naiz.mp3?v=f117f37b",
-  "kind": "tts",
-  "b": 14688
+  "src": "audio/human/ni-irungoa-naiz.mp3?v=48f37f43",
+  "kind": "human",
+  "b": 10893
  },
  "ni-jon-naiz": {
   "src": "audio/human/ni-jon-naiz.mp3?v=ab902d81",
