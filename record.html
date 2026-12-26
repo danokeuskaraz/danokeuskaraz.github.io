@@ -223,6 +223,7 @@
   <script src="js/street.js"></script>
   <script src="js/gabonak.js"></script>
   <script src="js/esaerak.js"></script>
+  <script src="js/gramatika.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/art.js"></script>
   <script>document.getElementById("logo").outerHTML = DanokArt.logo(28); document.getElementById("heroArt").outerHTML = DanokArt.betizu("happy", 78);</script>
@@ -259,8 +260,32 @@
       const item = { slug, text: e.eu, es: (e.eq && e.eq[0]) || e.sense[0], unit: ESAERAK_UNIT };
       if (texts.some((t) => t.slug === slug)) alsoIn[ESAERAK_UNIT].push(item); else texts.push(item);
     }
-    const unitList = (u) => u === "" ? texts : texts.filter((t) => String(t.unit) === u).concat(alsoIn[u] || []);
-    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : u === GABONAK_UNIT ? "🎄 Gabonak (Navidad)" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
+    // Gramatika-txokoa: todas las frases que suenan en las píldoras (ejemplos y ejercicios), en su orden.
+    // Casi todas son frases del curso, a veces de unidades muy posteriores: salen aquí también y se
+    // guardan con el mismo nombre, así que grabarlas en un sitio vale para los dos.
+    const GRAM_UNIT = "gr";
+    alsoIn[GRAM_UNIT] = [];
+    const byKey = new Map(window.Danok.flatten(window.COURSE).items.map((it) => [it.key, it]));
+    const gramSeen = new Set();
+    const gramList = []; // en el orden de las píldoras
+    for (const g of window.DANOK_GRAMATIKA || []) {
+      const forms = [];
+      for (const k of g.see || []) { const it = byKey.get(k); if (it) for (const eu of it.eu) forms.push([eu, it.es[0]]); }
+      for (const e of g.ex || []) {
+        if (e.k) { const it = byKey.get(e.k); if (it) for (const eu of it.eu) forms.push([eu, it.es[0]]); }
+        else if (e.eu) forms.push([e.eu, typeof e.es === "string" ? e.es : (e.es && e.es.es) || ""]);
+      }
+      for (const [text, es] of forms) {
+        const slug = window.Danok.audioSlug(text);
+        if (!slug || gramSeen.has(slug)) continue;
+        gramSeen.add(slug);
+        const item = { slug, text, es: `${es} · 🧩 ${g.eu}`, unit: GRAM_UNIT };
+        gramList.push(item);
+        if (texts.some((t) => t.slug === slug)) alsoIn[GRAM_UNIT].push(item); else texts.push(item);
+      }
+    }
+    const unitList = (u) => u === "" ? texts : u === GRAM_UNIT ? gramList : texts.filter((t) => String(t.unit) === u).concat(alsoIn[u] || []);
+    const unitName = (u) => u === STREET_UNIT ? "🪧 Carteles de la calle" : u === ESAERAK_UNIT ? "📜 Refranes (Esaera zaharrak)" : u === GABONAK_UNIT ? "🎄 Gabonak (Navidad)" : u === GRAM_UNIT ? "🧩 Gramatika-txokoa" : `${+u + 1}. ${window.COURSE.units[+u].title}`;
     const $ = (id) => document.getElementById(id);
     // Frases que ya tienen voz humana publicada: se pueden regrabar, pero no cuentan como pendientes.
     const humanSrc = (slug) => { const a = (window.DANOK_AUDIO || {})[slug]; return a && a.kind === "human" ? a.src : ""; };
@@ -315,7 +340,8 @@
     $("unit").innerHTML += window.COURSE.units.map((u, i) => `<option value="${i}">${i + 1}. ${esc(u.title)}</option>`).join("")
       + (texts.some((t) => t.unit === STREET_UNIT) ? `<option value="${STREET_UNIT}">${unitName(STREET_UNIT)}</option>` : "")
       + (texts.some((t) => t.unit === GABONAK_UNIT) || alsoIn[GABONAK_UNIT].length ? `<option value="${GABONAK_UNIT}">${unitName(GABONAK_UNIT)}</option>` : "")
-      + (texts.some((t) => t.unit === ESAERAK_UNIT) ? `<option value="${ESAERAK_UNIT}">${unitName(ESAERAK_UNIT)}</option>` : "");
+      + (texts.some((t) => t.unit === ESAERAK_UNIT) ? `<option value="${ESAERAK_UNIT}">${unitName(ESAERAK_UNIT)}</option>` : "")
+      + (alsoIn[GRAM_UNIT].length || texts.some((t) => t.unit === GRAM_UNIT) ? `<option value="${GRAM_UNIT}">${unitName(GRAM_UNIT)}</option>` : "");
     // Cada unidad dice en el desplegable si ya está completa o cuántas le faltan,
     // para encontrar los huecos sin entrar una a una.
     function unitLabels() {
