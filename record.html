@@ -138,6 +138,41 @@
     .where .join { grid-column: 2; justify-self: start; text-decoration: none; background: var(--ok); border-color: var(--ok); color: #fff; padding: 8px 14px; font-size: .9rem; }
     .rev-hint { font-size: .9rem; margin-top: 10px; }
     .rev-hint:empty { display: none; }
+
+    /* Pantalla ancha (ordenador): en el móvil nada de esto se aplica. */
+    @media (min-width: 900px) {
+      .wrap { max-width: 1160px; padding: 0 28px; }
+      main.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 28px; align-items: start; }
+      /* La grabadora arriba, a la vista; la explicación y los ajustes debajo */
+      .col-center { grid-column: 1; grid-row: 1; }
+      #intro { grid-column: 1; grid-row: 2; }
+      .col-list { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 76px; max-height: calc(100dvh - 76px - 92px); overflow-y: auto; padding: 0 2px 8px; scrollbar-width: thin; }
+      .col-list .list-title { margin-top: 14px; }
+      .col-list .list { margin-bottom: 8px; }
+      .list li:hover:not(.cur) { background: var(--bg); }
+      .focus { padding: 28px 28px 24px; }
+      .focus .eu { font-size: 2.5rem; margin-top: 18px; }
+      .focus .es { font-size: 1.1rem; }
+      .rec:hover, .round:hover:not(:disabled), .btn:hover:not(:disabled) { filter: brightness(1.06); }
+      .sendbar .btn { max-width: 420px; }
+      /* Al enviar: panel flotante centrado en lugar de hoja pegada abajo */
+      .sendpanel { left: 50%; right: auto; bottom: 20px; width: min(600px, calc(100% - 40px)); transform: translateX(-50%); border: 2px solid var(--ok); border-radius: 20px; padding: 18px 20px; }
+      body.reviewing { padding-bottom: 340px; }
+    }
+    /* Más ancho: consejos y ajustes a un lado, la grabadora en el centro, las frases al otro */
+    @media (min-width: 1200px) {
+      .wrap { max-width: 1400px; }
+      main.wrap { grid-template-columns: 330px minmax(0, 1fr) 340px; }
+      #intro { grid-column: 1; grid-row: 1; position: sticky; top: 76px; max-height: calc(100dvh - 76px - 92px); overflow-y: auto; scrollbar-width: thin; }
+      #intro .card:first-child { margin-top: 14px; }
+      .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .hero .art { grid-row: auto; }
+      .col-center { grid-column: 2; grid-row: 1; }
+      .col-list { grid-column: 3; grid-row: 1; }
+      .focus { padding: 40px 32px 32px; margin-top: 14px; }
+      .focus .eu { font-size: 2.9rem; margin: 26px 0 6px; }
+      .meter { height: 56px; margin-top: 18px; }
+    }
   </style>
 </head>
 <body>
@@ -179,6 +214,7 @@
       </div>
     </div>
 
+    <div class="col-center">
     <div class="focus" id="focus">
       <div class="n" id="fn"></div>
       <div class="eu" id="feu"></div>
@@ -201,8 +237,11 @@
       <div class="tools"><button class="btn" id="playAll">▶ Escuchar todas seguidas</button></div>
       <ul class="list rev-list" id="revList"></ul>
     </div>
+    </div>
+    <aside class="col-list">
     <div class="list-title" id="listTitle">Frases</div>
     <ul class="list" id="list"></ul>
+    </aside>
   </main>
   <div class="sendbar"><button class="btn primary" id="zip">Enviar</button></div>
   <div class="sendpanel" id="sendPanel" role="region" aria-label="Enviar las grabaciones">

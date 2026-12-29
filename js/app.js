@@ -126,6 +126,7 @@
     if (state.lastDay === today) return false;
     state.streak = state.lastDay === daysAgo(1) ? state.streak + 1 : 1;
     state.lastDay = today;
+    setTimeout(() => pushRefresh(true), 0); // hoy ya ha practicado: que no le avisen
     return true;
   }
 
@@ -1892,7 +1893,7 @@
       let rev = cloud.rev || 0;
       if (pull || attempt) {
         const remote = await cloudGet();
-        if (!remote && rev) { cloud = null; cloudKeys = null; cloudStore(); toast(t("cloudGone")); if (view === "perfil" && !S) route(); return; }
+        if (!remote && rev) { cloud = null; cloudKeys = null; cloudStore(); toast(t("cloudGone")); if (view.startsWith("perfil") && !S) route(); return; }
         if (remote) { rev = remote.rev; applyProgress(mergeProgress(state, remote.s)); }
         else rev = 0;
       }
@@ -1954,6 +1955,87 @@
           </div>`}
       </div>`;
   }
+  /* ───────────── Recordatorio diario (avisos del navegador) ─────────────
+     Uno por dispositivo (el navegador da un solo canal de avisos), no por perfil. El servidor
+     solo guarda la dirección de avisos, la hora, la zona horaria y el último día que se practicó;
+     manda un aviso vacío y el texto lo pone el service worker (sw.js) con lo guardado aquí. */
+  const VAPID_PUBLIC = "BBvKhYs9lXdkNQ1byd81xHvMTCnVZKSjl-R0s_OH_OE4jbcoqpIko_2hNbGnYrWMjsZgTMs2_UWSpaFQ3hu8u34";
+  const PUSH_KEY = "danok:push";
+  const PUSH_OK = !!CLOUD_URL && !SINGLE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let push = (() => { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || "null"); } catch (e) { return null; } })();
+  const pushStore = () => { try { push ? localStorage.setItem(PUSH_KEY, JSON.stringify(push)) : localStorage.removeItem(PUSH_KEY); } catch (e) { /* */ } };
+  const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } };
+  const fromHhmm = (v) => { const m = /^(\d{1,2}):(\d{2})/.exec(v || ""); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : 19 * 60; };
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const fromB64u = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
+  async function pushText() {
+    try {
+      const c = await caches.open("danok:push");
+      await c.put(new URL("push-text", document.baseURI).href, new Response(JSON.stringify({ title: "Danok", bodies: t("pushBodies").split("|") }), { headers: { "Content-Type": "application/json" } }));
+    } catch (e) { /* */ }
+  }
+  async function pushPost(sub) {
+    const r = await fetch(CLOUD_URL + "/v1/push", {
+      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", credentials: "omit", keepalive: true,
+      body: JSON.stringify({ endpoint: sub.endpoint, time: push.time, tz: tzName(), ...(state.lastDay ? { done: state.lastDay } : {}) })
+    });
+    if (!r.ok) throw new Error("http " + r.status);
+    push.at = dayStr(); pushStore();
+  }
+  async function pushOn(time) {
+    if (isIos && !isStandalone()) return toast(t("pushInstall"));
+    let perm = Notification.permission;
+    if (perm === "default") { try { perm = await Notification.requestPermission(); } catch (e) { perm = "denied"; } }
+    if (perm !== "granted") { toast(t("pushDenied")); return view.startsWith("perfil") && renderProfile(); }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(VAPID_PUBLIC) });
+      push = { time, at: "" };
+      await pushText();
+      await pushPost(sub);
+      toast(t("pushIsOn", { time: hhmm(time) }));
+    } catch (e) { push = null; pushStore(); toast(t("pushFail")); }
+    if (view.startsWith("perfil")) renderProfile();
+  }
+  async function pushOff() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        fetch(CLOUD_URL + "/v1/push", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }), credentials: "omit", keepalive: true }).catch(() => {});
+        await sub.unsubscribe();
+      }
+    } catch (e) { /* */ }
+    push = null; pushStore();
+    if (view.startsWith("perfil")) renderProfile();
+  }
+  /** Al abrir (una vez al día) y al practicar: avisa al servidor de que hoy ya se practicó. */
+  async function pushRefresh(force) {
+    if (!PUSH_OK || !push || (!force && push.at === dayStr())) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub || Notification.permission !== "granted") { push = null; pushStore(); return; }
+      await pushText();
+      await pushPost(sub);
+    } catch (e) { /* sin red: ya se mandará */ }
+  }
+  function pushCard() {
+    if (!PUSH_OK) return "";
+    const cur = push ? push.time : 19 * 60;
+    const blocked = Notification.permission === "denied";
+    const needInstall = isIos && !isStandalone();
+    return `
+      <div class="card push-card">
+        <h3>🔔 ${t("pushTitle")} <span class="tag">beta</span></h3>
+        <p class="small muted">${push ? t("pushIsOn", { time: hhmm(push.time) }) : blocked ? t("pushDenied") : needInstall ? t("pushInstall") : t("pushText")}</p>
+        <label class="push-time"><span>${t("pushAt")}</span>
+          <input type="time" step="60" required data-push-time value="${hhmm(cur)}"></label>
+        <div class="stack">${push
+          ? `<button class="btn danger-ghost" data-act="push-off">${t("pushOff")}</button>`
+          : `<button class="btn primary" data-act="push-on"${blocked || needInstall ? " disabled" : ""}>🔔 ${t("pushOn")}</button>`}</div>
+      </div>`;
+  }
   function cloudCodeSheet(fresh) {
     showSheet(`
       <h2>${t(fresh ? "cloudReady" : "cloudCodeTitle")}</h2>
@@ -2008,7 +2090,7 @@
     await cloudSync(false);
     toast(msg || t("cloudLinked", { n: lessons.filter(isDone).length }));
     if (fromStart) { state.nameAsked = true; save(); }
-    go(fromStart ? "" : "perfil");
+    go(fromStart ? "" : "perfil/progreso");
     return true;
   }
 
@@ -2085,7 +2167,7 @@
         return state.nameAsked ? renderProfile() : route(); // en la primera pantalla, sigue preguntando el nombre
       }
       const okLink = await cloudLink(code, null, t("cloudGoogleDone"));
-      if (okLink && cloud) { cloud.g = 1; cloudStore(); if (view === "perfil") renderProfile(); }
+      if (okLink && cloud) { cloud.g = 1; cloudStore(); if (view.startsWith("perfil")) renderProfile(); }
     } catch (e) {
       if (cloud && !cloud.rev && !cloud.at) { cloud = null; cloudKeys = null; cloudStore(); }
       hideSheet(); toast(t("cloudGoogleFail"));
@@ -2125,7 +2207,8 @@
   function nav(active) {
     const due = dueItems().length;
     const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}${id === "extra" && gramPending().length ? `<i class="nav-dot" aria-label="${t("gramNew")}"></i>` : ""}</button>`;
-    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
+    // La marca solo se ve en pantalla ancha, donde la navegación es una barra lateral.
+    return `<nav class="nav"><div class="nav-brand" aria-hidden="true">${ART.logo(34)}<span class="wordmark">${esc(COURSE.title)}</span></div>${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
   /* Primera vez: elegir el idioma desde el que se aprende. */
@@ -2363,8 +2446,12 @@
       <div class="screen home">
         ${topbar()}
         <main class="path">
+          <aside class="path-side">
           ${installBanner()}
           ${weekCard()}
+          ${sideCard(next, doneCount)}
+          </aside>
+          <div class="path-main">
           ${newLessons && doneCount ? `
             <div class="news">${ART.betizu("wow", 52)}<div><b>Berriak! ${newLessons === 1 ? t("newLesson1") : t("newLessons", { n: newLessons })}</b><span>${t("newKeep")}</span></div><button class="icon-btn" data-act="news-ok" aria-label="${t("close")}">×</button></div>` : ""}
           ${doneCount === 0 ? `
@@ -2406,6 +2493,7 @@
               ? feedbackBlock(`<b>Zorionak, mendizale!</b> ${t("allDone")} `)
               : `<p>${t("pathEnd")}</p>`}
           </div>
+          </div>
         </main>
         ${next ? `<button class="jump" data-act="jump" hidden>${ICON.arrow}<span>${t("goNext")}</span></button>` : ""}
         ${nav("")}
@@ -2416,6 +2504,22 @@
     const cur = app.querySelector(".node.current");
     if (cur && doneCount) cur.scrollIntoView({ block: "center" });
     watchJump();
+  }
+
+  /** Pantalla ancha: resumen del progreso junto al camino (en el móvil no se ve). */
+  function sideCard(next, done) {
+    const h = highestSummit(), top = (lessons[lessons.length - 1].summit || {}).m || 2428;
+    return `
+          <div class="card side-card">
+            <div class="side-stats">
+              <span><b>${done}/${lessons.length}</b><small>${t("lessonsLabel")}</small></span>
+              <span><b>${learnedWords().length}</b><small>${t("wordsLabel")}</small></span>
+            </div>
+            <div class="alt-bar"><i style="width:${h ? (h.m / top) * 100 : 0}%"></i></div>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")}</p>
+            ${next ? `<button class="btn primary big" data-lesson="${next.id}">${t("goNext")}</button>
+            <p class="small muted center">${esc(next.title)}</p>` : ""}
+          </div>`;
   }
 
   /* Botón «Mi siguiente lección»: aparece cuando la lección que toca no está en pantalla. */
@@ -2583,7 +2687,10 @@
     });
   }
 
+  /* Perfil: arriba, la persona (nombre, racha, cimas, semana); debajo, tres apartados que se
+     abren aparte (#/perfil/ajustes, /progreso, /colabora) para que no sea un cajón de sastre. */
   function renderProfile() {
+    const sub = (view.split("/")[1] || "");
     const done = lessons.filter(isDone).length;
     const week = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(); d.setDate(d.getDate() - (6 - i));
@@ -2594,10 +2701,64 @@
     const human = audioVals.filter((a) => a.kind === "human").length;
     const tts = audioVals.length - human;
     const voices = [...new Set(audioVals.map((a) => a.by).filter(Boolean))];
-    app.innerHTML = `
-      <div class="screen">
-        ${topbar()}
-        <main class="page">
+    const back = `<button class="link-btn back-link" data-go="perfil">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("navProfile")}</button>`;
+    const row = (to, icon, title, text) => `<a class="menu-row" href="#/perfil/${to}" data-go="perfil/${to}"><span class="menu-ic">${icon}</span><span class="menu-tx"><b>${title}</b><small>${text}</small></span><span class="menu-go">${document.documentElement.dir === "rtl" ? "‹" : "›"}</span></a>`;
+    const cloudNote = typeof cloud !== "undefined" && cloud ? (cloud.g ? t("cloudGoogleOn") : t("cloud")) : "";
+    const pages = {
+      ajustes: () => `${back}<h2 class="page-title">⚙️ ${t("settings")}</h2>
+          <div class="card settings">
+            ${LANGS.length > 1 ? `
+            <label class="lang-row"><span>${t("language")}</span>
+              <select data-setlang>${LANGS.map((c) => `<option value="${c}" ${c === LANG ? "selected" : ""}>${esc(LANG_INFO[c][0])}</option>`).join("")}</select>
+            </label>
+            ${LANG !== "es" ? `<p class="small muted">${t("langBeta")}</p>` : ""}` : ""}
+            <label class="lang-row"><span>${t("level")}</span>
+              <select data-setlevel>${["soft", "normal", "hard"].map((v) => `<option value="${v}" ${state.level === v ? "selected" : ""}>${esc(t("level_" + v))}</option>`).join("")}</select>
+            </label>
+            <p class="small muted level-sub">${t("levelSub_" + state.level)}</p>
+            ${toggle("sound", t("sound"))}
+            ${toggle("autoplay", t("autoplay"))}
+            ${toggle("unlockAll", t("unlockAll"), t("unlockAllSub"))}
+            <p class="small muted audio-status">
+              ${t("audioStatus", { h: human, s: tts })} ${euVoice ? t("deviceVoice") : t("noDeviceVoice")}
+            </p>
+          </div>
+          ${pushCard()}
+          ${OFFLINE_AUDIO ? `
+          <div class="card audio-card">
+            <h3>${t("audioOffline")}</h3>
+            <p class="small muted">${t("audioOfflineSub")}</p>
+            <div data-audio-box="profile"></div>
+          </div>` : ""}
+`,
+      progreso: () => `${back}<h2 class="page-title">☁️ ${t("progress")}</h2>
+          ${cloudCard()}
+          <div class="card">
+            <h3>📄 ${t("fileBackup")}</h3>
+            <p class="small muted">${t("progressText")}</p>
+            <div class="stack">
+              <button class="btn ghost" data-act="backup">${t("backup")}</button>
+              <button class="btn ghost" data-act="restore">${t("restore")}</button>
+            </div>
+          </div>
+          <button class="btn danger-ghost" data-act="reset">${t("reset")}</button>`,
+      colabora: () => `${back}<h2 class="page-title">🤝 ${t("help")}</h2>
+          <div class="card">
+            ${(() => {
+              // Cada fila abre su grupo de la comunidad de WhatsApp.
+              const g = (COURSE.contact && COURSE.contact.groups) || {};
+              const ok = (u) => /^https:\/\/chat\.whatsapp\.com\//.test(u || "");
+              const rows = [["audio", "🎙️", "recordAudio"], ["errors", "🐞", "reviewTexts"], ["ideas", "💡", "newTopics"], ["dev", "💻", "devHelp"]]
+                .filter(([k]) => ok(g[k]))
+                // Grabar audios: la página de grabación (en la web; en el fichero único, el grupo).
+                .map(([k, icon, key]) => `<a class="row-link" href="${k === "audio" && !SINGLE ? "record.html" : esc(g[k])}" ${k === "audio" && !SINGLE ? "" : `target="_blank" rel="noopener"`}>${icon} ${t(key)}</a>`).join("");
+              return rows ? `<p class="small muted">${t("helpGroups")}</p>${rows}` : "";
+            })()}
+            ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
+          </div>
+          <div class="card">${feedbackBlock()}</div>`
+    };
+    const main = pages[sub] ? pages[sub]() : `
           <form class="card name-card" data-nameform="profile" autocomplete="off">
             <label for="pname"><b>${t("nameLabel")}</b></label>
             <div class="name-row">
@@ -2625,56 +2786,17 @@
               ${week.map((w) => `<div class="day"><div class="col"><i style="height:${(w.xp / maxXp) * 100}%"></i></div><span>${w.label}</span><small>${w.xp || ""}</small></div>`).join("")}
             </div>
           </div>
-          <div class="card settings">
-            <h3>${t("settings")}</h3>
-            ${LANGS.length > 1 ? `
-            <label class="lang-row"><span>${t("language")}</span>
-              <select data-setlang>${LANGS.map((c) => `<option value="${c}" ${c === LANG ? "selected" : ""}>${esc(LANG_INFO[c][0])}</option>`).join("")}</select>
-            </label>
-            ${LANG !== "es" ? `<p class="small muted">${t("langBeta")}</p>` : ""}` : ""}
-            <label class="lang-row"><span>${t("level")}</span>
-              <select data-setlevel>${["soft", "normal", "hard"].map((v) => `<option value="${v}" ${state.level === v ? "selected" : ""}>${esc(t("level_" + v))}</option>`).join("")}</select>
-            </label>
-            <p class="small muted level-sub">${t("levelSub_" + state.level)}</p>
-            ${toggle("sound", t("sound"))}
-            ${toggle("autoplay", t("autoplay"))}
-            ${toggle("unlockAll", t("unlockAll"), t("unlockAllSub"))}
-            <p class="small muted audio-status">
-              ${t("audioStatus", { h: human, s: tts })} ${euVoice ? t("deviceVoice") : t("noDeviceVoice")}
-            </p>
-          </div>
-          ${OFFLINE_AUDIO ? `
-          <div class="card audio-card">
-            <h3>${t("audioOffline")}</h3>
-            <p class="small muted">${t("audioOfflineSub")}</p>
-            <div data-audio-box="profile"></div>
-          </div>` : ""}
-          <div class="card">
-            <h3>${t("help")}</h3>
-            ${(() => {
-              // Cada fila abre su grupo de la comunidad de WhatsApp.
-              const g = (COURSE.contact && COURSE.contact.groups) || {};
-              const ok = (u) => /^https:\/\/chat\.whatsapp\.com\//.test(u || "");
-              const rows = [["audio", "🎙️", "recordAudio"], ["errors", "🐞", "reviewTexts"], ["ideas", "💡", "newTopics"], ["dev", "💻", "devHelp"]]
-                .filter(([k]) => ok(g[k]))
-                // Grabar audios: la página de grabación (en la web; en el fichero único, el grupo).
-                .map(([k, icon, key]) => `<a class="row-link" href="${k === "audio" && !SINGLE ? "record.html" : esc(g[k])}" ${k === "audio" && !SINGLE ? "" : `target="_blank" rel="noopener"`}>${icon} ${t(key)}</a>`).join("");
-              return rows ? `<p class="small muted">${t("helpGroups")}</p>${rows}` : "";
-            })()}
-            ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
-          </div>
-          ${cloudCard()}
-          <div class="card">
-            <h3>${t("progress")}</h3>
-            <p class="small muted">${t("progressText")}</p>
-            <div class="stack">
-              <button class="btn ghost" data-act="backup">${t("backup")}</button>
-              <button class="btn ghost" data-act="restore">${t("restore")}</button>
-            </div>
-          </div>
-          <div class="card">${feedbackBlock()}</div>
+          <div class="card menu-card">
+            ${row("ajustes", "⚙️", t("settings"), t("menuSettingsSub"))}
+            ${row("progreso", "☁️", t("progress"), cloudNote ? `${t("menuProgressSub")} · ${esc(cloudNote)}` : t("menuProgressSub"))}
+            ${row("colabora", "🤝", t("help"), t("menuHelpSub"))}
+          </div>`;
+    app.innerHTML = `
+      <div class="screen">
+        ${topbar()}
+        <main class="page profile-page${sub ? " profile-sub" : ""}">
+          ${main}
           <p class="small muted center">Danok · ${esc(COURSE.version || "")} · <a href="privacidad.html">${t("privacy")}</a></p>
-          <button class="btn danger-ghost" data-act="reset">${t("reset")}</button>
         </main>
         ${nav("perfil")}
       </div>`;
@@ -2818,7 +2940,7 @@
     else if (h === "extra") renderExtra();
     else if (h === "esaerak") renderEsaerak();
     else if (h.startsWith("gram/")) renderGram(h.slice(5));
-    else if (h === "perfil") renderProfile();
+    else if (h === "perfil" || h.startsWith("perfil/")) renderProfile();
     else renderHome();
     window.scrollTo(0, 0);
   }
@@ -2851,7 +2973,7 @@
     const gk = tg.closest("[data-gram-ok]");
     if (gk) { state.seen["gr:" + gk.dataset.gramOk] = dayStr(); save(); persist(); return go("extra"); }
     const goto = tg.closest("[data-go]");
-    if (goto) return go(goto.dataset.go);
+    if (goto) { if (goto.tagName === "A") e.preventDefault(); return go(goto.dataset.go); }
     const un = tg.closest("[data-unlock]");
     if (un) {
       state.unlockAll = true; save(); hideSheet(); toast(t("unlocked"));
@@ -2991,6 +3113,8 @@
       case "cloud-on": return cloudEnable(act);
       case "cloud-link": return cloudLinkSheet();
       case "cloud-google": return cloudGoogleSheet();
+      case "push-on": { const sel = document.querySelector("[data-push-time]"); return pushOn(sel ? fromHhmm(sel.value) : 19 * 60); }
+      case "push-off": return pushOff();
       case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
       case "cloud-code": return cloudCodeSheet(false);
       case "cloud-off": return cloudOffSheet();
@@ -3024,6 +3148,12 @@
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.matches && e.target.matches("[data-push-time]")) {
+      const m = fromHhmm(e.target.value);
+      if (!push || m === push.time) return;
+      push.time = m; pushStore();
+      return pushRefresh(true).then(() => { toast(t("pushIsOn", { time: hhmm(push.time) })); if (view.startsWith("perfil")) renderProfile(); });
+    }
     if (e.target.matches && e.target.matches("[data-setlang]")) return setLang(e.target.value);
     if (e.target.matches && e.target.matches("[data-setlevel]")) {
       state.level = ["soft", "normal", "hard"].includes(e.target.value) ? e.target.value : "normal";
@@ -3078,5 +3208,6 @@
   if (view === "sesion") view = "";
   route();
   setTimeout(() => { try { maybeCloudSheet(); } catch (e) { /* */ } }, 2500);
+  setTimeout(() => pushRefresh(), 4000);
   if (CLOUD_OK && cloud) cloudSync(true);
 })();

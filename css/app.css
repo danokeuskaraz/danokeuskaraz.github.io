@@ -750,3 +750,123 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .nav-dot { position: absolute; top: 4px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
 .x-title { font-size: 1.35rem; margin: 6px 4px 12px; }
 [dir="rtl"] .gram-body em, [dir="rtl"] .gram-body strong { unicode-bidi: isolate; direction: ltr; }
+
+/* ─────────────── Pantalla ancha (ordenador) ───────────────
+   En el móvil nada de esto se aplica: .nav-brand y .side-card no se ven y el resto queda igual. */
+.nav-brand, .side-card { display: none; }
+@media (min-width: 900px) {
+  :root { --side: 96px; }
+  body { font-size: 16.5px; }
+
+  /* Navegación: barra lateral fija en el borde (a la derecha en árabe) */
+  .screen:has(> .nav) { max-width: none; margin: 0; padding-inline-start: var(--side); }
+  .nav {
+    position: fixed; inset-block: 0; inset-inline-start: 0; width: var(--side); margin: 0; z-index: 8;
+    display: flex; flex-direction: column; gap: 6px; padding: 18px 10px;
+    background: var(--surface); border-top: 0; border-inline-end: 1px solid var(--line);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .nav-brand { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 0 0 18px; font-weight: 800; font-size: 1.2rem; }
+  .nav-brand .wordmark { display: none; }
+  .nav button { padding: 10px 4px; font-size: .74rem; gap: 4px; transition: background .12s, color .12s; }
+  .nav button svg { font-size: 1.55rem; }
+  .nav button:hover { background: var(--bg); color: var(--ink); }
+  .nav button.on { background: var(--primary-soft); color: var(--primary); }
+  .screen:has(> .nav) .topbar .brand { visibility: hidden; }
+  .topbar { padding: 14px 28px; }
+  .stat.who:hover, .icon-btn:hover { filter: brightness(1.05); }
+
+  /* Páginas: columna cómoda y centrada */
+  .page { width: 100%; max-width: 720px; margin: 0 auto; padding: 12px 28px 48px; gap: 16px; }
+
+  /* Portada: el camino en el centro y, al lado, las tarjetas fijas */
+  .path {
+    display: grid; grid-template-columns: minmax(0, 600px) minmax(280px, 340px); gap: 36px;
+    justify-content: center; align-items: start; width: 100%; padding: 8px 28px 56px;
+  }
+  .path-main { grid-column: 1; grid-row: 1; min-width: 0; }
+  .path-side {
+    grid-column: 2; grid-row: 1; position: sticky; top: 72px; display: grid; gap: 14px;
+    max-height: calc(100dvh - 88px); overflow-y: auto; padding-top: 18px; scrollbar-width: thin;
+  }
+  .path-side .news, .path-side .week-card { margin: 0; }
+  .path-side .news.install { display: none; } /* en el ordenador no se instala la app */
+  .side-card { display: grid; gap: 4px; }
+  .side-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+  .side-stats span { display: grid; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+  .side-stats b { font-size: 1.35rem; }
+  .side-stats small { color: var(--muted); font-size: .82rem; }
+  .side-card .btn.big { margin-top: 10px; }
+  .side-card .center { margin-top: 2px; }
+  .jump { display: none; }
+  .hello h1 { font-size: 1.9rem; }
+  .unit:first-child { margin-top: 18px; }
+  .node-wrap { transform: translateX(calc(var(--x) * 1.5)); }
+  .node { width: 76px; height: 76px; }
+
+  /* Lecciones: más aire y un ancho de lectura cómodo */
+  /* La barra de abajo (comprobar, acierto, fallo) ocupa todo el ancho; el contenido, 760 px */
+  .screen.session { max-width: none; }
+  .screen.result { max-width: 760px; }
+  .session .s-top, .session .s-body { width: 100%; max-width: 760px; margin-inline: auto; }
+  .s-top { padding: 22px 24px 8px; }
+  .s-body { padding: 40px 32px 32px; gap: 22px; }
+  .session .s-foot { padding: 20px max(32px, calc((100% - 760px) / 2 + 32px)) 24px; }
+  .session .s-foot .btn.big { max-width: 360px; justify-self: end; }
+  .options { gap: 12px; }
+  .opt:hover:not(.sel):not(.right):not(.wrong) { border-color: var(--line-strong); }
+  .tile:hover:not(.used):not(.done) { border-color: var(--line-strong); }
+
+  /* Primeras pantallas (idioma, cuenta, nombre, instalar): tarjeta centrada */
+  .lang-page { max-width: 520px; margin: 7vh auto 32px; padding: 32px 32px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+  .lang-page .lang-btn { background: var(--bg); }
+  .lang-page .lang-btn.on { background: var(--primary-soft); }
+  .lang-btn:hover { border-color: var(--line-strong); }
+
+  /* Hojas: diálogo centrado en lugar de subir desde abajo */
+  .sheet-wrap { align-items: center; padding: 24px; }
+  .sheet {
+    max-width: 580px; max-height: calc(100dvh - 48px); border-radius: 22px; padding: 30px 28px 26px;
+    transform: translateY(16px) scale(.98); opacity: 0; transition: transform .2s, opacity .2s;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+  }
+  .sheet-wrap.open .sheet { transform: none; opacity: 1; }
+
+  #toast { bottom: 32px; left: calc(50% + var(--side) / 2); }
+  [dir=rtl] #toast { left: calc(50% - var(--side) / 2); }
+  body:not(:has(.nav)) #toast { left: 50%; }
+}
+@media (min-width: 900px) and (hover: hover) {
+  .node:not(.locked):hover { transform: scale(1.06); }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn.ghost:hover { border-color: var(--line-strong); color: var(--ink); }
+}
+/* Más ancho: barra lateral con nombres y perfil en dos columnas */
+@media (min-width: 1200px) {
+  :root { --side: 232px; }
+  .nav { padding: 22px 14px; }
+  .nav-brand { justify-content: flex-start; padding: 2px 10px 22px; }
+  .nav-brand .wordmark { display: inline; }
+  .nav button { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 12px 14px; font-size: 1rem; font-weight: 700; text-align: start; }
+  .nav-badge { top: 50%; left: auto; inset-inline-end: 12px; transform: translateY(-50%); }
+  .nav-dot { top: 50%; left: auto; inset-inline-end: 16px; transform: translateY(-50%); }
+  .path { grid-template-columns: minmax(0, 640px) 360px; gap: 48px; }
+  /* Perfil principal en dos columnas; sus subpáginas (Ajustes, Progreso, Colabora) en una */
+  .page.profile-page:not(.profile-sub) { display: block; max-width: 1040px; columns: 2; column-gap: 18px; }
+  .page.profile-page:not(.profile-sub) > * { break-inside: avoid; margin: 0 0 18px; }
+  .page.profile-page:not(.profile-sub) > p, .page.profile-page:not(.profile-sub) > .danger-ghost { column-span: all; }
+  .page.profile-page:not(.profile-sub) > .danger-ghost { margin: 8px auto 24px; }
+}
+@media (min-width: 1600px) {
+  .path { grid-template-columns: minmax(0, 700px) 380px; gap: 64px; }
+}
+.push-time { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; font-weight: 700; }
+.push-time select, .push-time input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.menu-card { padding-top: 4px; padding-bottom: 4px; }
+.menu-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+.menu-row:last-child { border-bottom: 0; }
+.menu-ic { font-size: 1.4rem; width: 32px; text-align: center; flex: none; }
+.menu-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.menu-tx small { color: var(--muted); font-size: .85rem; }
+.menu-go { color: var(--muted); font-size: 1.5rem; flex: none; }
+.profile-sub .page-title { margin: 4px 0 12px; font-size: 1.35rem; }

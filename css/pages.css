@@ -33,3 +33,12 @@ h2 { font-size: 21px; margin: 28px 0 10px; }
 .gloss i { color: var(--muted); }
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; font-size: 15px; }
 footer { text-align: center; font-size: 14px; color: var(--muted); padding: 20px; }
+/* Pantalla ancha: las portadas muestran los temas en dos columnas; los textos siguen a 760 px para leer bien. */
+@media (min-width: 900px) {
+  .top { padding: 14px 32px; }
+  main:has(.topics) { max-width: 1040px; padding-inline: 32px; }
+  main:has(.topics) > :is(h1, .lead, .crumb) { max-width: 760px; }
+  .topics { grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .topics a:hover { border-color: var(--accent); }
+  .btn:hover { filter: brightness(1.07); }
+}
