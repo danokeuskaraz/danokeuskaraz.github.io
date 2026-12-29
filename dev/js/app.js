@@ -2043,6 +2043,7 @@
       A quien ya pasó las primeras pantallas y no tiene copia; si lo cierra, queda en Perfil. */
   const CLOUD_ASKED = `${STORE}:cloud-asked`;
   function cloudAskedNow() { try { localStorage.setItem(CLOUD_ASKED, "1"); } catch (e) { /* */ } }
+  function cloudWasAsked() { try { return !!localStorage.getItem(CLOUD_ASKED); } catch (e) { return true; } }
   function maybeCloudSheet() {
     if (!CLOUD_OK || cloud || S || view !== "" || !state.lang || !state.nameAsked || document.querySelector(".sheet-wrap")) return;
     try { if (localStorage.getItem(CLOUD_ASKED)) return; localStorage.setItem(CLOUD_ASKED, "1"); } catch (e) { return; }
@@ -2153,6 +2154,26 @@
       </div>`;
   }
 
+  /* Primera vez (tras el idioma), si hay copia en la nube: entrar con Google es lo principal
+     (recupera el progreso de otro dispositivo o crea la copia); también se puede seguir sin cuenta. */
+  function renderAccountPicker() {
+    cloudAskedNow();
+    app.innerHTML = `
+      <div class="screen">
+        <main class="page lang-page">
+          <div class="hello-row">
+            <div class="hello-mascot">${ART.betizu("happy", 96)}</div>
+            <div class="bubble-say"><b>Ongi etorri!</b><span dir="auto">${t("cloudAlready")}</span></div>
+          </div>
+          <div class="stack start-account">
+            <button class="btn primary big google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
+            <button class="btn ghost" data-act="no-account">${t("cloudNoAccount")}</button>
+          </div>
+          <button class="link-btn small" data-act="cloud-link">${t("cloudHave")}</button>
+        </main>
+      </div>`;
+  }
+
   /* Primera vez (tras el idioma): preguntar el nombre para hablarle a cada cual. */
   function renderNamePicker() {
     app.innerHTML = `
@@ -2167,14 +2188,6 @@
             <button class="btn primary big" type="submit">${esc(UI.keepGoing || "Aurrera!")}</button>
             <button class="btn ghost" type="button" data-act="name-skip">${t("nameSkip")}</button>
           </form>
-          ${CLOUD_OK && !cloud ? (cloudAskedNow(), "") + `
-          <div class="start-cloud">
-            <p class="small muted center">${t("cloudAlready")}</p>
-            <div class="stack">
-              <button class="btn ghost google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
-              <button class="btn ghost" data-act="cloud-link">${t("cloudHave")}</button>
-            </div>
-          </div>` : ""}
         </main>
       </div>`;
     setTimeout(() => app.querySelector(".name-input")?.focus(), 50);
@@ -2340,6 +2353,7 @@
 
   function renderHome() {
     if (!state.lang) return isPhone && canOfferInstall() && !browserChosen() ? renderInstallFirst() : renderLangPicker();
+    if (!state.nameAsked && CLOUD_OK && !cloud && !cloudWasAsked()) return renderAccountPicker();
     if (!state.nameAsked) return renderNamePicker();
     const reto = pendingReto();
     if (reto) return renderChallenge(reto);
@@ -2953,6 +2967,7 @@
       }
       case "profiles": return profilesSheet();
       case "new-profile": return newProfile();
+      case "no-account": return route();
       case "name-skip": state.nameAsked = true; save(); return go("");
       case "news-ok": newLessons = 0; return act.closest(".news").remove();
       case "backup": return backupSheet();
