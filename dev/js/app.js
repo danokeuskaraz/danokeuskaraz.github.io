@@ -1994,7 +1994,7 @@
   async function cloudLink(text, btn, msg) {
     const code = cleanCloudCode(text);
     if (!code) return toast(t("cloudBadCode"));
-    const prev = cloud, prevKeys = cloudKeys;
+    const prev = cloud, prevKeys = cloudKeys, fromStart = !state.nameAsked;
     cloud = { code, rev: 0 }; cloudKeys = null;
     busy(btn, true);
     let remote;
@@ -2007,7 +2007,8 @@
     cloudStore(); persist();
     await cloudSync(false);
     toast(msg || t("cloudLinked", { n: lessons.filter(isDone).length }));
-    go("perfil");
+    if (fromStart) { state.nameAsked = true; save(); }
+    go(fromStart ? "" : "perfil");
     return true;
   }
 
@@ -2039,10 +2040,11 @@
     google.accounts.id.renderButton(box, { type: "standard", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "pill", locale: LANG, width: Math.min(320, box.clientWidth || 300) });
   }
   /** Al abrir la app (una vez por perfil): avisa de que se puede guardar el progreso con Google.
-      Solo a quien ya ha hecho alguna lección y no tiene copia; si lo cierra, queda en Perfil. */
+      A quien ya pasó las primeras pantallas y no tiene copia; si lo cierra, queda en Perfil. */
   const CLOUD_ASKED = `${STORE}:cloud-asked`;
+  function cloudAskedNow() { try { localStorage.setItem(CLOUD_ASKED, "1"); } catch (e) { /* */ } }
   function maybeCloudSheet() {
-    if (!CLOUD_OK || cloud || S || view !== "" || !state.lang || !lessons.some(isDone) || document.querySelector(".sheet-wrap")) return;
+    if (!CLOUD_OK || cloud || S || view !== "" || !state.lang || !state.nameAsked || document.querySelector(".sheet-wrap")) return;
     try { if (localStorage.getItem(CLOUD_ASKED)) return; localStorage.setItem(CLOUD_ASKED, "1"); } catch (e) { return; }
     showSheet(`
       <div class="install-sheet">
@@ -2079,10 +2081,10 @@
       if (cloud && cloud.code === code) {
         cloud.g = 1; cloudStore(); persist(); hideSheet();
         toast(t("cloudGoogleDone"));
-        return renderProfile();
+        return state.nameAsked ? renderProfile() : route(); // en la primera pantalla, sigue preguntando el nombre
       }
       const okLink = await cloudLink(code, null, t("cloudGoogleDone"));
-      if (okLink && cloud) { cloud.g = 1; cloudStore(); renderProfile(); }
+      if (okLink && cloud) { cloud.g = 1; cloudStore(); if (view === "perfil") renderProfile(); }
     } catch (e) {
       if (cloud && !cloud.rev && !cloud.at) { cloud = null; cloudKeys = null; cloudStore(); }
       hideSheet(); toast(t("cloudGoogleFail"));
@@ -2165,6 +2167,14 @@
             <button class="btn primary big" type="submit">${esc(UI.keepGoing || "Aurrera!")}</button>
             <button class="btn ghost" type="button" data-act="name-skip">${t("nameSkip")}</button>
           </form>
+          ${CLOUD_OK && !cloud ? (cloudAskedNow(), "") + `
+          <div class="start-cloud">
+            <p class="small muted center">${t("cloudAlready")}</p>
+            <div class="stack">
+              <button class="btn ghost google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
+              <button class="btn ghost" data-act="cloud-link">${t("cloudHave")}</button>
+            </div>
+          </div>` : ""}
         </main>
       </div>`;
     setTimeout(() => app.querySelector(".name-input")?.focus(), 50);
@@ -2195,7 +2205,7 @@
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault(); installEvent = e;
-    if (view === "" && !state.lang && !browserChosen()) return renderHome();
+    if (view === "" && !state.lang && !browserChosen() && isPhone) return renderHome();
     if (view === "" && !app.querySelector(".install")) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
   });
   window.addEventListener("appinstalled", () => { installEvent = null; app.querySelector(".install")?.remove(); count("instalada", true); if (!app.querySelector(".installed-done")) afterInstalled(); });
@@ -2253,6 +2263,9 @@
     try { if (localStorage.getItem("danok-dev:opened-day") !== day) { localStorage.setItem("danok-dev:opened-day", day); count("abierta-instalada", true); } } catch (e) { /* */ }
   }
   const canOfferInstall = () => !SINGLE && !isStandalone() && !!(installEvent || isIos || inApp);
+  // La pantalla de «instala la app» antes de empezar, solo en móvil o tablet: en el ordenador
+  // se usa en el navegador (el botón de instalar sigue en la portada).
+  const isPhone = isIos || !!inApp || /Android|Mobi/i.test(UA);
   const installHow = (tr = t) => installEvent ? tr("installText")
     : inApp ? tr("installInApp", { app: inApp, browser: isIos ? "Safari" : "Chrome" })
     : tr({ chrome: "installIosChrome", firefox: "installIosFirefox", edge: "installIosEdge" }[iosBrowser] || "installIos", { share: ICON.share });
@@ -2326,7 +2339,7 @@
   }
 
   function renderHome() {
-    if (!state.lang) return canOfferInstall() && !browserChosen() ? renderInstallFirst() : renderLangPicker();
+    if (!state.lang) return isPhone && canOfferInstall() && !browserChosen() ? renderInstallFirst() : renderLangPicker();
     if (!state.nameAsked) return renderNamePicker();
     const reto = pendingReto();
     if (reto) return renderChallenge(reto);
