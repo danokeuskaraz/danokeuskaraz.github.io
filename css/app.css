@@ -689,6 +689,11 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .cloud-card .tag { font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 99px; background: var(--line); color: var(--muted); }
 .cloud-card .btn.danger-ghost { margin: 0 auto; }
 .code.cloud-code { display: block; font-size: 1.1rem; text-align: center; letter-spacing: .06em; word-break: normal; resize: none; text-transform: uppercase; }
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.google-btn .g-ic { background: #fff; border-radius: 50%; padding: 2px; box-sizing: content-box; flex: none; }
+.sheet h2 .g-ic { vertical-align: -3px; }
+.start-account { margin-top: 22px; }
+.gbtn { display: flex; justify-content: center; min-height: 48px; margin: 14px 0 4px; }
 .btn.busy { opacity: .6; pointer-events: none; }
 
 /* Material extra · Gabonak: tarjetas de Navidad */
