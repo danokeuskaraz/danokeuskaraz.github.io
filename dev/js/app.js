@@ -2038,6 +2038,23 @@
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r) => cloudGoogle(r && r.credential), auto_select: false, cancel_on_tap_outside: true, itp_support: true, use_fedcm_for_button: true });
     google.accounts.id.renderButton(box, { type: "standard", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "pill", locale: LANG, width: Math.min(320, box.clientWidth || 300) });
   }
+  /** Al abrir la app (una vez por perfil): avisa de que se puede guardar el progreso con Google.
+      Solo a quien ya ha hecho alguna lección y no tiene copia; si lo cierra, queda en Perfil. */
+  const CLOUD_ASKED = `${STORE}:cloud-asked`;
+  function maybeCloudSheet() {
+    if (!CLOUD_OK || cloud || S || view !== "" || !state.lang || !lessons.some(isDone) || document.querySelector(".sheet-wrap")) return;
+    try { if (localStorage.getItem(CLOUD_ASKED)) return; localStorage.setItem(CLOUD_ASKED, "1"); } catch (e) { return; }
+    showSheet(`
+      <div class="install-sheet">
+        <div class="big-mascot">${ART.betizu("happy", 76)}</div>
+        <h2>${t("cloudAskTitle")}</h2>
+        <p class="lead">${t("cloudAskText")}</p>
+        <div class="stack">
+          <button class="btn primary big google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
+          <button class="btn ghost" data-act="close-sheet">${t("cloudAskLater")}</button>
+        </div>
+      </div>`);
+  }
   async function googlePost(credential, code) {
     const r = await fetch(CLOUD_URL + "/v1/google", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(code ? { credential, code } : { credential }), cache: "no-store", credentials: "omit" });
     if (r.status === 404) return null;
@@ -3032,5 +3049,6 @@
   view = hashView();
   if (view === "sesion") view = "";
   route();
+  setTimeout(() => { try { maybeCloudSheet(); } catch (e) { /* */ } }, 2500);
   if (CLOUD_OK && cloud) cloudSync(true);
 })();
