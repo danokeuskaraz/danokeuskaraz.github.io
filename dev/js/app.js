@@ -2019,6 +2019,17 @@
       await pushPost(sub);
     } catch (e) { /* sin red: ya se mandará */ }
   }
+  /** TEMPORAL (solo para probar en /dev/): pide al servidor que mande el aviso ya. */
+  async function pushTest() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) return toast("No hay suscripción: quita y vuelve a activar el recordatorio.");
+      await pushText();
+      const r = await fetch(CLOUD_URL + "/v1/push/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }), cache: "no-store", credentials: "omit" });
+      toast(r.ok ? "Aviso enviado: debería llegar en unos segundos." : `No se pudo enviar (${r.status} / ${r.headers.get("X-Push-Status") || "-"}).`);
+    } catch (e) { toast("No se pudo enviar: " + e.message); }
+  }
   function pushCard() {
     if (!PUSH_OK) return "";
     const times = [];
@@ -2033,7 +2044,8 @@
         <label class="push-time"><span>${t("pushAt")}</span>
           <select data-push-time>${times.map((m) => `<option value="${m}"${m === cur ? " selected" : ""}>${hhmm(m)}</option>`).join("")}</select></label>
         <div class="stack">${push
-          ? `<button class="btn danger-ghost" data-act="push-off">${t("pushOff")}</button>`
+          ? `<button class="btn ghost" data-act="push-test">🧪 Probar aviso</button>
+             <button class="btn danger-ghost" data-act="push-off">${t("pushOff")}</button>`
           : `<button class="btn primary" data-act="push-on"${blocked || needInstall ? " disabled" : ""}>🔔 ${t("pushOn")}</button>`}</div>
       </div>`;
   }
@@ -3099,6 +3111,7 @@
       case "cloud-google": return cloudGoogleSheet();
       case "push-on": { const sel = document.querySelector("[data-push-time]"); return pushOn(sel ? +sel.value : 19 * 60); }
       case "push-off": return pushOff();
+      case "push-test": return pushTest();
       case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
       case "cloud-code": return cloudCodeSheet(false);
       case "cloud-off": return cloudOffSheet();
