@@ -1965,6 +1965,7 @@
   let push = (() => { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || "null"); } catch (e) { return null; } })();
   const pushStore = () => { try { push ? localStorage.setItem(PUSH_KEY, JSON.stringify(push)) : localStorage.removeItem(PUSH_KEY); } catch (e) { /* */ } };
   const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } };
+  const fromHhmm = (v) => { const m = /^(\d{1,2}):(\d{2})/.exec(v || ""); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : 19 * 60; };
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const fromB64u = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
   async function pushText() {
@@ -2032,8 +2033,6 @@
   }
   function pushCard() {
     if (!PUSH_OK) return "";
-    const times = [];
-    for (let m = 7 * 60; m <= 22 * 60 + 30; m += 30) times.push(m);
     const cur = push ? push.time : 19 * 60;
     const blocked = Notification.permission === "denied";
     const needInstall = isIos && !isStandalone();
@@ -2042,7 +2041,7 @@
         <h3>🔔 ${t("pushTitle")} <span class="tag">beta</span></h3>
         <p class="small muted">${push ? t("pushIsOn", { time: hhmm(push.time) }) : blocked ? t("pushDenied") : needInstall ? t("pushInstall") : t("pushText")}</p>
         <label class="push-time"><span>${t("pushAt")}</span>
-          <select data-push-time>${times.map((m) => `<option value="${m}"${m === cur ? " selected" : ""}>${hhmm(m)}</option>`).join("")}</select></label>
+          <input type="time" step="60" required data-push-time value="${hhmm(cur)}"></label>
         <div class="stack">${push
           ? `<button class="btn ghost" data-act="push-test">🧪 Probar aviso</button>
              <button class="btn danger-ghost" data-act="push-off">${t("pushOff")}</button>`
@@ -3109,7 +3108,7 @@
       case "cloud-on": return cloudEnable(act);
       case "cloud-link": return cloudLinkSheet();
       case "cloud-google": return cloudGoogleSheet();
-      case "push-on": { const sel = document.querySelector("[data-push-time]"); return pushOn(sel ? +sel.value : 19 * 60); }
+      case "push-on": { const sel = document.querySelector("[data-push-time]"); return pushOn(sel ? fromHhmm(sel.value) : 19 * 60); }
       case "push-off": return pushOff();
       case "push-test": return pushTest();
       case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
@@ -3146,8 +3145,9 @@
 
   document.addEventListener("change", (e) => {
     if (e.target.matches && e.target.matches("[data-push-time]")) {
-      if (!push) return;
-      push.time = +e.target.value; pushStore();
+      const m = fromHhmm(e.target.value);
+      if (!push || m === push.time) return;
+      push.time = m; pushStore();
       return pushRefresh(true).then(() => { toast(t("pushIsOn", { time: hhmm(push.time) })); if (view === "perfil") renderProfile(); });
     }
     if (e.target.matches && e.target.matches("[data-setlang]")) return setLang(e.target.value);
