@@ -104,6 +104,7 @@
     { const w = obj(r.week); if (day(w.w)) s.week = { w: w.w, l: num(w.l), r: num(w.r), done: w.done === true }; }
     for (const k of ["unlockAll", "sound", "autoplay"]) if (typeof r[k] === "boolean") s[k] = r[k];
     if (["soft", "normal", "hard"].includes(r.level)) s.level = r.level;
+    if (typeof r.openTo === "string" && key(r.openTo)) s.openTo = r.openTo;
     for (const [k, v] of Object.entries(obj(r.part))) if (key(k) && v === 1) s.part[k] = 1;
     if (typeof r.lang === "string" && /^[a-z]{2}$/.test(r.lang)) s.lang = r.lang;
     if (typeof r.name === "string") s.name = cleanName(r.name);
@@ -159,7 +160,9 @@
         <div class="stack"><a class="btn primary" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp · Laguntzaileak</a></div>` : ""}
       </div>`;
   }
-  const isUnlocked = (l) => state.unlockAll || l.index === 0 || isDone(l) || isDone(lessons[l.index - 1]);
+  // openTo: «abrir hasta esta lección» (id de la lección): esa y las anteriores quedan abiertas.
+  const lessonIdx = (id) => { const l = id && lessons.find((x) => x.id === id); return l ? l.index : -1; };
+  const isUnlocked = (l) => state.unlockAll || l.index === 0 || isDone(l) || isDone(lessons[l.index - 1]) || l.index <= lessonIdx(state.openTo);
   // «Donde voy»: la siguiente a la lección más avanzada que se ha hecho (repetir una antigua o
   // intercalar lecciones nuevas no hace retroceder). Al final del curso, el primer hueco que quede.
   const nextLesson = () => {
@@ -1870,6 +1873,7 @@
     if (b.week && (!a.week || b.week.w > a.week.w)) s.week = b.week;
     else if (b.week && a.week && b.week.w === a.week.w) s.week = { w: a.week.w, l: Math.max(a.week.l, b.week.l), r: Math.max(a.week.r, b.week.r), done: a.week.done || b.week.done };
     s.seenLessons = Math.max(a.seenLessons, b.seenLessons);
+    if (b.openTo && lessonIdx(b.openTo) > lessonIdx(a.openTo)) s.openTo = b.openTo;
     if (!s.name && b.name) s.name = b.name;
     return s;
   }
@@ -2600,7 +2604,8 @@
         <p class="muted">${t("lockedLesson")}</p>
         <p class="muted">${t("lockedAsk")}</p>
         <div class="stack">
-          <button class="btn primary big" data-unlock="${l.id}">${t("unlockAll")}</button>
+          <button class="btn primary big" data-open-to="${l.id}">🔓 ${t("openTo")}</button>
+          <button class="btn ghost" data-unlock="${l.id}">${t("unlockAll")}</button>
           <button class="btn ghost" data-act="close-sheet">${t("notNow")}</button>
         </div>
       </div>`);
@@ -3009,6 +3014,15 @@
     if (gk) { state.seen["gr:" + gk.dataset.gramOk] = dayStr(); save(); persist(); return go("extra"); }
     const goto = tg.closest("[data-go]");
     if (goto) { if (goto.tagName === "A") e.preventDefault(); return go(goto.dataset.go); }
+    const ot = tg.closest("[data-open-to]");
+    if (ot) {
+      const l = lessons.find((x) => x.id === ot.dataset.openTo);
+      if (!l) return;
+      if (l.index > lessonIdx(state.openTo)) state.openTo = l.id;
+      save(); persist(); hideSheet(); toast(t("openedTo"));
+      if (view === "") { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
+      return lessonSheet(l);
+    }
     const un = tg.closest("[data-unlock]");
     if (un) {
       state.unlockAll = true; save(); hideSheet(); toast(t("unlocked"));
