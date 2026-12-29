@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacidad · Danok</title>
+<meta name="description" content="Qué datos usa Danok, la app cooperativa para aprender euskera, y qué no guarda nunca.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #FAF6EF; color: #2B2420; margin: 0; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { font-size: 1.7rem; margin: .2em 0 .1em; }
+  h2 { font-size: 1.15rem; margin: 1.6em 0 .4em; }
+  .muted { color: #756A61; font-size: .92rem; }
+  .card { background: #fff; border: 1px solid #ECE3D7; border-radius: 16px; padding: 4px 18px; margin: 14px 0; }
+  a { color: #2F7D4F; }
+  li { margin: .3em 0; }
+  hr { border: 0; border-top: 1px solid #ECE3D7; margin: 2.4em 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1F1A17; color: #EFE7DD; } .card { background: #2A2320; border-color: #3A312C; } .muted { color: #B5A99E; } a { color: #7CC59A; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Danok</a></p>
+  <h1>Privacidad</h1>
+  <p class="muted">Danok · Euskara danontzat. Actualizado el 29 de diciembre de 2026.</p>
+
+  <p>Danok es una app cooperativa y sin ánimo de lucro para aprender euskera. No tiene anuncios, no vende datos y no te pide que te registres para usarla.</p>
+
+  <h2>Lo que se queda en tu dispositivo</h2>
+  <div class="card">
+    <p>Tu progreso (lecciones hechas, racha, XP, repasos), tu nombre si lo escribes y tus ajustes se guardan solo en tu navegador o en la app instalada. No salen de ahí salvo que actives la copia en la nube.</p>
+    <p>Si descargas los audios para usar la app sin conexión, también se guardan solo en tu dispositivo.</p>
+  </div>
+
+  <h2>Copia en la nube (opcional)</h2>
+  <div class="card">
+    <p>Sirve para tener el mismo progreso en varios dispositivos. Hay dos formas:</p>
+    <ul>
+      <li><b>Con un código.</b> La app crea un código de 20 caracteres y cifra tu progreso en tu dispositivo antes de enviarlo. En el servidor solo hay datos cifrados que nadie, ni siquiera nosotros, puede leer sin tu código. No hay cuenta, ni correo, ni nombre. Si pierdes el código, no se puede recuperar.</li>
+      <li><b>Con Google.</b> Google nos confirma que eres tú y nos da un identificador de tu cuenta. De ese identificador solo guardamos una huella (un resumen irreversible), junto a tu código de copia cifrado. <b>No guardamos tu correo, tu nombre ni tu foto.</b> En este caso el servidor puede abrir tu copia para devolvértela cuando entras desde otro dispositivo; si prefieres que no pueda, usa solo el código.</li>
+    </ul>
+    <p>Puedes borrar la copia cuando quieras desde Perfil → Copia en la nube → Desactivar → Borrar también de la nube. Se borran tu copia y, si la había, la huella de tu cuenta de Google.</p>
+    <p>La copia se guarda en Cloudflare (servidores en Europa occidental). No guardamos direcciones IP.</p>
+  </div>
+
+  <h2>Estadísticas anónimas</h2>
+  <div class="card">
+    <p>Para saber si la app se usa y qué mejorar, la web pública cuenta visitas y algunos usos (por ejemplo, que se ha terminado una lección o se ha instalado la app) con <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>. Sin cookies, sin identificadores y siempre sumado: no sabemos quién es quién.</p>
+  </div>
+
+  <h2>Servicios de terceros</h2>
+  <div class="card">
+    <ul>
+      <li><b>GitHub Pages</b> sirve la web.</li>
+      <li><b>Cloudflare</b> guarda la copia en la nube, solo si la activas.</li>
+      <li><b>Google</b>, solo si pulsas «Continuar con Google»: su botón se descarga en ese momento y el inicio de sesión se rige por la <a href="https://policies.google.com/privacy" rel="noopener">política de privacidad de Google</a>. Solo le pedimos saber quién eres; no accedemos a tu correo, tus contactos ni nada más de tu cuenta.</li>
+      <li><b>GoatCounter</b>, para las estadísticas anónimas.</li>
+    </ul>
+  </div>
+
+  <h2>Tus derechos</h2>
+  <div class="card">
+    <p>Puedes borrar todo lo que hay en tu dispositivo borrando los datos de la web o desinstalando la app, y tu copia en la nube como se explica arriba. Para cualquier pregunta: <a href="mailto:danok.euskaraz@gmail.com">danok.euskaraz@gmail.com</a>.</p>
+  </div>
+
+  <hr>
+
+  <h1 lang="en">Privacy (English summary)</h1>
+  <div lang="en">
+    <p>Danok is a non-profit, cooperative app to learn Basque. No ads, no selling of data, no sign-up required.</p>
+    <ul>
+      <li><b>On your device:</b> your progress, name (if you type one) and settings stay in your browser unless you turn on cloud backup.</li>
+      <li><b>Cloud backup with a code:</b> your progress is encrypted on your device before it is sent; the server only holds data nobody can read without your code. No account, email or name.</li>
+      <li><b>Cloud backup with Google:</b> Google confirms who you are. We only keep an irreversible fingerprint of your Google account ID together with your backup code, encrypted. <b>We do not store your email, name or picture.</b> We only request basic sign-in, nothing else from your account. In this mode the server can open your backup to hand it back to you on another device.</li>
+      <li><b>Deleting:</b> Profile → Cloud backup → Turn off → Delete from the cloud removes your backup and the Google fingerprint.</li>
+      <li><b>Anonymous statistics</b> with GoatCounter: no cookies, no identifiers, aggregated only.</li>
+      <li><b>Providers:</b> GitHub Pages (website), Cloudflare (cloud backup, Western Europe), Google (sign-in, only if you choose it), GoatCounter (statistics).</li>
+      <li><b>Contact:</b> <a href="mailto:danok.euskaraz@gmail.com">danok.euskaraz@gmail.com</a></li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

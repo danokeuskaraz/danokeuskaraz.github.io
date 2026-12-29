@@ -1783,6 +1783,8 @@
      la fuente de verdad: sin red, todo funciona igual; al volver, se mezcla y se sube. */
 
   const CLOUD_DEFAULT = "https://danok-cloud.danok.workers.dev"; // server/ (cuenta de Cloudflare de Danok)
+  // «Continuar con Google»: cliente web del proyecto «Danok» en Google Cloud (es público).
+  const GOOGLE_CLIENT_ID = "905663861990-4d1b1390orgkgg84871371cbcdfsiv6h.apps.googleusercontent.com";
   const CLOUD_URL = (() => {
     let u = CLOUD_DEFAULT;
     try { if (BETA) u = localStorage.getItem("danok-dev:cloud-url") || u; } catch (e) { /* */ }
@@ -1932,7 +1934,7 @@
   };
   function cloudCard() {
     if (!CLOUD_OK) return "";
-    const status = !cloud ? "" : cloud.err && cloud.err > (cloud.at || 0) ? t("cloudErr") : cloud.at ? t("cloudStatus", { when: ago(cloud.at) }) : t("cloudPending");
+    const status = (!cloud ? "" : cloud.err && cloud.err > (cloud.at || 0) ? t("cloudErr") : cloud.at ? t("cloudStatus", { when: ago(cloud.at) }) : t("cloudPending")) + (cloud && cloud.g ? " · " + t("cloudGoogleOn") : "");
     return `
       <div class="card cloud-card">
         <h3>☁️ ${t("cloud")} <span class="tag">beta</span></h3>
@@ -1940,12 +1942,14 @@
           <p class="small muted" data-cloud-status>${esc(status)}</p>
           <div class="stack">
             <button class="btn ghost" data-act="cloud-sync">${t("cloudSyncNow")}</button>
+            ${cloud.g ? "" : `<button class="btn ghost google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogleLink")}</button>`}
             <button class="btn ghost" data-act="cloud-code">${t("cloudShow")}</button>
             <button class="btn danger-ghost" data-act="cloud-off">${t("cloudOff")}</button>
           </div>` : `
           <p class="small muted">${t("cloudText")}</p>
           <div class="stack">
-            <button class="btn primary" data-act="cloud-on">${t("cloudOn")}</button>
+            <button class="btn primary google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
+            <button class="btn ghost" data-act="cloud-on">${t("cloudOn")}</button>
             <button class="btn ghost" data-act="cloud-link">${t("cloudHave")}</button>
           </div>`}
       </div>`;
@@ -1987,7 +1991,7 @@
     renderProfile();
     cloudCodeSheet(true);
   }
-  async function cloudLink(text, btn) {
+  async function cloudLink(text, btn, msg) {
     const code = cleanCloudCode(text);
     if (!code) return toast(t("cloudBadCode"));
     const prev = cloud, prevKeys = cloudKeys;
@@ -2002,8 +2006,70 @@
     applyProgress(mergeProgress(state, remote.s));
     cloudStore(); persist();
     await cloudSync(false);
-    toast(t("cloudLinked", { n: lessons.filter(isDone).length }));
+    toast(msg || t("cloudLinked", { n: lessons.filter(isDone).length }));
     go("perfil");
+    return true;
+  }
+
+  /* «Continuar con Google»: Google dice quién eres y el servidor guarda tu código de copia
+     junto a una huella de tu cuenta (ni correo ni nombre). En otro dispositivo, al entrar con la
+     misma cuenta, el servidor devuelve el código y se une la copia como con «Tengo un código».
+     El script de Google solo se descarga al pulsar el botón. */
+  const ICON_G = `<svg class="g-ic" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+  let gisLoad = null;
+  const loadGis = () => gisLoad || (gisLoad = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+    sc.onload = () => (window.google && google.accounts && google.accounts.id ? res() : rej(new Error("gis")));
+    sc.onerror = () => { gisLoad = null; rej(new Error("gis")); };
+    document.head.appendChild(sc);
+  }));
+  async function cloudGoogleSheet() {
+    showSheet(`
+      <h2>${ICON_G} ${t(cloud ? "cloudGoogleLink" : "cloudGoogle")}</h2>
+      <p class="muted small">${t("cloudGoogleText")}</p>
+      <div id="gbtn" class="gbtn"><span class="muted small">…</span></div>
+      <p class="small muted center"><a href="privacidad.html" target="_blank" rel="noopener">${t("privacy")}</a></p>`);
+    try { await loadGis(); } catch (e) { hideSheet(); return toast(t("cloudFail")); }
+    const box = document.getElementById("gbtn");
+    if (!box || box.dataset.ready) return; // un solo botón aunque se pulse dos veces
+    box.dataset.ready = "1";
+    box.innerHTML = "";
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r) => cloudGoogle(r && r.credential), auto_select: false, cancel_on_tap_outside: true, itp_support: true, use_fedcm_for_button: true });
+    google.accounts.id.renderButton(box, { type: "standard", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "pill", locale: LANG, width: Math.min(320, box.clientWidth || 300) });
+  }
+  async function googlePost(credential, code) {
+    const r = await fetch(CLOUD_URL + "/v1/google", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(code ? { credential, code } : { credential }), cache: "no-store", credentials: "omit" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("http " + r.status);
+    const j = await r.json();
+    return cleanCloudCode(j && j.code);
+  }
+  async function cloudGoogle(credential) {
+    if (!credential) return;
+    const box = document.getElementById("gbtn");
+    if (box) box.innerHTML = `<span class="muted small">…</span>`;
+    try {
+      // Ya hay copia en este dispositivo: se enlaza su código (o, si la cuenta ya tenía otra, se une a esa).
+      let code = await googlePost(credential, cloud && cloud.code);
+      if (!code) {
+        // Cuenta nueva y sin copia aquí: se crea una, se sube y se enlaza.
+        cloud = { code: newCloudCode(), rev: 0 }; cloudKeys = null;
+        if (!(await cloudSync(false))) throw new Error("sync");
+        code = await googlePost(credential, cloud.code);
+        if (!code) throw new Error("link");
+      }
+      if (cloud && cloud.code === code) {
+        cloud.g = 1; cloudStore(); persist(); hideSheet();
+        toast(t("cloudGoogleDone"));
+        return renderProfile();
+      }
+      const okLink = await cloudLink(code, null, t("cloudGoogleDone"));
+      if (okLink && cloud) { cloud.g = 1; cloudStore(); renderProfile(); }
+    } catch (e) {
+      if (cloud && !cloud.rev && !cloud.at) { cloud = null; cloudKeys = null; cloudStore(); }
+      hideSheet(); toast(t("cloudGoogleFail"));
+    }
   }
   async function cloudDisable(remove, btn) {
     if (remove) {
@@ -2563,7 +2629,7 @@
             </div>
           </div>
           <div class="card">${feedbackBlock()}</div>
-          <p class="small muted center">Danok · ${esc(COURSE.version || "")}</p>
+          <p class="small muted center">Danok · ${esc(COURSE.version || "")} · <a href="privacidad.html">${t("privacy")}</a></p>
           <button class="btn danger-ghost" data-act="reset">${t("reset")}</button>
         </main>
         ${nav("perfil")}
@@ -2879,6 +2945,7 @@
       case "restore-yes": return restoreFrom(document.getElementById("code").value);
       case "cloud-on": return cloudEnable(act);
       case "cloud-link": return cloudLinkSheet();
+      case "cloud-google": return cloudGoogleSheet();
       case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
       case "cloud-code": return cloudCodeSheet(false);
       case "cloud-off": return cloudOffSheet();
