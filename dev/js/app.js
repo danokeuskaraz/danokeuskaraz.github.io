@@ -1790,7 +1790,7 @@
     try { if (BETA) u = localStorage.getItem("danok-dev:cloud-url") || u; } catch (e) { /* */ }
     return /^https?:\/\/[\w.-]+(:\d+)?\/?$/.test(u) ? u.replace(/\/$/, "") : "";
   })();
-  const CLOUD_OK = BETA && !!CLOUD_URL && !SINGLE && !!(window.crypto && crypto.subtle);
+  const CLOUD_OK = !!CLOUD_URL && !SINGLE && !!(window.crypto && crypto.subtle);
   const CLOUD_KEY = `${STORE}:cloud`;
   let cloud = (() => { try { const c = JSON.parse(localStorage.getItem(CLOUD_KEY) || "null"); return c && typeof c.code === "string" ? c : null; } catch (e) { return null; } })();
   let cloudKeys = null, cloudTimer = 0, cloudChain = Promise.resolve();
