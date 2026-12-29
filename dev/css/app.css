@@ -862,3 +862,11 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 }
 .push-time { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; font-weight: 700; }
 .push-time select, .push-time input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.menu-card { padding-top: 4px; padding-bottom: 4px; }
+.menu-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+.menu-row:last-child { border-bottom: 0; }
+.menu-ic { font-size: 1.4rem; width: 32px; text-align: center; flex: none; }
+.menu-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.menu-tx small { color: var(--muted); font-size: .85rem; }
+.menu-go { color: var(--muted); font-size: 1.5rem; flex: none; }
+.profile-sub .page-title { margin: 4px 0 12px; font-size: 1.35rem; }
