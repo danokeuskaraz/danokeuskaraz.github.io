@@ -1938,7 +1938,7 @@
     const status = (!cloud ? "" : cloud.err && cloud.err > (cloud.at || 0) ? t("cloudErr") : cloud.at ? t("cloudStatus", { when: ago(cloud.at) }) : t("cloudPending")) + (cloud && cloud.g ? " · " + t("cloudGoogleOn") : "");
     return `
       <div class="card cloud-card">
-        <h3>☁️ ${t("cloud")} <span class="tag">beta</span></h3>
+        <h3>☁️ ${t("cloud")}</h3>
         ${cloud ? `
           <p class="small muted" data-cloud-status>${esc(status)}</p>
           <div class="stack">
@@ -2027,7 +2027,7 @@
     const needInstall = isIos && !isStandalone();
     return `
       <div class="card push-card">
-        <h3>🔔 ${t("pushTitle")} <span class="tag">beta</span></h3>
+        <h3>🔔 ${t("pushTitle")}</h3>
         <p class="small muted">${push ? t("pushIsOn", { time: hhmm(push.time) }) : blocked ? t("pushDenied") : needInstall ? t("pushInstall") : t("pushText")}</p>
         <label class="push-time"><span>${t("pushAt")}</span>
           <input type="time" step="60" required data-push-time value="${hhmm(cur)}"></label>
