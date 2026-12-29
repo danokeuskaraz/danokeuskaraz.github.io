@@ -851,11 +851,11 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
   .nav-badge { top: 50%; left: auto; inset-inline-end: 12px; transform: translateY(-50%); }
   .nav-dot { top: 50%; left: auto; inset-inline-end: 16px; transform: translateY(-50%); }
   .path { grid-template-columns: minmax(0, 640px) 360px; gap: 48px; }
-  .page.profile-page { display: block; max-width: 1040px; columns: 2; column-gap: 18px; }
-  .page.profile-page > * { break-inside: avoid; margin: 0 0 18px; }
-  .page.profile-page > .grid4 { margin-bottom: 18px; }
-  .page.profile-page > p, .page.profile-page > .danger-ghost { column-span: all; }
-  .page.profile-page > .danger-ghost { margin: 8px auto 24px; }
+  /* Perfil principal en dos columnas; sus subpáginas (Ajustes, Progreso, Colabora) en una */
+  .page.profile-page:not(.profile-sub) { display: block; max-width: 1040px; columns: 2; column-gap: 18px; }
+  .page.profile-page:not(.profile-sub) > * { break-inside: avoid; margin: 0 0 18px; }
+  .page.profile-page:not(.profile-sub) > p, .page.profile-page:not(.profile-sub) > .danger-ghost { column-span: all; }
+  .page.profile-page:not(.profile-sub) > .danger-ghost { margin: 8px auto 24px; }
 }
 @media (min-width: 1600px) {
   .path { grid-template-columns: minmax(0, 700px) 380px; gap: 64px; }
