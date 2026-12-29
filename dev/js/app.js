@@ -2125,7 +2125,8 @@
   function nav(active) {
     const due = dueItems().length;
     const b = (id, icon, label) => `<button data-go="${id}" class="${active === id ? "on" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${id === "repaso" && due ? `<i class="nav-badge" aria-label="${t("dueToday", { n: due })}">${due > 99 ? "99+" : due}</i>` : ""}${id === "extra" && gramPending().length ? `<i class="nav-dot" aria-label="${t("gramNew")}"></i>` : ""}</button>`;
-    return `<nav class="nav">${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
+    // La marca solo se ve en pantalla ancha, donde la navegación es una barra lateral.
+    return `<nav class="nav"><div class="nav-brand" aria-hidden="true">${ART.logo(34)}<span class="wordmark">${esc(COURSE.title)}</span></div>${b("", ICON.path, t("navLearn"))}${b("extra", ICON.extra, t("navExtra"))}${b("repaso", ICON.repeat, t("navReview"))}${b("perfil", ICON.user, t("navProfile"))}</nav>`;
   }
 
   /* Primera vez: elegir el idioma desde el que se aprende. */
@@ -2363,8 +2364,12 @@
       <div class="screen home">
         ${topbar()}
         <main class="path">
+          <aside class="path-side">
           ${installBanner()}
           ${weekCard()}
+          ${sideCard(next, doneCount)}
+          </aside>
+          <div class="path-main">
           ${newLessons && doneCount ? `
             <div class="news">${ART.betizu("wow", 52)}<div><b>Berriak! ${newLessons === 1 ? t("newLesson1") : t("newLessons", { n: newLessons })}</b><span>${t("newKeep")}</span></div><button class="icon-btn" data-act="news-ok" aria-label="${t("close")}">×</button></div>` : ""}
           ${doneCount === 0 ? `
@@ -2406,6 +2411,7 @@
               ? feedbackBlock(`<b>Zorionak, mendizale!</b> ${t("allDone")} `)
               : `<p>${t("pathEnd")}</p>`}
           </div>
+          </div>
         </main>
         ${next ? `<button class="jump" data-act="jump" hidden>${ICON.arrow}<span>${t("goNext")}</span></button>` : ""}
         ${nav("")}
@@ -2416,6 +2422,22 @@
     const cur = app.querySelector(".node.current");
     if (cur && doneCount) cur.scrollIntoView({ block: "center" });
     watchJump();
+  }
+
+  /** Pantalla ancha: resumen del progreso junto al camino (en el móvil no se ve). */
+  function sideCard(next, done) {
+    const h = highestSummit(), top = (lessons[lessons.length - 1].summit || {}).m || 2428;
+    return `
+          <div class="card side-card">
+            <div class="side-stats">
+              <span><b>${done}/${lessons.length}</b><small>${t("lessonsLabel")}</small></span>
+              <span><b>${learnedWords().length}</b><small>${t("wordsLabel")}</small></span>
+            </div>
+            <div class="alt-bar"><i style="width:${h ? (h.m / top) * 100 : 0}%"></i></div>
+            <p class="small muted">${h ? t("highest", { name: `<b>${esc(h.name)}</b>`, m: fmtM(h.m) }) : t("noSummit")}</p>
+            ${next ? `<button class="btn primary big" data-lesson="${next.id}">${t("goNext")}</button>
+            <p class="small muted center">${esc(next.title)}</p>` : ""}
+          </div>`;
   }
 
   /* Botón «Mi siguiente lección»: aparece cuando la lección que toca no está en pantalla. */
@@ -2597,7 +2619,7 @@
     app.innerHTML = `
       <div class="screen">
         ${topbar()}
-        <main class="page">
+        <main class="page profile-page">
           <form class="card name-card" data-nameform="profile" autocomplete="off">
             <label for="pname"><b>${t("nameLabel")}</b></label>
             <div class="name-row">
