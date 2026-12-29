@@ -2312,7 +2312,7 @@
   // Solo en la web pública, nunca en local, en el artefacto ni en pruebas.
   function count(path, event) {
     try { if (localStorage.getItem("danok-dev:gc-test")) (window.__gcLog = window.__gcLog || []).push(path); } catch (e) { /* */ } // pruebas: qué se enviaría
-    if (location.hostname !== "danokeuskaraz.github.io" || location.pathname.startsWith("/dev/") || /[?&]debug\b/.test(location.search)) return;
+    if (location.hostname !== "danokeuskaraz.github.io" || location.pathname.startsWith("/dev/") || /[?&]debug\b/.test(location.search) || noCount()) return;
     try {
       const q = new URLSearchParams({ p: path, t: event ? path : document.title, e: event ? "true" : "false",
         s: `${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd: Math.random().toString(36).slice(2) });
@@ -2331,6 +2331,23 @@
   }
   // Si se cierra o recarga con avisos en cola, salen todos ya (el primero ya salió).
   window.addEventListener("pagehide", () => { gcQueue.slice(1).forEach(gcHit); gcQueue.length = 0; });
+  /* Dispositivos que no cuentan (los de quien hace Danok, para no falsear las cifras): se marca
+     abriendo la web con ?nocount (y se quita con ?count) o tocando 5 veces la versión en Perfil. */
+  const NOCOUNT_KEY = "danok-dev:no-count";
+  let versionTaps = 0, versionTapT = 0;
+  function noCount() { try { return localStorage.getItem(NOCOUNT_KEY) === "1"; } catch (e) { return false; } }
+  function setNoCount(on) {
+    try { on ? localStorage.setItem(NOCOUNT_KEY, "1") : localStorage.removeItem(NOCOUNT_KEY); } catch (e) { /* */ }
+    setTimeout(() => toast(on ? "📊 Este dispositivo ya no cuenta en las estadísticas." : "📊 Este dispositivo vuelve a contar en las estadísticas."), 800);
+  }
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has("nocount") || q.has("count")) {
+      setNoCount(q.has("nocount"));
+      const rest = location.search.slice(1).split("&").filter((x) => x && !/^(no)?count(=|$)/.test(x)).join("&");
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+  } catch (e) { /* */ }
   count("/", false);
   /* Uso, siempre agregado: qué lecciones se terminan o se dejan, qué secciones se abren
      (una vez al día por dispositivo) y hasta dónde llega cada perfil (hitos que se envían
@@ -2345,6 +2362,24 @@
     gc.day = gc.day || {};
     if (gc.day[path] === day) return;
     gc.day[path] = day; gcSave(); count(path, true);
+  }
+  /* ¿Cuánta gente vuelve? Cada dispositivo avisa una sola vez de que sigue usando Danok a los
+     1, 7, 30 y 90 días de empezar (y de que empieza). Sin identificadores: el panel solo suma. */
+  const RET_KEY = "danok-dev:ret";
+  function countReturn() {
+    let r;
+    try { r = JSON.parse(localStorage.getItem(RET_KEY) || "null"); } catch (e) { r = null; }
+    if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.first || "")) {
+      // Quien ya usaba Danok: su primer día es el más antiguo de su historial.
+      const old = Object.keys(state.history || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0];
+      r = { first: old || dayStr(), sent: 0 };
+      if (!old) count("vuelve/dia-0", true);
+    }
+    const days = Math.round((new Date(dayStr() + "T12:00") - new Date(r.first + "T12:00")) / 864e5);
+    // Quien ya lo usaba al llegar esto no manda de golpe los plazos que ya pasó: solo los siguientes.
+    if (r.old == null) { r.old = r.first !== dayStr() && !r.sent ? 1 : 0; if (r.old) r.sent = [1, 7, 30, 90].filter((n) => days >= n).pop() || 0; }
+    for (const n of [1, 7, 30, 90]) if (days >= n && (r.sent || 0) < n) { r.sent = n; count(`vuelve/dia-${n}`, true); }
+    try { localStorage.setItem(RET_KEY, JSON.stringify(r)); } catch (e) { /* */ }
   }
   function countMilestones() {
     const n = Object.keys(state.done).length;
@@ -2796,7 +2831,7 @@
         ${topbar()}
         <main class="page profile-page${sub ? " profile-sub" : ""}">
           ${main}
-          <p class="small muted center">Danok · ${esc(COURSE.version || "")} · <a href="privacidad.html">${t("privacy")}</a></p>
+          <p class="small muted center">Danok · <span data-act="version-tap">${esc(COURSE.version || "")}</span> · <a href="privacidad.html">${t("privacy")}</a></p>
         </main>
         ${nav("perfil")}
       </div>`;
@@ -3115,6 +3150,7 @@
       case "cloud-google": return cloudGoogleSheet();
       case "push-on": { const sel = document.querySelector("[data-push-time]"); return pushOn(sel ? fromHhmm(sel.value) : 19 * 60); }
       case "push-off": return pushOff();
+      case "version-tap": { versionTaps = (versionTaps || 0) + 1; clearTimeout(versionTapT); versionTapT = setTimeout(() => { versionTaps = 0; }, 1500); if (versionTaps >= 5) { versionTaps = 0; setNoCount(!noCount()); } return; }
       case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
       case "cloud-code": return cloudCodeSheet(false);
       case "cloud-off": return cloudOffSheet();
@@ -3209,5 +3245,6 @@
   route();
   setTimeout(() => { try { maybeCloudSheet(); } catch (e) { /* */ } }, 2500);
   setTimeout(() => pushRefresh(), 4000);
+  setTimeout(() => { try { if (state.lang) countReturn(); } catch (e) { /* */ } }, 3000);
   if (CLOUD_OK && cloud) cloudSync(true);
 })();
