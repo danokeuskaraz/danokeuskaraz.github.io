@@ -1,7 +1,7 @@
 /* Service worker: permite usar Danok sin conexión.
  * Estrategia: red primero para que el contenido nuevo llegue enseguida;
  * si no hay red, se usa la copia guardada. */
-const CACHE = "danok-dev-v95";
+const CACHE = "danok-dev-v96";
 /* Audios sin conexión: caché aparte que no se borra al actualizar ("danok:audio";
    en la web de pruebas, "danok-dev:audio"). La llena la app (Perfil → Audios sin conexión). */
 const AUDIO_CACHE = CACHE.replace(/-v\d+$/, ":audio");
@@ -63,3 +63,27 @@ async function audio(req) {
     headers: { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) }
   });
 }
+
+/* Recordatorio diario: el servidor manda un aviso vacío; el texto lo dejó la app en su
+   idioma (caché "danok:push"). Al tocarlo se abre Danok. */
+const PUSH_CACHE = CACHE.replace(/-v\d+$/, ":push");
+self.addEventListener("push", (e) => {
+  e.waitUntil((async () => {
+    let txt = null;
+    try { const r = await (await caches.open(PUSH_CACHE)).match(new URL("push-text", self.registration.scope).href); txt = r && await r.json(); } catch (err) { /* */ }
+    const bodies = (txt && txt.bodies && txt.bodies.length) ? txt.bodies : ["Kaixo! Euskara pixka bat gaur?"];
+    await self.registration.showNotification((txt && txt.title) || "Danok", {
+      body: bodies[Math.floor(Math.random() * bodies.length)],
+      icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "danok-daily", lang: "", data: { url: self.registration.scope }
+    });
+  })());
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const mine = all.find((c) => c.url.startsWith(self.registration.scope));
+    if (mine) return mine.focus();
+    return self.clients.openWindow(self.registration.scope);
+  })());
+});

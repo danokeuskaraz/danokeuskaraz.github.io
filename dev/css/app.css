@@ -860,3 +860,5 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 @media (min-width: 1600px) {
   .path { grid-template-columns: minmax(0, 700px) 380px; gap: 64px; }
 }
+.push-time { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; font-weight: 700; }
+.push-time select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }

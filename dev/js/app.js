@@ -126,6 +126,7 @@
     if (state.lastDay === today) return false;
     state.streak = state.lastDay === daysAgo(1) ? state.streak + 1 : 1;
     state.lastDay = today;
+    setTimeout(() => pushRefresh(true), 0); // hoy ya ha practicado: que no le avisen
     return true;
   }
 
@@ -1954,6 +1955,88 @@
           </div>`}
       </div>`;
   }
+  /* ───────────── Recordatorio diario (avisos del navegador) ─────────────
+     Uno por dispositivo (el navegador da un solo canal de avisos), no por perfil. El servidor
+     solo guarda la dirección de avisos, la hora, la zona horaria y el último día que se practicó;
+     manda un aviso vacío y el texto lo pone el service worker (sw.js) con lo guardado aquí. */
+  const VAPID_PUBLIC = "BBvKhYs9lXdkNQ1byd81xHvMTCnVZKSjl-R0s_OH_OE4jbcoqpIko_2hNbGnYrWMjsZgTMs2_UWSpaFQ3hu8u34";
+  const PUSH_KEY = "danok-dev:push";
+  const PUSH_OK = BETA && !!CLOUD_URL && !SINGLE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let push = (() => { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || "null"); } catch (e) { return null; } })();
+  const pushStore = () => { try { push ? localStorage.setItem(PUSH_KEY, JSON.stringify(push)) : localStorage.removeItem(PUSH_KEY); } catch (e) { /* */ } };
+  const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } };
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const fromB64u = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
+  async function pushText() {
+    try {
+      const c = await caches.open("danok-dev:push");
+      await c.put(new URL("push-text", document.baseURI).href, new Response(JSON.stringify({ title: "Danok", bodies: t("pushBodies").split("|") }), { headers: { "Content-Type": "application/json" } }));
+    } catch (e) { /* */ }
+  }
+  async function pushPost(sub) {
+    const r = await fetch(CLOUD_URL + "/v1/push", {
+      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", credentials: "omit", keepalive: true,
+      body: JSON.stringify({ endpoint: sub.endpoint, time: push.time, tz: tzName(), ...(state.lastDay ? { done: state.lastDay } : {}) })
+    });
+    if (!r.ok) throw new Error("http " + r.status);
+    push.at = dayStr(); pushStore();
+  }
+  async function pushOn(time) {
+    if (isIos && !isStandalone()) return toast(t("pushInstall"));
+    let perm = Notification.permission;
+    if (perm === "default") { try { perm = await Notification.requestPermission(); } catch (e) { perm = "denied"; } }
+    if (perm !== "granted") { toast(t("pushDenied")); return view === "perfil" && renderProfile(); }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(VAPID_PUBLIC) });
+      push = { time, at: "" };
+      await pushText();
+      await pushPost(sub);
+      toast(t("pushIsOn", { time: hhmm(time) }));
+    } catch (e) { push = null; pushStore(); toast(t("pushFail")); }
+    if (view === "perfil") renderProfile();
+  }
+  async function pushOff() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        fetch(CLOUD_URL + "/v1/push", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }), credentials: "omit", keepalive: true }).catch(() => {});
+        await sub.unsubscribe();
+      }
+    } catch (e) { /* */ }
+    push = null; pushStore();
+    if (view === "perfil") renderProfile();
+  }
+  /** Al abrir (una vez al día) y al practicar: avisa al servidor de que hoy ya se practicó. */
+  async function pushRefresh(force) {
+    if (!PUSH_OK || !push || (!force && push.at === dayStr())) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub || Notification.permission !== "granted") { push = null; pushStore(); return; }
+      await pushText();
+      await pushPost(sub);
+    } catch (e) { /* sin red: ya se mandará */ }
+  }
+  function pushCard() {
+    if (!PUSH_OK) return "";
+    const times = [];
+    for (let m = 7 * 60; m <= 22 * 60 + 30; m += 30) times.push(m);
+    const cur = push ? push.time : 19 * 60;
+    const blocked = Notification.permission === "denied";
+    const needInstall = isIos && !isStandalone();
+    return `
+      <div class="card push-card">
+        <h3>🔔 ${t("pushTitle")} <span class="tag">beta</span></h3>
+        <p class="small muted">${push ? t("pushIsOn", { time: hhmm(push.time) }) : blocked ? t("pushDenied") : needInstall ? t("pushInstall") : t("pushText")}</p>
+        <label class="push-time"><span>${t("pushAt")}</span>
+          <select data-push-time>${times.map((m) => `<option value="${m}"${m === cur ? " selected" : ""}>${hhmm(m)}</option>`).join("")}</select></label>
+        <div class="stack">${push
+          ? `<button class="btn danger-ghost" data-act="push-off">${t("pushOff")}</button>`
+          : `<button class="btn primary" data-act="push-on"${blocked || needInstall ? " disabled" : ""}>🔔 ${t("pushOn")}</button>`}</div>
+      </div>`;
+  }
   function cloudCodeSheet(fresh) {
     showSheet(`
       <h2>${t(fresh ? "cloudReady" : "cloudCodeTitle")}</h2>
@@ -2686,6 +2769,7 @@
             ${voices.length ? `<p class="small muted voices">Voces: ${voices.map(esc).join(", ")}. Eskerrik asko!</p>` : ""}
           </div>
           ${cloudCard()}
+          ${pushCard()}
           <div class="card">
             <h3>${t("progress")}</h3>
             <p class="small muted">${t("progressText")}</p>
@@ -3013,6 +3097,8 @@
       case "cloud-on": return cloudEnable(act);
       case "cloud-link": return cloudLinkSheet();
       case "cloud-google": return cloudGoogleSheet();
+      case "push-on": { const sel = document.querySelector("[data-push-time]"); return pushOn(sel ? +sel.value : 19 * 60); }
+      case "push-off": return pushOff();
       case "cloud-link-yes": return cloudLink(document.getElementById("cloud-code").value, act);
       case "cloud-code": return cloudCodeSheet(false);
       case "cloud-off": return cloudOffSheet();
@@ -3046,6 +3132,11 @@
   });
 
   document.addEventListener("change", (e) => {
+    if (e.target.matches && e.target.matches("[data-push-time]")) {
+      if (!push) return;
+      push.time = +e.target.value; pushStore();
+      return pushRefresh(true).then(() => { toast(t("pushIsOn", { time: hhmm(push.time) })); if (view === "perfil") renderProfile(); });
+    }
     if (e.target.matches && e.target.matches("[data-setlang]")) return setLang(e.target.value);
     if (e.target.matches && e.target.matches("[data-setlevel]")) {
       state.level = ["soft", "normal", "hard"].includes(e.target.value) ? e.target.value : "normal";
@@ -3100,5 +3191,6 @@
   if (view === "sesion") view = "";
   route();
   setTimeout(() => { try { maybeCloudSheet(); } catch (e) { /* */ } }, 2500);
+  setTimeout(() => pushRefresh(), 4000);
   if (CLOUD_OK && cloud) cloudSync(true);
 })();
