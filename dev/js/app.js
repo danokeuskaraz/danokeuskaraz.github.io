@@ -1782,7 +1782,7 @@
      El servidor (server/worker.mjs) solo guarda bytes cifrados. El móvil sigue siendo
      la fuente de verdad: sin red, todo funciona igual; al volver, se mezcla y se sube. */
 
-  const CLOUD_DEFAULT = ""; // dirección del Worker cuando esté publicado (https://….workers.dev)
+  const CLOUD_DEFAULT = "https://danok-cloud.danok.workers.dev"; // server/ (cuenta de Cloudflare de Danok)
   const CLOUD_URL = (() => {
     let u = CLOUD_DEFAULT;
     try { if (BETA) u = localStorage.getItem("danok-dev:cloud-url") || u; } catch (e) { /* */ }
