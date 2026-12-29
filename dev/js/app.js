@@ -6,7 +6,10 @@
   const COURSE = window.COURSE;
   /* Novedades en pruebas: lo marcado con BETA (o las unidades con beta: true) solo se ve
      en la web de pruebas (/dev/), en local o con ?beta. */
-  const BETA = (() => { try { return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
+  /* App nativa (Capacitor, carpeta app/): la misma web dentro de una app de Android o iPhone.
+     Allí se sirve desde https://localhost (Android) o capacitor://localhost (iPhone). */
+  const NATIVE = (() => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();
+  const BETA = (() => { try { if (NATIVE) return /[?&](debug|beta)\b/.test(location.search); return location.pathname.startsWith("/dev/") || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&](debug|beta)\b/.test(location.search); } catch (e) { return false; } })();
   const AUDIO = window.DANOK_AUDIO || {};
   const STREET = window.DANOK_STREET || [];
   const GABONAK = window.DANOK_GABONAK || [];
@@ -248,7 +251,8 @@
      descargar todo de una vez o ir guardando cada audio la primera vez que suena. */
   const AUDIO_CACHE = "danok-dev:audio";
   const AUDIO_ASKED = "danok-dev:audio-asked";
-  const OFFLINE_AUDIO = !SINGLE && "caches" in window && location.protocol.startsWith("http");
+  // En la app nativa los audios ya van dentro: no hace falta descargarlos.
+  const OFFLINE_AUDIO = !SINGLE && !NATIVE && "caches" in window && location.protocol.startsWith("http");
   const absUrl = (src) => new URL(src, location.href).href;
   /** Los audios que puede necesitar esta persona: los de lo que ve (según su idioma), más la calle y los refranes. */
   let wantedCache = null;
@@ -1789,6 +1793,14 @@
   const CLOUD_DEFAULT = "https://danok-cloud.danok.workers.dev"; // server/ (cuenta de Cloudflare de Danok)
   // «Continuar con Google»: cliente web del proyecto «Danok» en Google Cloud (es público).
   const GOOGLE_CLIENT_ID = "905663861990-4d1b1390orgkgg84871371cbcdfsiv6h.apps.googleusercontent.com";
+  /* En la app nativa Google no deja iniciar sesión dentro de la vista web: se usa el inicio de sesión
+     del propio móvil (plugin @capgo/capacitor-social-login). Android usa el cliente web de arriba (más un
+     cliente «Android» en Google Cloud con el paquete y la huella SHA-1 de la firma). iPhone necesita su
+     propio cliente «iOS» (aquí, en GOOGLE_CLIENT_ID del Worker y como URL scheme en Info.plist). */
+  const GOOGLE_IOS_CLIENT_ID = "905663861990-6gk8uu0pq3heckrv2llan9s8hfincbll.apps.googleusercontent.com"; // cliente «Danok iOS»
+  const NATIVE_OS = NATIVE ? ((window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || "") : "";
+  const GOOGLE_NATIVE = NATIVE && !!((window.Capacitor.Plugins || {}).SocialLogin) && (NATIVE_OS === "android" || (NATIVE_OS === "ios" && !!GOOGLE_IOS_CLIENT_ID));
+  const GOOGLE_OK = !NATIVE || GOOGLE_NATIVE;
   const CLOUD_URL = (() => {
     let u = CLOUD_DEFAULT;
     try { if (BETA) u = localStorage.getItem("danok-dev:cloud-url") || u; } catch (e) { /* */ }
@@ -1947,14 +1959,14 @@
           <p class="small muted" data-cloud-status>${esc(status)}</p>
           <div class="stack">
             <button class="btn ghost" data-act="cloud-sync">${t("cloudSyncNow")}</button>
-            ${cloud.g ? "" : `<button class="btn ghost google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogleLink")}</button>`}
+            ${cloud.g || !GOOGLE_OK ? "" : `<button class="btn ghost google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogleLink")}</button>`}
             <button class="btn ghost" data-act="cloud-code">${t("cloudShow")}</button>
             <button class="btn danger-ghost" data-act="cloud-off">${t("cloudOff")}</button>
           </div>` : `
           <p class="small muted">${t("cloudText")}</p>
           <div class="stack">
-            <button class="btn primary google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
-            <button class="btn ghost" data-act="cloud-on">${t("cloudOn")}</button>
+            ${GOOGLE_OK ? `<button class="btn primary google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>` : ""}
+            <button class="btn ${GOOGLE_OK ? "ghost" : "primary"}" data-act="cloud-on">${t("cloudOn")}</button>
             <button class="btn ghost" data-act="cloud-link">${t("cloudHave")}</button>
           </div>`}
       </div>`;
@@ -1965,7 +1977,8 @@
      manda un aviso vacío y el texto lo pone el service worker (sw.js) con lo guardado aquí. */
   const VAPID_PUBLIC = "BBvKhYs9lXdkNQ1byd81xHvMTCnVZKSjl-R0s_OH_OE4jbcoqpIko_2hNbGnYrWMjsZgTMs2_UWSpaFQ3hu8u34";
   const PUSH_KEY = "danok-dev:push";
-  const PUSH_OK = !!CLOUD_URL && !SINGLE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  // En la app nativa el Web Push no funciona (irá con notificaciones del propio móvil).
+  const PUSH_OK = !!CLOUD_URL && !SINGLE && !NATIVE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   let push = (() => { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || "null"); } catch (e) { return null; } })();
   const pushStore = () => { try { push ? localStorage.setItem(PUSH_KEY, JSON.stringify(push)) : localStorage.removeItem(PUSH_KEY); } catch (e) { /* */ } };
   const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } };
@@ -2111,7 +2124,25 @@
     sc.onerror = () => { gisLoad = null; rej(new Error("gis")); };
     document.head.appendChild(sc);
   }));
+  let gNativeInit = null;
+  async function cloudGoogleNative() {
+    const SL = window.Capacitor.Plugins.SocialLogin;
+    try {
+      gNativeInit = gNativeInit || SL.initialize({ google: { webClientId: GOOGLE_CLIENT_ID, iOSClientId: GOOGLE_IOS_CLIENT_ID || undefined, iOSServerClientId: GOOGLE_CLIENT_ID, mode: "online", skipAuthOnlyAuthorizationAfterSignIn: true } });
+      await gNativeInit;
+      const r = await SL.login({ provider: "google", options: {} });
+      const token = r && r.result && r.result.idToken;
+      if (!token) throw new Error("sin idToken");
+      showSheet(`<h2>${ICON_G} ${t(cloud ? "cloudGoogleLink" : "cloudGoogle")}</h2><div id="gbtn" class="gbtn"><span class="muted small">…</span></div>`);
+      return cloudGoogle(token);
+    } catch (e) {
+      gNativeInit = null;
+      if (/cancel/i.test(String((e && (e.code || e.message)) || ""))) return; // la persona cerró la ventana de Google
+      toast(t("cloudGoogleFail"));
+    }
+  }
   async function cloudGoogleSheet() {
+    if (NATIVE) return cloudGoogleNative();
     showSheet(`
       <h2>${ICON_G} ${t(cloud ? "cloudGoogleLink" : "cloudGoogle")}</h2>
       <p class="muted small">${t("cloudGoogleText")}</p>
@@ -2139,7 +2170,7 @@
         <h2>${t("cloudAskTitle")}</h2>
         <p class="lead">${t("cloudAskText")}</p>
         <div class="stack">
-          <button class="btn primary big google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
+          ${!GOOGLE_OK ? `<button class="btn primary big" data-act="cloud-on">${t("cloudOn")}</button>` : `<button class="btn primary big google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>`}
           <button class="btn ghost" data-act="close-sheet">${t("cloudAskLater")}</button>
         </div>
       </div>`);
@@ -2253,10 +2284,10 @@
             <div class="bubble-say"><b>Ongi etorri!</b><span dir="auto">${t("cloudAlready")}</span></div>
           </div>
           <div class="stack start-account">
-            <button class="btn primary big google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>
+            ${!GOOGLE_OK ? `<button class="btn primary big" data-act="cloud-link">${t("cloudHave")}</button>` : `<button class="btn primary big google-btn" data-act="cloud-google">${ICON_G}${t("cloudGoogle")}</button>`}
             <button class="btn ghost" data-act="no-account">${t("cloudNoAccount")}</button>
           </div>
-          <button class="link-btn small" data-act="cloud-link">${t("cloudHave")}</button>
+          ${!GOOGLE_OK ? "" : `<button class="link-btn small" data-act="cloud-link">${t("cloudHave")}</button>`}
         </main>
       </div>`;
   }
@@ -2295,7 +2326,7 @@
   // Android y ordenador: el navegador da el evento beforeinstallprompt y basta un botón.
   // iPhone/iPad: no hay API, así que se explica el paso de «Añadir a pantalla de inicio».
   const INSTALL_KEY = "danok-dev:install-dismissed";
-  const isStandalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+  const isStandalone = () => { try { return NATIVE || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   // Cómo se instala depende del navegador: Safari, Chrome, Firefox o Edge en iPhone,
   // o el navegador interno de Instagram/Facebook, desde el que no se puede instalar.
@@ -2316,7 +2347,7 @@
   // Solo en la web pública, nunca en local, en el artefacto ni en pruebas.
   function count(path, event) {
     try { if (localStorage.getItem("danok-dev:gc-test")) (window.__gcLog = window.__gcLog || []).push(path); } catch (e) { /* */ } // pruebas: qué se enviaría
-    if (location.hostname !== "danokeuskaraz.github.io" || location.pathname.startsWith("/dev/") || /[?&]debug\b/.test(location.search) || noCount()) return;
+    if ((location.hostname !== "danokeuskaraz.github.io" && !NATIVE) || location.pathname.startsWith("/dev/") || /[?&]debug\b/.test(location.search) || noCount()) return;
     try {
       const q = new URLSearchParams({ p: path, t: event ? path : document.title, e: event ? "true" : "false",
         s: `${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd: Math.random().toString(36).slice(2) });
@@ -2395,9 +2426,9 @@
   countMilestones();
   if (isStandalone()) {
     const day = new Date().toISOString().slice(0, 10);
-    try { if (localStorage.getItem("danok-dev:opened-day") !== day) { localStorage.setItem("danok-dev:opened-day", day); count("abierta-instalada", true); } } catch (e) { /* */ }
+    try { if (localStorage.getItem("danok-dev:opened-day") !== day) { localStorage.setItem("danok-dev:opened-day", day); count(NATIVE ? `abierta-app/${(window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || "nativa"}` : "abierta-instalada", true); } } catch (e) { /* */ }
   }
-  const canOfferInstall = () => !SINGLE && !isStandalone() && !!(installEvent || isIos || inApp);
+  const canOfferInstall = () => !SINGLE && !NATIVE && !isStandalone() && !!(installEvent || isIos || inApp);
   // La pantalla de «instala la app» antes de empezar, solo en móvil o tablet: en el ordenador
   // se usa en el navegador (el botón de instalar sigue en la portada).
   const isPhone = isIos || !!inApp || /Android|Mobi/i.test(UA);
@@ -3234,7 +3265,7 @@
   window.addEventListener("popstate", onUrlChange);
   window.addEventListener("scroll", hideHint, { passive: true });
 
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !document.documentElement.dataset.single) {
+  if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http") && !document.documentElement.dataset.single) {
     // Actualización automática: al volver a la app se busca versión nueva; cuando
     // el service worker nuevo toma el control, se recarga (salvo en mitad de una lección).
     const hadController = !!navigator.serviceWorker.controller;
@@ -3254,9 +3285,68 @@
     window.__danok = { mergeProgress, cloudSync, cloud: () => cloud, renderSession, finishSession, nextExercise, buildEx, matchEx, current: () => S && S.queue[0], session: () => S, lessonExercises, practiceExercises, interleaved, recapScreen, audioSheet, audioStats, downloadAudio, wantedAudio, lessons, items, state, srsOf, dueItems, srsAnswer, startSession };
   }
 
+  /* ───────────────────────── Actualizaciones de la app nativa ─────────────────────────
+     La app (carpeta app/) trae la web dentro. Al abrirla mira app-update.json en la web (lo escribe
+     deploy.mjs) y, si hay versión nueva, baja solo los ficheros que han cambiado (plugin
+     @capgo/capacitor-updater, sin su nube ni estadísticas). La aplica al volver a la app o al abrirla,
+     nunca en mitad de una lección. Si la versión nueva no llega a arrancar (notifyAppReady), el plugin
+     vuelve solo a la anterior. Si el contenido necesita una app más nueva (minShell), no se actualiza. */
+  const UPDATER = NATIVE && !SINGLE ? ((window.Capacitor || {}).Plugins || {}).CapacitorUpdater : null;
+  const UPDATE_URL = "https://danokeuskaraz.github.io/app-update.json";
+  const UPDATE_NEXT = "danok-dev:app-next";
+  // Versión que se está estrenando y, si no llegó a arrancar (el plugin volvió atrás), la que falló:
+  // esa no se vuelve a descargar (si no, se rompería en cada vuelta). La siguiente versión sí.
+  const UPDATE_TRYING = "danok-dev:app-trying", UPDATE_FAILED = "danok-dev:app-failed";
+  const newer = (a, b) => typeof a === "string" && typeof b === "string" && a > b; // "2026.12.29q" > "2026.12.29p"
+  function appUpdateApply() {
+    if (!UPDATER || S) return;
+    let n = null;
+    try { n = JSON.parse(localStorage.getItem(UPDATE_NEXT) || "null"); } catch (e) { /* */ }
+    if (!n || !n.id || !newer(n.version, COURSE.version)) return;
+    try { localStorage.removeItem(UPDATE_NEXT); localStorage.setItem(UPDATE_TRYING, n.version); } catch (e) { /* */ }
+    UPDATER.set({ id: n.id }).catch(() => {}); // recarga la vista con la versión nueva
+  }
+  let updBusy = false;
+  async function appUpdateCheck() {
+    if (!UPDATER || updBusy || navigator.onLine === false) return;
+    updBusy = true;
+    try {
+      let url = UPDATE_URL;
+      try { if (BETA) url = localStorage.getItem("danok-dev:update-url") || url; } catch (e) { /* */ }
+      const res = await fetch(url, { cache: "no-store", credentials: "omit" });
+      if (!res.ok) return;
+      const m = await res.json();
+      if (!m || !Array.isArray(m.files) || !newer(m.version, COURSE.version)) return;
+      try { if (localStorage.getItem(UPDATE_FAILED) === m.version) return; } catch (e) { /* */ }
+      const builtin = ((await UPDATER.getBuiltinVersion()) || {}).version || "";
+      if (m.minShell && newer(m.minShell, builtin)) return; // hace falta instalar la app nueva
+      const { bundles = [] } = (await UPDATER.list()) || {};
+      let b = bundles.find((x) => x.version === m.version && x.status !== "error");
+      if (!b) b = await UPDATER.download({ version: m.version, url, manifest: m.files });
+      if (!b || !b.id) return;
+      try { localStorage.setItem(UPDATE_NEXT, JSON.stringify({ id: b.id, version: m.version })); } catch (e) { /* */ }
+      // Las versiones descargadas que ya no sirven se borran.
+      const cur = (((await UPDATER.current()) || {}).bundle || {}).id;
+      for (const x of bundles) if (x.id !== b.id && x.id !== cur && x.id !== "builtin") UPDATER.delete({ id: x.id }).catch(() => {});
+    } catch (e) { /* sin red o sin plugin: ya se intentará */ } finally { updBusy = false; }
+  }
+  if (UPDATER) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { appUpdateApply(); setTimeout(appUpdateCheck, 3000); }
+    });
+  }
+
   view = hashView();
   if (view === "sesion") view = "";
   route();
+  // La versión ha arrancado bien: el plugin ya no volverá a la anterior.
+  if (UPDATER) {
+    UPDATER.notifyAppReady().catch(() => {});
+    try {
+      const trying = localStorage.getItem(UPDATE_TRYING);
+      if (trying) { localStorage.removeItem(UPDATE_TRYING); if (trying !== COURSE.version) localStorage.setItem(UPDATE_FAILED, trying); }
+    } catch (e) { /* */ }
+    appUpdateApply(); setTimeout(appUpdateCheck, 5000); }
   setTimeout(() => { try { maybeCloudSheet(); } catch (e) { /* */ } }, 2500);
   setTimeout(() => pushRefresh(), 4000);
   setTimeout(() => { try { if (state.lang) countReturn(); } catch (e) { /* */ } }, 3000);
