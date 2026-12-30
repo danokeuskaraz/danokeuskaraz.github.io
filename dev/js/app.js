@@ -1150,13 +1150,14 @@
     persist();
     sfx("done");
     S = null;
-    const title = s.kind === "lesson" ? UI.lessonDone : UI.reviewDone || "Errepasoa eginda!";
+    // «Errepasoa» solo para el repaso; Gramatika-txokoa y el material extra no lo son.
+    const title = s.kind === "lesson" ? UI.lessonDone : s.kind === "practice" ? UI.reviewDone || "Errepasoa eginda!" : "Ederki!";
     // Primera vez: el primer dato de la lección; al repetirla, los siguientes.
     const fact = s.kind === "lesson"
       ? markFact(s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
       : EXTRA_FACTS[s.kind] ? freshFact(extraFacts(s.kind))
       : freshFact(reviewFacts());
-    const sub = s.kind === "lesson" ? t("lessonDone") : s.kind === "gram" ? t("gramDoneMsg") : t("practiceDone");
+    const sub = s.kind === "lesson" ? t("lessonDone") : s.kind === "gram" ? t("gramDoneMsg") : s.kind === "practice" ? t("practiceDone") : t("extraDone");
     // Unidad recién terminada que abre trucos de gramática: aviso discreto con enlace.
     const gramNow = s.kind === "lesson" && firstTime && unitDone(s.lesson.unit) ? gramList().filter((g) => g.after === s.lesson.unit.id) : [];
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
