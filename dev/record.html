@@ -342,6 +342,7 @@
     const tx = async (mode, fn) => { const db = await dbp; return new Promise((res, rej) => { const t = db.transaction("rec", mode); const st = t.objectStore("rec"); const out = fn(st); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }); };
     const put = (k, v) => tx("readwrite", (s) => s.put(v, k));
     const del = (k) => tx("readwrite", (s) => s.delete(k));
+    const delMany = (ks) => tx("readwrite", (s) => { for (const k of ks) s.delete(k); });
     const getAll = async () => { const db = await dbp; return new Promise((res) => { const out = {}; const t = db.transaction("rec"); t.objectStore("rec").openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; }); };
 
     let recs = {};
@@ -531,32 +532,41 @@
       const slugs = texts.map((t) => t.slug).filter((sl) => recs[sl]);
       $("revList").innerHTML = slugs.map((sl) => `<li data-s="${sl}"><span class="t"><b>${esc(bySlug[sl].text)}</b><span>${esc(bySlug[sl].es)}</span></span><button class="mini" data-play="${sl}" aria-label="Escuchar">▶</button><button class="mini" data-redo="${sl}" aria-label="Regrabar">🎙️</button><button class="mini" data-rm="${sl}" aria-label="Borrar">🗑</button></li>`).join("") || `<li>No queda ninguna grabación.</li>`;
       $("sendNow").disabled = !slugs.length;
-      $("rmAll").disabled = !slugs.length;
+      $("rmAll").disabled = !slugs.length; $("rmAll").textContent = "🗑 Borrar todas";
     }
     /* Las que ya se enviaron se pueden borrar del móvil: así el próximo envío lleva solo las nuevas. */
     const SENT_KEY = "danok-dev:rec:sent";
     const sentList = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || "[]"); } catch (e) { return []; } };
     const setSent = (l) => { try { l.length ? localStorage.setItem(SENT_KEY, JSON.stringify(l)) : localStorage.removeItem(SENT_KEY); } catch (e) {} };
-    async function removeRecs(slugs) {
+    // Todas en una sola transacción (antes, una a una: con 300 el móvil se quedaba pensando).
+    async function removeRecs(slugs, btn) {
       stopAll();
-      for (const sl of slugs) { delete recs[sl]; await del(sl); }
-      renderReview(); render();
+      if (btn) { btn.disabled = true; btn.textContent = "Borrando…"; }
+      try { await delMany(slugs); } catch (e) { if (btn) { btn.disabled = false; btn.textContent = "No se han podido borrar. Prueba otra vez"; } return false; }
+      for (const sl of slugs) delete recs[sl];
+      setSent(sentList().filter((sl) => recs[sl]));
+      render();
+      if (!Object.keys(recs).length) {
+        // No queda nada que enviar: vuelve a la pantalla de grabar.
+        $("review").classList.add("hidden"); document.body.classList.remove("reviewing");
+        $("hint").innerHTML = `<b>Borradas ${slugs.length}.</b> Ya puedes seguir grabando frases nuevas.`;
+        $("focus").scrollIntoView({ behavior: "smooth" });
+      } else renderReview();
+      return true;
     }
     function offerClear(msg) {
       const n = sentList().filter((sl) => recs[sl]).length;
       $("revHint").innerHTML = msg + (n ? `<div class="tools clear-sent"><button class="btn" id="clearSent">✓ Ya las he enviado: borrar estas ${n} de aquí</button></div><p class="muted-s">Así la próxima vez solo se envían las nuevas. Las que ya enviaste no se pierden: las tenemos nosotros.</p>` : "");
     }
     $("revHint").addEventListener("click", async (e) => {
-      if (!e.target.closest("#clearSent")) return;
+      const b = e.target.closest("#clearSent"); if (!b || b.disabled) return;
       const l = sentList().filter((sl) => recs[sl]);
-      await removeRecs(l); setSent([]);
-      $("revHint").innerHTML = `<b>Borradas ${l.length}.</b> ${Object.keys(recs).length ? "Las demás siguen aquí." : "Ya puedes seguir grabando frases nuevas."}`;
+      if (await removeRecs(l, b)) $("revHint").innerHTML = `<b>Borradas ${l.length}.</b> Las demás siguen aquí.`;
     });
     $("rmAll").addEventListener("click", async () => {
       const n = Object.keys(recs).length; if (!n) return;
       if (!confirm(`¿Borrar las ${n} grabaciones guardadas en este dispositivo? Las que ya enviaste no se pierden, pero las que no hayas enviado sí.`)) return;
-      await removeRecs(Object.keys(recs)); setSent([]);
-      $("revHint").textContent = "Grabaciones borradas.";
+      await removeRecs(Object.keys(recs), $("rmAll"));
     });
     function mark(sl) { document.querySelectorAll("#revList li").forEach((li) => li.classList.toggle("playing", li.dataset.s === sl)); }
     function stopAll() { queue = []; try { if (player) player.pause(); } catch (e) {} mark(null); $("playAll").textContent = "▶ Escuchar todas seguidas"; }
