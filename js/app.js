@@ -3099,6 +3099,30 @@
   /* Clasificación semanal: XP de esta semana (de lunes a hoy) y racha, con un apodo público. */
   const weekXp = () => { const m = mondayOf(); return Object.entries(state.history).filter(([d]) => d >= m).reduce((a, [, n]) => a + n, 0); };
   const ligaSp = () => (NATIVE ? (BETA ? "dev" : "") : location.pathname.startsWith("/dev/") || !/github\.io$/.test(location.hostname) ? "dev" : "");
+  /** Mejor racha: la más larga de días seguidos con XP en el historial (o la actual, si es mayor). */
+  function maxStreak() {
+    const days = Object.keys(state.history).filter((d) => state.history[d] > 0).sort();
+    let best = 0, run = 0, prev = "";
+    for (const d of days) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+    return Math.max(best, state.streak || 0);
+  }
+  /** Unidades completas seguidas desde la 1 (sin saltarse lecciones) y la suma acumulada de sus mejores notas. */
+  function unitScores() {
+    const cum = [];
+    let sum = 0;
+    for (const u of COURSE.units) {
+      const ls = lessons.filter((l) => l.unit === u);
+      if (!ls.length || !ls.every(isDone)) break;
+      sum += ls.reduce((a, l) => a + (state.done[l.id].best || 0), 0);
+      cum.push(sum);
+    }
+    return cum;
+  }
+  const lessonsUpTo = (U) => lessons.filter((l) => COURSE.units.indexOf(l.unit) < U).length;
+  const ligaBody = (m) => {
+    const cum = unitScores();
+    return { sp: ligaSp(), week: mondayOf(), m, xp: weekXp(), st: streakNow(), txp: state.xp, stmax: maxStreak(), done: lessons.filter(isDone).length, u: cum.length, cum, last: state.lastDay || "" };
+  };
   let ligaTimer = 0, ligaLast = "";
   function ligaSoon() {
     if (!SOCIAL) return;
@@ -3106,7 +3130,7 @@
     if (!lg || !lg.m) return;
     clearTimeout(ligaTimer);
     ligaTimer = setTimeout(() => {
-      const body = { sp: ligaSp(), week: mondayOf(), m: lg.m, xp: weekXp(), st: streakNow() };
+      const body = ligaBody(lg.m);
       const k = JSON.stringify(body);
       if (k === ligaLast || !navigator.onLine) return;
       social("POST", "/v1/liga", body).then(() => { ligaLast = k; }, () => {});
@@ -3115,16 +3139,38 @@
   async function ligaJoin(nick) {
     const m = String(nick || "").replace(/\s+/g, " ").trim().slice(0, 20);
     if (m.length < 2) return toast(t("ligaNickBad"));
-    try { await social("POST", "/v1/liga", { sp: ligaSp(), week: mondayOf(), m, xp: weekXp(), st: streakNow() }); } catch (e) { return toast(e.status === 400 ? t("ligaNickBad") : t("retoOffline")); }
+    try { await social("POST", "/v1/liga", ligaBody(m)); } catch (e) { return toast(e.status === 400 ? t("ligaNickBad") : t("retoOffline")); }
     const o = socialGet(); o.liga = { m }; socialSet(o);
     count("liga/apuntado", true);
-    renderErronkak();
+    renderSailkapena();
+  }
+  const LIGA_BOARDS = [["week", "rankWeek"], ["xp", "rankXp"], ["st", "rankSt"], ["stmax", "rankStMax"], ["done", "rankDone"], ["unit", "rankUnit"]];
+  let ligaBoard = "week";
+  /** Una clasificación: la semanal o una de las de siempre (con mi puesto si estoy apuntado). */
+  function loadLiga(lg) {
+    const box = app.querySelector(".liga-box");
+    if (!box) return;
+    const board = lg ? ligaBoard : "week";
+    const U = unitScores().length;
+    if (board === "unit" && !U) { box.innerHTML = `<p class="small muted">${esc(t("rankUnitNone"))}</p>`; return; }
+    const q = board === "week" ? `week=${mondayOf()}` : `board=${board}${board === "unit" ? "&u=" + U : ""}`;
+    const nU = board === "unit" ? lessonsUpTo(U) : 1;
+    const val = (x) => board === "week" ? `<b>${x.xp} XP</b><small>🔥 ${x.st}</small>` : board === "xp" ? `<b>${x.v} XP</b>`
+      : board === "st" || board === "stmax" ? `<b>🔥 ${x.v}</b>` : board === "done" ? `<b>${x.v}</b><small>${esc(t("rankLessons"))}</small>` : `<b>${Math.round(x.v / nU)}%</b>`;
+    social("GET", `/v1/liga?sp=${ligaSp()}&${q}`).then((r) => {
+      if (!box.isConnected) return;
+      if (lg && !r.joined) { const o = socialGet(); delete o.liga; socialSet(o); }
+      const note = board === "week" ? t("ligaWeek") : board === "unit" ? t("rankUnitText", { u: U }) : board === "st" ? t("rankStText") : "";
+      box.innerHTML = (r.top.length ? `${r.me ? `<p class="liga-me">${esc(t("ligaYou", { n: r.me.rank, m: r.total }))}</p>` : ""}
+        <ol class="board">${r.top.map((x, i) => `<li class="${x.me ? "me" : ""}"><span class="b-pos">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span><span class="b-name">${esc(x.m)}</span>${val(x)}</li>`).join("")}</ol>`
+        : `<p class="small muted">${esc(t("ligaEmpty"))}</p>`) + (lg && note ? `<p class="small muted">${esc(note)}</p>` : "");
+    }, () => { if (box.isConnected) box.innerHTML = lg ? `<p class="small muted">${esc(t("retoOffline"))}</p>` : ""; });
   }
   async function ligaLeave() {
     try { await social("DELETE", "/v1/liga"); } catch (e) { return toast(t("retoOffline")); }
     const o = socialGet(); delete o.liga; socialSet(o);
     toast(t("ligaLeft"));
-    renderErronkak();
+    renderSailkapena();
   }
 
   /* ── Material extra en apartados: Orain arriba; Gramatika, Jaiak, Kultura y Erronkak ── */
@@ -3183,6 +3229,7 @@
             <button class="x-tile" data-go="${go}"><span class="x-ic" aria-hidden="true">${ic}</span><span class="x-tx"><b>${title}</b><small>${esc(sub)}</small></span>${extra}<span class="x-arrow" aria-hidden="true">${document.documentElement.dir === "rtl" ? "‹" : "›"}</span></button>`;
     page(`
           <h2 class="x-title">${t("extraTitle")}</h2>
+          ${rankHubCard()}
           ${jn.length || g ? `<section class="x-sec">
             <h3 class="x-head">✨ Orain <span class="muted">· ${esc(t("orainSub"))}</span></h3>
             ${jn.map((j) => j.card()).join("")}
@@ -3192,8 +3239,9 @@
             ${tile("extra/gramatika", "🧩", "Gramatika-txokoa", t("gramSub"), `<span class="x-count">${gDone}/${all.length}</span>`)}
             ${tile("extra/jaiak", "🎉", "Jaiak", t("jaiakSub"), nextJai ? `<span class="x-count">${nextJai.ic}</span>` : "")}
             ${tile("extra/kultura", "📚", "Kultura", t("kulturaSub"))}
-            ${tile("erronkak", "⚔️", "Erronkak", t("erronkakSub"))}
+            ${tile("erronkak", "⚔️", "Erronkak", t("challengeBtn"))}
           </div>`);
+    loadRankHub();
   }
   function renderExtraGram() {
     page(`${back("extra", t("extraTitle"))}${gramSection()}`);
@@ -3232,26 +3280,48 @@
               <button class="link-btn danger" data-reto-out="${r.c}">${esc(t("retoBoardOut"))}</button></details>`; }).join("")}</div>`
               : `<p class="small muted">${esc(t("retoMineNone"))}</p>`}
           </div>
+          </div>` : ""}`);
+  }
+  /** Sailkapena: su propia página, con las seis clasificaciones (solo para quien se apunta). */
+  function renderSailkapena() {
+    view = "sailkapena";
+    const lg = socialGet().liga;
+    page(`${back("extra", t("extraTitle"))}
           <div class="card liga">
-            <h3>🏆 Sailkapena <span class="muted">· ${esc(t("ligaSub"))}</span></h3>
-            ${lg ? `<div class="liga-box"><p class="small muted">…</p></div>
-              <p class="small muted">${esc(t("ligaWeek"))}</p>
+            <h2>🏆 Sailkapena <span class="muted">· ${esc(t("rankTitle"))}</span></h2>
+            ${lg ? `<div class="chips liga-tabs" role="tablist">${LIGA_BOARDS.map(([b, k]) => `<button class="chip${b === ligaBoard ? " on" : ""}" role="tab" aria-selected="${b === ligaBoard}" data-liga-board="${b}">${esc(t(k))}</button>`).join("")}</div>
+              <div class="liga-box"><p class="small muted">…</p></div>
               <button class="link-btn danger" data-act="liga-leave">${esc(t("ligaLeave"))}</button>`
             : `<p class="small">${esc(t("ligaText"))}</p>
               <label class="small" for="ligaNick">${esc(t("ligaNick"))}</label>
               <form class="code-row" data-form="liga-join"><input id="ligaNick" size="8" maxlength="20" autocomplete="off" value="${esc(state.name || "")}"><button class="btn primary">${esc(t("ligaJoin"))}</button></form>
               <div class="liga-box"></div>`}
-          </div>` : ""}`);
+          </div>
+          ${SOCIAL ? "" : `<p class="small muted">${esc(t("retoOffline"))}</p>`}`);
     if (!SOCIAL) return;
-    const box = app.querySelector(".liga-box");
-    social("GET", `/v1/liga?sp=${ligaSp()}&week=${mondayOf()}`).then((r) => {
-      if (!box.isConnected) return;
-      if (lg && !r.joined) { const o = socialGet(); delete o.liga; socialSet(o); }
-      box.innerHTML = r.top.length ? `${r.me ? `<p class="liga-me">${esc(t("ligaYou", { n: r.me.rank, m: r.total }))}</p>` : ""}
-        <ol class="board">${r.top.map((x, i) => `<li class="${x.me ? "me" : ""}"><span class="b-pos">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span><span class="b-name">${esc(x.m)}</span><b>${x.xp} XP</b><small>🔥 ${x.st}</small></li>`).join("")}</ol>`
-        : `<p class="small muted">${esc(t("ligaEmpty"))}</p>`;
-    }, () => { if (box.isConnected) box.innerHTML = lg ? `<p class="small muted">${esc(t("retoOffline"))}</p>` : ""; });
+    loadLiga(lg);
     if (lg) ligaSoon();
+  }
+  /** Arriba del todo en Extra: tu puesto de la semana (o la invitación a apuntarte). */
+  function rankHubCard() {
+    if (!SOCIAL) return "";
+    const lg = socialGet().liga;
+    return `
+          <button class="card x-rank" data-go="sailkapena">
+            <span class="x-ic" aria-hidden="true">🏆</span>
+            <span class="x-tx"><b>Sailkapena <span class="muted">· ${esc(t("rankTitle"))}</span></b><small class="x-rank-me">${esc(lg ? "…" : t("rankHubJoin"))}</small></span>
+            <span class="x-arrow" aria-hidden="true">${document.documentElement.dir === "rtl" ? "‹" : "›"}</span>
+          </button>`;
+  }
+  function loadRankHub() {
+    const el = app.querySelector(".x-rank-me"), lg = socialGet().liga;
+    if (!el || !lg) return;
+    social("GET", `/v1/liga?sp=${ligaSp()}&week=${mondayOf()}`).then((r) => {
+      if (!el.isConnected) return;
+      if (!r.joined) { const o = socialGet(); delete o.liga; socialSet(o); el.textContent = t("rankHubJoin"); return; }
+      el.textContent = r.me ? `${t("rankHubWeek", { n: r.me.rank, m: r.total })} · ${r.me.xp} XP` : t("ligaEmpty");
+    }, () => { if (el.isConnected) el.textContent = t("rankTitle"); });
+    ligaSoon();
   }
 
   /* Material extra ordenado: retos arriba en pequeño, gramática, novedades;
@@ -3315,13 +3385,14 @@
     const h = view;
     if (h === "sesion" && S) return renderSession();
     S = null;
-    if (["repaso", "extra", "esaerak", "perfil", "extra/gramatika", "extra/jaiak", "extra/kultura", "erronkak"].includes(h)) countOncePerDay(`seccion/${h}`);
+    if (["repaso", "extra", "esaerak", "perfil", "extra/gramatika", "extra/jaiak", "extra/kultura", "erronkak", "sailkapena"].includes(h)) countOncePerDay(`seccion/${h}`);
     if (h === "repaso") renderReview();
     else if (h === "extra") renderExtra();
     else if (h === "extra/gramatika") renderExtraGram();
     else if (h === "extra/jaiak") renderJaiak();
     else if (h === "extra/kultura") renderKultura();
     else if (h === "erronkak") renderErronkak();
+    else if (h === "sailkapena") renderSailkapena();
     else if (h === "esaerak") renderEsaerak();
     else if (h.startsWith("gram/")) renderGram(h.slice(5));
     else if (h === "perfil" || h.startsWith("perfil/")) renderProfile();
@@ -3404,6 +3475,12 @@
     if (bj) { const [code, sc, tt] = bj.dataset.boardJoin.split("|"); return retoBoardJoin(code, +sc, +tt, bj.closest(".reto-join")); }
     const ro = tg.closest("[data-reto-out]");
     if (ro) { const d = ro.closest(".my-reto"); return social("DELETE", "/v1/reto/" + ro.dataset.retoOut).then(() => loadMyBoard(d), () => toast(t("retoOffline"))); }
+    const lgb = tg.closest("[data-liga-board]");
+    if (lgb) {
+      ligaBoard = lgb.dataset.ligaBoard;
+      for (const c of app.querySelectorAll("[data-liga-board]")) { c.classList.toggle("on", c === lgb); c.setAttribute("aria-selected", c === lgb); }
+      return loadLiga(socialGet().liga);
+    }
     const ra = tg.closest("[data-reto-again]");
     if (ra) return shareCodeOnly(ra.dataset.retoAgain);
     const mr = tg.closest(".my-reto > summary");
