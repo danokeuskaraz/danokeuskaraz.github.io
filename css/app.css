@@ -879,3 +879,37 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
   .nav { position: fixed; left: 0; right: 0; bottom: 0; max-width: var(--maxw); margin: 0 auto; }
   .screen:has(> .nav) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
+
+/* Extra en apartados (BETA) */
+.x-tiles { padding-top: 4px; padding-bottom: 4px; }
+.x-tile { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 2px; background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.x-tile:last-child { border-bottom: 0; }
+.x-ic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--bg); font-size: 1.35rem; }
+.x-tx { flex: 1; display: grid; min-width: 0; }
+.x-tx small { color: var(--muted); }
+.x-tile .x-count { margin: 0; }
+.x-arrow { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+.jai-row { display: flex; align-items: center; gap: 12px; }
+.jai-ic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--bg); font-size: 1.35rem; }
+.jai-tx { flex: 1; display: grid; }
+.jai-tx small { color: var(--muted); }
+.badge.soon { background: var(--bg); color: var(--muted); text-transform: none; letter-spacing: 0; }
+/* Retos con código y clasificación */
+.code-row { display: flex; gap: 8px; margin-top: 8px; }
+.code-row input { flex: 1; min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; }
+#retoCode { text-transform: uppercase; letter-spacing: .2em; font-weight: 800; }
+.code-row .btn { width: auto; padding-inline: 18px; }
+.board { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.board li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+.board li.me { background: var(--primary-soft); }
+.board .b-pos { width: 1.8em; text-align: center; font-weight: 800; }
+.board .b-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board small { color: var(--muted); }
+.my-reto { border-top: 1px solid var(--line); padding: 10px 0; }
+.my-reto:first-child { border-top: 0; }
+.my-reto summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.my-reto summary b { letter-spacing: .12em; }
+.my-reto .btn { margin-top: 10px; }
+.liga-me { font-weight: 800; margin: 6px 0 2px; }
+.liga .link-btn { margin-top: 8px; }
+.reto-join { margin-top: 14px; display: grid; gap: 8px; text-align: start; }
