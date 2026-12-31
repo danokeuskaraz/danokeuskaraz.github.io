@@ -780,6 +780,12 @@
       return { type: "gap", item, eu, gap: eu.replace(re, "$1___"), a: e.a, opts: shuffle([e.a, e.b]), gkey: `gr:${g.id}:${i + 1}` };
     }).filter(Boolean));
   }
+  /** Una tanda de la píldora: 6 de su bolsa, al azar y antes las que se han fallado; así se puede repetir. */
+  const GRAM_ROUND = 6;
+  function gramRound(g) {
+    return gramExercises(g).map((x) => ({ x, w: Math.random() * (1 + 3 * (state.mistakes[x.gkey] || 0)) }))
+      .sort((a, b) => b.w - a.w).slice(0, GRAM_ROUND).map((o) => o.x);
+  }
   const gramRow = (g, extra = "") => `
             <button class="gram-row${gramDone(g) ? " done" : ""}" data-go="gram/${g.id}">
               <span class="gram-ic" aria-hidden="true">${gramDone(g) ? "✓" : "🧩"}</span>
@@ -948,7 +954,7 @@
 
   function startSession(kind, lesson) {
     const part = kind === "lesson" ? pillOf(lesson) : 0;
-    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : kind === "gram" ? gramExercises(lesson) : practiceExercises();
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : kind === "gram" ? gramRound(lesson) : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
     S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
