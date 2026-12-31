@@ -761,9 +761,18 @@
   const gramText = (o) => (o && (o[LANG] || o.es)) || "";
   const gramUnit = (g) => COURSE.units.find((u) => u.id === g.after);
   const gramOpen = (g) => { const u = gramUnit(g); return !!u && (state.unlockAll || unitDone(u)); };
-  const gramDone = (g) => !!state.seen["gr:" + g.id];
+  /* Cada truco tiene varias tandas de GRAM_ROUND (16 ejercicios → 3). Cuenta como hecho
+     cuando se han practicado todos los de su bolsa; mientras, sale «1 de 3», «2 de 3»… */
+  const GRAM_ROUND = 6;
+  const gramKeys = (g) => g.ex.map((e, i) => `gr:${g.id}:${i + 1}`);
+  const gramTotal = (g) => Math.max(1, Math.ceil(g.ex.length / GRAM_ROUND));
+  const gramStep = (g) => {
+    const n = gramKeys(g).filter((k) => state.seen[k]).length;
+    return Math.min(gramTotal(g), Math.max(state.seen["gr:" + g.id] ? 1 : 0, Math.ceil(n / GRAM_ROUND - 1e-9)));
+  };
+  const gramDone = (g) => g.ex.length ? gramKeys(g).every((k) => state.seen[k]) : !!state.seen["gr:" + g.id];
   const gramList = () => GRAM.filter(gramUnit);
-  const gramPending = () => gramList().filter((g) => gramOpen(g) && !gramDone(g));
+  const gramPending = () => gramList().filter((g) => gramOpen(g) && !state.seen["gr:" + g.id]);
   const unitNo = (g) => { const u = gramUnit(g); return u ? COURSE.units.indexOf(u) + 1 : 0; };
   function gramItem(g, e, i) {
     if (e.k) return items.find((it) => it.key === e.k) || null;
@@ -780,6 +789,11 @@
       return { type: "gap", item, eu, gap: eu.replace(re, "$1___"), a: e.a, opts: shuffle([e.a, e.b]), gkey: `gr:${g.id}:${i + 1}` };
     }).filter(Boolean));
   }
+  /** Una tanda de la píldora: 6 de su bolsa; primero las que aún no han salido y las falladas. */
+  function gramRound(g) {
+    return gramExercises(g).map((x) => ({ x, w: (state.seen[x.gkey] ? 1 : 100) + Math.random() * (1 + 3 * (state.mistakes[x.gkey] || 0)) }))
+      .sort((a, b) => b.w - a.w).slice(0, GRAM_ROUND).map((o) => o.x);
+  }
   const gramRow = (g, extra = "") => `
             <button class="gram-row${gramDone(g) ? " done" : ""}" data-go="gram/${g.id}">
               <span class="gram-ic" aria-hidden="true">${gramDone(g) ? "✓" : "🧩"}</span>
@@ -794,7 +808,9 @@
     return `
           <section class="x-sec">
             <h3 class="x-head">🧩 Gramatika-txokoa <span class="muted">· ${esc(t("gramSub"))}</span><span class="x-count">${done.length}/${all.length}</span></h3>
-            ${todo.length ? `<div class="card gram-list">${todo.map((g) => gramRow(g, `<span class="badge">${esc(t("gramNewBadge"))}</span>`)).join("")}</div>`
+            ${todo.length ? `<div class="card gram-list">${todo.map((g) => gramRow(g, gramStep(g)
+              ? `<span class="badge step">${esc(t("gramStep", { n: gramStep(g), m: gramTotal(g) }))}</span>`
+              : `<span class="badge">${esc(t("gramNewBadge"))}</span>`)).join("")}</div>`
               : !open.length ? `<p class="small muted">${esc(t("gramText"))}</p>` : ""}
             ${next ? `<p class="small muted x-next">🔒 ${esc(t(open.length ? "gramNext" : "gramFirst", { n: unitNo(next) }))}</p>` : ""}
             ${done.length ? `<details class="x-done"><summary>${esc(t("doneList", { n: done.length }))}</summary><div class="card gram-list">${done.map((g) => gramRow(g)).join("")}</div></details>` : ""}
@@ -821,7 +837,8 @@
             <ul class="vocab gram-see">${ex.map((w) => `<li>${speakerBtn(w.eu[0])}<b lang="eu" dir="ltr">${esc(w.eu[0])}</b><span>${esc(sh(w))}</span></li>`).join("")}</ul>
           </div>` : ""}
           ${g.ex.length
-            ? `<button class="btn primary big" data-gram-go="${g.id}">${esc(t("gramPractice"))} <span class="pill">+8 XP</span></button>`
+            ? `${!gramDone(g) && gramStep(g) ? `<p class="small muted gram-step">${esc(t("gramStepOf", { n: gramStep(g), m: gramTotal(g) }))}</p>` : ""}
+              <button class="btn primary big" data-gram-go="${g.id}">${esc(t(gramDone(g) ? "gramAgain" : gramStep(g) ? "gramNextRound" : "gramPractice"))} <span class="pill">+8 XP</span></button>`
             : gramDone(g) ? "" : `<button class="btn primary big" data-gram-ok="${g.id}">${esc(t("gramGotIt"))}</button>`}
         </main>
         ${nav("extra")}
@@ -865,7 +882,7 @@
     const chosen = shuffle(due.concat(rest.slice(0, Math.max(0, 10 - due.length)).map((x) => x.i)));
     const out = chosen.map((i) => exForItem(i, wordPool, doneItems)).filter(Boolean);
     // Gramatika-txokoa: uno o dos ejercicios de las píldoras ya hechas, antes los que se han fallado.
-    const gaps = gramList().filter(gramDone).flatMap(gramExercises)
+    const gaps = gramList().filter((g) => state.seen["gr:" + g.id]).flatMap(gramExercises)
       .map((x) => ({ x, w: Math.random() * (1 + 3 * (state.mistakes[x.gkey] || 0)) }))
       .sort((a, b) => b.w - a.w).slice(0, out.length >= 8 ? 2 : 1).map((o) => o.x);
     for (const g of gaps) out.splice(1 + Math.floor(Math.random() * out.length), 0, g);
@@ -948,10 +965,10 @@
 
   function startSession(kind, lesson) {
     const part = kind === "lesson" ? pillOf(lesson) : 0;
-    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : kind === "gram" ? gramExercises(lesson) : practiceExercises();
+    const ex = kind === "lesson" ? lessonExercises(lesson, part) : kind === "street" || kind === "gabonak" ? cardExercises(kind) : kind === "gram" ? gramRound(lesson) : practiceExercises();
     if (!ex || !ex.length) { toast(t("needLesson")); return; }
     hideSheet();
-    S = { kind, lesson, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
+    S = { kind, lesson, queue: ex, keys: ex.map((x) => x.gkey).filter(Boolean), total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
     if (kind === "street" || kind === "gabonak") S.seen0 = extraSeen(kind).n;
     setUrl("sesion");
     view = "sesion";
@@ -1134,7 +1151,7 @@
     const day = dayStr();
     state.history[day] = (state.history[day] || 0) + xp;
     const firstTime = s.kind === "lesson" && !state.done[s.lesson.id];
-    if (s.kind === "gram") state.seen["gr:" + s.lesson.id] = day;
+    if (s.kind === "gram") { state.seen["gr:" + s.lesson.id] = day; for (const k of s.keys) state.seen[k] = day; }
     if (s.kind === "lesson") {
       // Lo nuevo de la lección entra en el repaso espaciado: primer repaso, mañana.
       for (const i of items) if (i.lesson === s.lesson && !state.srs[i.key]) state.srs[i.key] = { b: 1, due: addDays(day, 1) };
@@ -1157,7 +1174,7 @@
       ? markFact(s.lesson.facts.length ? s.lesson.facts[(state.done[s.lesson.id].count - 1) % s.lesson.facts.length] : "")
       : EXTRA_FACTS[s.kind] ? freshFact(extraFacts(s.kind))
       : freshFact(reviewFacts());
-    const sub = s.kind === "lesson" ? t("lessonDone") : s.kind === "gram" ? t("gramDoneMsg") : s.kind === "practice" ? t("practiceDone") : t("extraDone");
+    const sub = s.kind === "lesson" ? t("lessonDone") : s.kind === "gram" ? (gramDone(s.lesson) ? t("gramDoneMsg") : t("gramStepOf", { n: gramStep(s.lesson), m: gramTotal(s.lesson) })) : s.kind === "practice" ? t("practiceDone") : t("extraDone");
     // Unidad recién terminada que abre trucos de gramática: aviso discreto con enlace.
     const gramNow = s.kind === "lesson" && firstTime && unitDone(s.lesson.unit) ? gramList().filter((g) => g.after === s.lesson.unit.id) : [];
     // Al completar una unidad por primera vez, «Continuar» lleva a su resumen.
@@ -1188,7 +1205,7 @@
           ${gramNow.map((g) => `<button class="btn ghost gram-new" data-go="gram/${g.id}">🧩 ${esc(t("gramNew"))} · <b lang="eu">${esc(g.eu)}</b></button>`).join("")}
           ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
-        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : s.kind === "gram" ? `data-go="extra"` : `data-act="home"`}>${t("continue")}</button></div>
+        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : s.kind === "gram" ? `data-go="${gramDone(s.lesson) ? "extra" : "gram/" + s.lesson.id}"` : `data-act="home"`}>${t("continue")}</button></div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
   }
