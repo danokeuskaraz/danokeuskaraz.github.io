@@ -3142,7 +3142,7 @@
     try { await social("POST", "/v1/liga", ligaBody(m)); } catch (e) { return toast(e.status === 400 ? t("ligaNickBad") : t("retoOffline")); }
     const o = socialGet(); o.liga = { m }; socialSet(o);
     count("liga/apuntado", true);
-    renderErronkak();
+    renderSailkapena();
   }
   const LIGA_BOARDS = [["week", "rankWeek"], ["xp", "rankXp"], ["st", "rankSt"], ["stmax", "rankStMax"], ["done", "rankDone"], ["unit", "rankUnit"]];
   let ligaBoard = "week";
@@ -3170,7 +3170,7 @@
     try { await social("DELETE", "/v1/liga"); } catch (e) { return toast(t("retoOffline")); }
     const o = socialGet(); delete o.liga; socialSet(o);
     toast(t("ligaLeft"));
-    renderErronkak();
+    renderSailkapena();
   }
 
   /* ── Material extra en apartados: Orain arriba; Gramatika, Jaiak, Kultura y Erronkak ── */
@@ -3229,6 +3229,7 @@
             <button class="x-tile" data-go="${go}"><span class="x-ic" aria-hidden="true">${ic}</span><span class="x-tx"><b>${title}</b><small>${esc(sub)}</small></span>${extra}<span class="x-arrow" aria-hidden="true">${document.documentElement.dir === "rtl" ? "‹" : "›"}</span></button>`;
     page(`
           <h2 class="x-title">${t("extraTitle")}</h2>
+          ${rankHubCard()}
           ${jn.length || g ? `<section class="x-sec">
             <h3 class="x-head">✨ Orain <span class="muted">· ${esc(t("orainSub"))}</span></h3>
             ${jn.map((j) => j.card()).join("")}
@@ -3238,8 +3239,9 @@
             ${tile("extra/gramatika", "🧩", "Gramatika-txokoa", t("gramSub"), `<span class="x-count">${gDone}/${all.length}</span>`)}
             ${tile("extra/jaiak", "🎉", "Jaiak", t("jaiakSub"), nextJai ? `<span class="x-count">${nextJai.ic}</span>` : "")}
             ${tile("extra/kultura", "📚", "Kultura", t("kulturaSub"))}
-            ${tile("erronkak", "⚔️", "Erronkak", t("erronkakSub"))}
+            ${tile("erronkak", "⚔️", "Erronkak", t("challengeBtn"))}
           </div>`);
+    loadRankHub();
   }
   function renderExtraGram() {
     page(`${back("extra", t("extraTitle"))}${gramSection()}`);
@@ -3278,8 +3280,15 @@
               <button class="link-btn danger" data-reto-out="${r.c}">${esc(t("retoBoardOut"))}</button></details>`; }).join("")}</div>`
               : `<p class="small muted">${esc(t("retoMineNone"))}</p>`}
           </div>
+          </div>` : ""}`);
+  }
+  /** Sailkapena: su propia página, con las seis clasificaciones (solo para quien se apunta). */
+  function renderSailkapena() {
+    view = "sailkapena";
+    const lg = socialGet().liga;
+    page(`${back("extra", t("extraTitle"))}
           <div class="card liga">
-            <h3>🏆 Sailkapena <span class="muted">· ${esc(t("ligaSub"))}</span></h3>
+            <h2>🏆 Sailkapena <span class="muted">· ${esc(t("rankTitle"))}</span></h2>
             ${lg ? `<div class="chips liga-tabs" role="tablist">${LIGA_BOARDS.map(([b, k]) => `<button class="chip${b === ligaBoard ? " on" : ""}" role="tab" aria-selected="${b === ligaBoard}" data-liga-board="${b}">${esc(t(k))}</button>`).join("")}</div>
               <div class="liga-box"><p class="small muted">…</p></div>
               <button class="link-btn danger" data-act="liga-leave">${esc(t("ligaLeave"))}</button>`
@@ -3287,10 +3296,32 @@
               <label class="small" for="ligaNick">${esc(t("ligaNick"))}</label>
               <form class="code-row" data-form="liga-join"><input id="ligaNick" size="8" maxlength="20" autocomplete="off" value="${esc(state.name || "")}"><button class="btn primary">${esc(t("ligaJoin"))}</button></form>
               <div class="liga-box"></div>`}
-          </div>` : ""}`);
+          </div>
+          ${SOCIAL ? "" : `<p class="small muted">${esc(t("retoOffline"))}</p>`}`);
     if (!SOCIAL) return;
     loadLiga(lg);
     if (lg) ligaSoon();
+  }
+  /** Arriba del todo en Extra: tu puesto de la semana (o la invitación a apuntarte). */
+  function rankHubCard() {
+    if (!SOCIAL) return "";
+    const lg = socialGet().liga;
+    return `
+          <button class="card x-rank" data-go="sailkapena">
+            <span class="x-ic" aria-hidden="true">🏆</span>
+            <span class="x-tx"><b>Sailkapena <span class="muted">· ${esc(t("rankTitle"))}</span></b><small class="x-rank-me">${esc(lg ? "…" : t("rankHubJoin"))}</small></span>
+            <span class="x-arrow" aria-hidden="true">${document.documentElement.dir === "rtl" ? "‹" : "›"}</span>
+          </button>`;
+  }
+  function loadRankHub() {
+    const el = app.querySelector(".x-rank-me"), lg = socialGet().liga;
+    if (!el || !lg) return;
+    social("GET", `/v1/liga?sp=${ligaSp()}&week=${mondayOf()}`).then((r) => {
+      if (!el.isConnected) return;
+      if (!r.joined) { const o = socialGet(); delete o.liga; socialSet(o); el.textContent = t("rankHubJoin"); return; }
+      el.textContent = r.me ? `${t("rankHubWeek", { n: r.me.rank, m: r.total })} · ${r.me.xp} XP` : t("ligaEmpty");
+    }, () => { if (el.isConnected) el.textContent = t("rankTitle"); });
+    ligaSoon();
   }
 
   /* Material extra ordenado: retos arriba en pequeño, gramática, novedades;
@@ -3354,13 +3385,14 @@
     const h = view;
     if (h === "sesion" && S) return renderSession();
     S = null;
-    if (["repaso", "extra", "esaerak", "perfil", "extra/gramatika", "extra/jaiak", "extra/kultura", "erronkak"].includes(h)) countOncePerDay(`seccion/${h}`);
+    if (["repaso", "extra", "esaerak", "perfil", "extra/gramatika", "extra/jaiak", "extra/kultura", "erronkak", "sailkapena"].includes(h)) countOncePerDay(`seccion/${h}`);
     if (h === "repaso") renderReview();
     else if (h === "extra") renderExtra();
     else if (h === "extra/gramatika") renderExtraGram();
     else if (h === "extra/jaiak") renderJaiak();
     else if (h === "extra/kultura") renderKultura();
     else if (h === "erronkak") renderErronkak();
+    else if (h === "sailkapena") renderSailkapena();
     else if (h === "esaerak") renderEsaerak();
     else if (h.startsWith("gram/")) renderGram(h.slice(5));
     else if (h === "perfil" || h.startsWith("perfil/")) renderProfile();
