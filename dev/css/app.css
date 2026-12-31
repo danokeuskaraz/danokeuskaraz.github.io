@@ -913,3 +913,8 @@ svg.inline-ic:not(.art):not(.trail):not(.mountains) { display: inline; width: 1.
 .liga-me { font-weight: 800; margin: 6px 0 2px; }
 .liga .link-btn { margin-top: 8px; }
 .reto-join { margin-top: 14px; display: grid; gap: 8px; text-align: start; }
+.liga-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 4px; padding-bottom: 4px; scrollbar-width: none; }
+.liga-tabs .chip { flex: none; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; }
+.liga-tabs .chip.on { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+/* La página es una rejilla: sin esto, una fila desplazable (pestañas) la ensancha. */
+.page > * { min-width: 0; }

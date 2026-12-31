@@ -3099,6 +3099,30 @@
   /* Clasificación semanal: XP de esta semana (de lunes a hoy) y racha, con un apodo público. */
   const weekXp = () => { const m = mondayOf(); return Object.entries(state.history).filter(([d]) => d >= m).reduce((a, [, n]) => a + n, 0); };
   const ligaSp = () => (NATIVE ? (BETA ? "dev" : "") : location.pathname.startsWith("/dev/") || !/github\.io$/.test(location.hostname) ? "dev" : "");
+  /** Mejor racha: la más larga de días seguidos con XP en el historial (o la actual, si es mayor). */
+  function maxStreak() {
+    const days = Object.keys(state.history).filter((d) => state.history[d] > 0).sort();
+    let best = 0, run = 0, prev = "";
+    for (const d of days) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+    return Math.max(best, state.streak || 0);
+  }
+  /** Unidades completas seguidas desde la 1 (sin saltarse lecciones) y la suma acumulada de sus mejores notas. */
+  function unitScores() {
+    const cum = [];
+    let sum = 0;
+    for (const u of COURSE.units) {
+      const ls = lessons.filter((l) => l.unit === u);
+      if (!ls.length || !ls.every(isDone)) break;
+      sum += ls.reduce((a, l) => a + (state.done[l.id].best || 0), 0);
+      cum.push(sum);
+    }
+    return cum;
+  }
+  const lessonsUpTo = (U) => lessons.filter((l) => COURSE.units.indexOf(l.unit) < U).length;
+  const ligaBody = (m) => {
+    const cum = unitScores();
+    return { sp: ligaSp(), week: mondayOf(), m, xp: weekXp(), st: streakNow(), txp: state.xp, stmax: maxStreak(), done: lessons.filter(isDone).length, u: cum.length, cum, last: state.lastDay || "" };
+  };
   let ligaTimer = 0, ligaLast = "";
   function ligaSoon() {
     if (!SOCIAL) return;
@@ -3106,7 +3130,7 @@
     if (!lg || !lg.m) return;
     clearTimeout(ligaTimer);
     ligaTimer = setTimeout(() => {
-      const body = { sp: ligaSp(), week: mondayOf(), m: lg.m, xp: weekXp(), st: streakNow() };
+      const body = ligaBody(lg.m);
       const k = JSON.stringify(body);
       if (k === ligaLast || !navigator.onLine) return;
       social("POST", "/v1/liga", body).then(() => { ligaLast = k; }, () => {});
@@ -3115,10 +3139,32 @@
   async function ligaJoin(nick) {
     const m = String(nick || "").replace(/\s+/g, " ").trim().slice(0, 20);
     if (m.length < 2) return toast(t("ligaNickBad"));
-    try { await social("POST", "/v1/liga", { sp: ligaSp(), week: mondayOf(), m, xp: weekXp(), st: streakNow() }); } catch (e) { return toast(e.status === 400 ? t("ligaNickBad") : t("retoOffline")); }
+    try { await social("POST", "/v1/liga", ligaBody(m)); } catch (e) { return toast(e.status === 400 ? t("ligaNickBad") : t("retoOffline")); }
     const o = socialGet(); o.liga = { m }; socialSet(o);
     count("liga/apuntado", true);
     renderErronkak();
+  }
+  const LIGA_BOARDS = [["week", "rankWeek"], ["xp", "rankXp"], ["st", "rankSt"], ["stmax", "rankStMax"], ["done", "rankDone"], ["unit", "rankUnit"]];
+  let ligaBoard = "week";
+  /** Una clasificación: la semanal o una de las de siempre (con mi puesto si estoy apuntado). */
+  function loadLiga(lg) {
+    const box = app.querySelector(".liga-box");
+    if (!box) return;
+    const board = lg ? ligaBoard : "week";
+    const U = unitScores().length;
+    if (board === "unit" && !U) { box.innerHTML = `<p class="small muted">${esc(t("rankUnitNone"))}</p>`; return; }
+    const q = board === "week" ? `week=${mondayOf()}` : `board=${board}${board === "unit" ? "&u=" + U : ""}`;
+    const nU = board === "unit" ? lessonsUpTo(U) : 1;
+    const val = (x) => board === "week" ? `<b>${x.xp} XP</b><small>🔥 ${x.st}</small>` : board === "xp" ? `<b>${x.v} XP</b>`
+      : board === "st" || board === "stmax" ? `<b>🔥 ${x.v}</b>` : board === "done" ? `<b>${x.v}</b><small>${esc(t("rankLessons"))}</small>` : `<b>${Math.round(x.v / nU)}%</b>`;
+    social("GET", `/v1/liga?sp=${ligaSp()}&${q}`).then((r) => {
+      if (!box.isConnected) return;
+      if (lg && !r.joined) { const o = socialGet(); delete o.liga; socialSet(o); }
+      const note = board === "week" ? t("ligaWeek") : board === "unit" ? t("rankUnitText", { u: U }) : board === "st" ? t("rankStText") : "";
+      box.innerHTML = (r.top.length ? `${r.me ? `<p class="liga-me">${esc(t("ligaYou", { n: r.me.rank, m: r.total }))}</p>` : ""}
+        <ol class="board">${r.top.map((x, i) => `<li class="${x.me ? "me" : ""}"><span class="b-pos">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span><span class="b-name">${esc(x.m)}</span>${val(x)}</li>`).join("")}</ol>`
+        : `<p class="small muted">${esc(t("ligaEmpty"))}</p>`) + (lg && note ? `<p class="small muted">${esc(note)}</p>` : "");
+    }, () => { if (box.isConnected) box.innerHTML = lg ? `<p class="small muted">${esc(t("retoOffline"))}</p>` : ""; });
   }
   async function ligaLeave() {
     try { await social("DELETE", "/v1/liga"); } catch (e) { return toast(t("retoOffline")); }
@@ -3234,8 +3280,8 @@
           </div>
           <div class="card liga">
             <h3>🏆 Sailkapena <span class="muted">· ${esc(t("ligaSub"))}</span></h3>
-            ${lg ? `<div class="liga-box"><p class="small muted">…</p></div>
-              <p class="small muted">${esc(t("ligaWeek"))}</p>
+            ${lg ? `<div class="chips liga-tabs" role="tablist">${LIGA_BOARDS.map(([b, k]) => `<button class="chip${b === ligaBoard ? " on" : ""}" role="tab" aria-selected="${b === ligaBoard}" data-liga-board="${b}">${esc(t(k))}</button>`).join("")}</div>
+              <div class="liga-box"><p class="small muted">…</p></div>
               <button class="link-btn danger" data-act="liga-leave">${esc(t("ligaLeave"))}</button>`
             : `<p class="small">${esc(t("ligaText"))}</p>
               <label class="small" for="ligaNick">${esc(t("ligaNick"))}</label>
@@ -3243,14 +3289,7 @@
               <div class="liga-box"></div>`}
           </div>` : ""}`);
     if (!SOCIAL) return;
-    const box = app.querySelector(".liga-box");
-    social("GET", `/v1/liga?sp=${ligaSp()}&week=${mondayOf()}`).then((r) => {
-      if (!box.isConnected) return;
-      if (lg && !r.joined) { const o = socialGet(); delete o.liga; socialSet(o); }
-      box.innerHTML = r.top.length ? `${r.me ? `<p class="liga-me">${esc(t("ligaYou", { n: r.me.rank, m: r.total }))}</p>` : ""}
-        <ol class="board">${r.top.map((x, i) => `<li class="${x.me ? "me" : ""}"><span class="b-pos">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span><span class="b-name">${esc(x.m)}</span><b>${x.xp} XP</b><small>🔥 ${x.st}</small></li>`).join("")}</ol>`
-        : `<p class="small muted">${esc(t("ligaEmpty"))}</p>`;
-    }, () => { if (box.isConnected) box.innerHTML = lg ? `<p class="small muted">${esc(t("retoOffline"))}</p>` : ""; });
+    loadLiga(lg);
     if (lg) ligaSoon();
   }
 
@@ -3404,6 +3443,12 @@
     if (bj) { const [code, sc, tt] = bj.dataset.boardJoin.split("|"); return retoBoardJoin(code, +sc, +tt, bj.closest(".reto-join")); }
     const ro = tg.closest("[data-reto-out]");
     if (ro) { const d = ro.closest(".my-reto"); return social("DELETE", "/v1/reto/" + ro.dataset.retoOut).then(() => loadMyBoard(d), () => toast(t("retoOffline"))); }
+    const lgb = tg.closest("[data-liga-board]");
+    if (lgb) {
+      ligaBoard = lgb.dataset.ligaBoard;
+      for (const c of app.querySelectorAll("[data-liga-board]")) { c.classList.toggle("on", c === lgb); c.setAttribute("aria-selected", c === lgb); }
+      return loadLiga(socialGet().liga);
+    }
     const ra = tg.closest("[data-reto-again]");
     if (ra) return shareCodeOnly(ra.dataset.retoAgain);
     const mr = tg.closest(".my-reto > summary");
