@@ -824,7 +824,7 @@
       <div class="screen">
         ${topbar()}
         <main class="page">
-          <button class="link-btn back-link" data-go="${BETA ? "extra/gramatika" : "extra"}">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
+          <button class="link-btn back-link" data-go="extra/gramatika">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
           <div class="card hero gram-hero">
             <p class="kicker">🧩 Gramatika-txokoa</p>
             <h2 lang="eu" dir="ltr">${esc(g.eu)}</h2>
@@ -1205,7 +1205,7 @@
           ${gramNow.map((g) => `<button class="btn ghost gram-new" data-go="gram/${g.id}">🧩 ${esc(t("gramNew"))} · <b lang="eu">${esc(g.eu)}</b></button>`).join("")}
           ${recapNow ? "" : recapU ? `<button class="btn ghost" data-recap="${recapU.id}">${ICON.book} ${esc(UI.recap)} · ${t("recapOpen")}</button>` : ""}
         </div>
-        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : s.kind === "gram" ? `data-go="${gramDone(s.lesson) ? (BETA ? "extra/gramatika" : "extra") : "gram/" + s.lesson.id}"` : `data-act="home"`}>${t("continue")}</button></div>
+        <div class="s-foot"><button class="btn primary big" ${recapNow ? `data-recap-screen="${recapU.id}"` : s.kind === "gram" ? `data-go="${gramDone(s.lesson) ? "extra/gramatika" : "gram/" + s.lesson.id}"` : `data-act="home"`}>${t("continue")}</button></div>
       </div>`;
     app.querySelector(".s-foot .btn").focus();
   }
@@ -1250,16 +1250,48 @@
      El enlace lleva la lección, la píldora, los aciertos a la primera y el nombre:
      ?reto=u3l2.1.8.10.Jon  Quien lo abre juega esa misma píldora y ve el marcador. */
   const RETO_KEY = "danok-dev:reto";
+  const SHARE_BASE = NATIVE ? "https://danokeuskaraz.github.io/" : location.origin + location.pathname;
+  /* De qué se puede retar: una lección hecha (u3l2), un truco de Gramatika-txokoa ya practicado
+     (gr-ni-nik), los refranes, los carteles o Gabonak (x-esaerak, x-street, x-gabonak).
+     Cada fuente da un título, un subtítulo y sus ejercicios. */
+  function esaerakExercises() {
+    const all = ESAERAK.map((e) => ({ key: "es:" + e.id, eu: [e.eu], es: [inLang(e.sense) || e.sense[0]], lesson: null }));
+    return shuffle(all).slice(0, 8).map((i) => ({ type: "mc", item: i, dir: "eu2es", options: shuffle([i, ...shuffle(all.filter((o) => o !== i)).slice(0, 3)]) }));
+  }
+  function retoSrc(id) {
+    const l = lessons.find((x) => x.id === id);
+    if (l) return { id, title: l.title, es: l.es, ex: (p) => lessonExercises(l, p), lesson: l };
+    const g = /^gr-/.test(id) && GRAM.find((x) => "gr-" + x.id === id && x.ex.length);
+    if (g) return { id, title: g.eu, es: gramText(g.t), ex: () => gramRound(g) };
+    if (id === "x-esaerak" && ESAERAK.length) return { id, title: "Esaera zaharrak", es: t("esaerakSub"), ex: esaerakExercises };
+    if (id === "x-street" && STREET.length) return { id, title: "Kaleko euskara", es: t("streetSub"), ex: () => cardExercises("street") };
+    if (id === "x-gabonak" && GABONAK.length) return { id, title: "Gabonak", es: t("gabonakSub"), ex: () => cardExercises("gabonak") };
+    return null;
+  }
+  /** Lo que ya tienes para retar a alguien, agrupado para el desplegable. */
+  function retoChoices() {
+    const groups = [];
+    const done = lessons.filter(isDone).slice().reverse();
+    if (done.length) groups.push([t("retoGroupLessons"), done.map((l) => [l.id, `${l.title} · ${l.es}`])]);
+    const gr = GRAM.filter((g) => g.ex.length && state.seen["gr:" + g.id]);
+    if (gr.length) groups.push(["Gramatika-txokoa", gr.map((g) => ["gr-" + g.id, `${g.eu} · ${gramText(g.t)}`])]);
+    const cu = [];
+    if (ESAERAK.length && (done.length || gr.length)) cu.push(["x-esaerak", `Esaera zaharrak · ${t("esaerakSub")}`]);
+    if (STREET.length && extraSeen("street").n) cu.push(["x-street", `Kaleko euskara · ${t("streetSub")}`]);
+    if (GABONAK.length && extraSeen("gabonak").n) cu.push(["x-gabonak", `Gabonak · ${t("gabonakSub")}`]);
+    if (cu.length) groups.push(["Kultura", cu]);
+    return groups;
+  }
   const retoEncode = (c) => [c.l, c.p, c.s, c.n, ...(c.t ? ["t" + c.t] : []), encodeURIComponent((c.m || "").slice(0, 20))].join(".");
   /** Segundos desde que empezó la sesión (máx. 9999). */
   const secsOf = (s) => Math.min(9999, Math.max(1, Math.round((Date.now() - (s.t0 || Date.now())) / 1000)));
   const fmtT = (x) => (x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}` : "");
   function retoDecode(str) {
-    const m = /^(u\d+l\d+)\.([12])\.(\d{1,2})\.(\d{1,2})(?:\.t(\d{1,4}))?\.?(.*)$/.exec(String(str || ""));
+    const m = /^(u\d+l\d+|gr-[a-z0-9-]{1,30}|x-(?:street|gabonak|esaerak))\.([12])\.(\d{1,2})\.(\d{1,2})(?:\.t(\d{1,4}))?\.?(.*)$/.exec(String(str || ""));
     if (!m) return null;
     const c = { l: m[1], p: +m[2], s: +m[3], n: +m[4], t: m[5] ? +m[5] : 0, m: "" };
     try { c.m = decodeURIComponent(m[6] || "").replace(/[<>]/g, "").slice(0, 20).trim(); } catch (e) { /* */ }
-    return lessons.some((l) => l.id === c.l) && c.n > 0 && c.s <= c.n ? c : null;
+    return retoSrc(c.l) && c.n > 0 && c.s <= c.n ? c : null;
   }
   const pendingReto = () => { try { return retoDecode(sessionStorage.getItem(RETO_KEY)); } catch (e) { return null; } };
   const clearReto = () => { try { sessionStorage.removeItem(RETO_KEY); sessionStorage.removeItem(RETO_KEY + "-c"); } catch (e) { /* */ } };
@@ -1286,8 +1318,8 @@
   function shareReto(code) {
     const c = retoDecode(code);
     if (!c) return;
-    const l = lessons.find((x) => x.id === c.l);
-    const url = location.origin + location.pathname + "?reto=" + code;
+    const l = retoSrc(c.l);
+    const url = SHARE_BASE + "?reto=" + code;
     const text = t("challengeMsg", { s: c.s, n: c.t ? `${c.n} (⏱️ ${fmtT(c.t)})` : c.n, title: l.title });
     count("reto/compartido", true);
     if (navigator.share) return navigator.share({ text, url }).catch(() => {});
@@ -1295,7 +1327,7 @@
   }
 
   function renderChallenge(c) {
-    const l = lessons.find((x) => x.id === c.l);
+    const l = retoSrc(c.l);
     app.innerHTML = `
       <div class="screen result">
         <div class="result-body">
@@ -1331,7 +1363,7 @@
         <div class="stack"><button class="btn primary big" data-act="close-sheet">OK</button></div>
       </div>`);
     }
-    const url = location.origin + location.pathname + "?reto=" + retoEncode(c);
+    const url = SHARE_BASE + "?reto=" + retoEncode(c);
     const done = () => showSheet(`
       <div class="center">
         <div class="big-mascot">${ART.betizu("happy", 90)}</div>
@@ -1357,8 +1389,9 @@
   }
 
   function startChallenge(c) {
-    const lesson = lessons.find((l) => l.id === c.l);
-    const ex = lesson && lessonExercises(lesson, c.p);
+    const src = retoSrc(c.l);
+    const lesson = src && (src.lesson || { id: src.id, title: src.title, es: src.es });
+    const ex = src && src.ex(c.p);
     if (!ex || !ex.length) { clearReto(); return go(""); }
     hideSheet();
     S = { kind: "reto", lesson, challenge: c, queue: ex, total: ex.length, solved: 0, hearts: heartsMax(), run: 0, part: 0, firstTry: 0, wrong: 0, ctrl: null, answered: false, t0: Date.now() };
@@ -2937,15 +2970,15 @@
 
   /** Retos en Extra: jugar una píldora de una lección hecha y mandarla, o abrir un reto recibido. */
   function retoCard(mini) {
-    const done = lessons.filter(isDone);
+    const groups = retoChoices();
     return `
           ${mini ? `<details class="card reto-card reto-mini"><summary><b>⚔️ Erronkak</b> <span class="muted small">· ${esc(t("retosMini"))}</span></summary>`
             : `<div class="card reto-card">
             <h3>⚔️ Erronkak <span class="muted">· ${esc(t("challengeBtn"))}</span></h3>`}
             <p class="small">${esc(t("retosText"))}</p>
-            ${done.length ? `
+            ${groups.length ? `
             <select class="reto-pick" aria-label="${esc(t("challengeBtn"))}">
-              ${done.slice().reverse().map((l) => `<option value="${l.id}">${esc(l.title)} · ${esc(l.es)}</option>`).join("")}
+              ${groups.map(([label, opts]) => `<optgroup label="${esc(label)}">${opts.map(([v, txt]) => `<option value="${esc(v)}">${esc(txt)}</option>`).join("")}</optgroup>`).join("")}
             </select>
             <button class="btn primary big" data-act="reto-make">⚔️ ${esc(t("retosPlay"))}</button>` : `<p class="small muted">${esc(t("retosNone"))}</p>`}
             ${mini || !SOCIAL ? `<p class="small reto-got">${esc(t("retosGot"))}</p>
@@ -2957,7 +2990,7 @@
      Todo voluntario. La llave (pk) es aleatoria y vive solo en este móvil (una por perfil);
      el servidor guarda su SHA-256, el apodo que se escriba y la puntuación. Sin red o sin
      servidor, los retos siguen funcionando con el enlace de siempre (?reto=…). */
-  const SOCIAL = BETA && CLOUD_OK;
+  const SOCIAL = CLOUD_OK;
   const SOCIAL_KEY = STORE + ":social";
   const socialGet = () => { try { const o = JSON.parse(localStorage.getItem(SOCIAL_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
   const socialSet = (o) => { try { localStorage.setItem(SOCIAL_KEY, JSON.stringify(o)); } catch (e) { /* */ } };
@@ -2980,7 +3013,7 @@
   }
   const RETO_CODE_RE = /^[A-HJKMNP-Z2-9]{5}$/;
   const retoCodeOf = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").slice(0, 5);
-  const myRetos = () => (Array.isArray(socialGet().retos) ? socialGet().retos : []).filter((r) => r && RETO_CODE_RE.test(r.c) && lessons.some((l) => l.id === r.l));
+  const myRetos = () => (Array.isArray(socialGet().retos) ? socialGet().retos : []).filter((r) => r && RETO_CODE_RE.test(r.c) && retoSrc(r.l));
   function rememberReto(r) {
     const o = socialGet();
     o.retos = [{ ...r, at: dayStr() }, ...myRetos().filter((x) => x.c !== r.c)].slice(0, 30);
@@ -3006,8 +3039,7 @@
       if (!quiet) toast(e.status === 404 ? t("retoCodeBad") : t("retoOffline"));
       return false;
     }
-    const lesson = lessons.find((l) => l.id === r.l);
-    if (!lesson) { if (!quiet) toast(t("retoCodeBad")); return false; }
+    if (!retoSrc(r.l)) { if (!quiet) toast(t("retoCodeBad")); return false; }
     const top = r.board.find((x) => x.o) || r.board[0] || { s: 0, t: 0, m: "" };
     const c = { l: r.l, p: r.p, s: top.s, n: r.n, t: top.t, m: top.m || "" };
     try { sessionStorage.setItem(RETO_KEY, retoEncode(c)); sessionStorage.setItem(RETO_KEY + "-c", code); } catch (e) { /* */ }
@@ -3029,8 +3061,8 @@
       retoMade[enc] = code;
       rememberReto({ c: code, l: c.l, p: c.p, mine: true });
     }
-    const l = lessons.find((x) => x.id === c.l);
-    const url = location.origin + location.pathname + "?r=" + code;
+    const l = retoSrc(c.l);
+    const url = SHARE_BASE + "?r=" + code;
     const text = t("challengeMsg", { s: c.s, n: c.t ? `${c.n} (⏱️ ${fmtT(c.t)})` : c.n, title: l.title }) + "\n" + t("retoMsgCode", { code });
     count("reto/compartido-codigo", true);
     if (navigator.share) return navigator.share({ text, url }).catch(() => {});
@@ -3050,7 +3082,7 @@
 
   /** Volver a mandar un código de «Mis retos». */
   function shareCodeOnly(code) {
-    const url = location.origin + location.pathname + "?r=" + code;
+    const url = SHARE_BASE + "?r=" + code;
     const text = t("retoMsgAgain") + "\n" + t("retoMsgCode", { code });
     if (navigator.share) return navigator.share({ text, url }).catch(() => {});
     window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank", "noopener");
@@ -3066,7 +3098,7 @@
 
   /* Clasificación semanal: XP de esta semana (de lunes a hoy) y racha, con un apodo público. */
   const weekXp = () => { const m = mondayOf(); return Object.entries(state.history).filter(([d]) => d >= m).reduce((a, [, n]) => a + n, 0); };
-  const ligaSp = () => (location.pathname.startsWith("/dev/") || !/github\.io$/.test(location.hostname) ? "dev" : "");
+  const ligaSp = () => (NATIVE ? (BETA ? "dev" : "") : location.pathname.startsWith("/dev/") || !/github\.io$/.test(location.hostname) ? "dev" : "");
   let ligaTimer = 0, ligaLast = "";
   function ligaSoon() {
     if (!SOCIAL) return;
@@ -3095,7 +3127,7 @@
     renderErronkak();
   }
 
-  /* ── Material extra en apartados (BETA): Orain arriba; Gramatika, Jaiak, Kultura y Erronkak ── */
+  /* ── Material extra en apartados: Orain arriba; Gramatika, Jaiak, Kultura y Erronkak ── */
   const easter = (y) => { // domingo de Pascua (algoritmo anónimo gregoriano)
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
     const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
@@ -3194,7 +3226,7 @@
           </div>
           <div class="card">
             <h3>📋 ${esc(t("retoMine"))}</h3>
-            ${mine.length ? `<div class="my-retos">${mine.map((r) => { const l = lessons.find((x) => x.id === r.l); return `
+            ${mine.length ? `<div class="my-retos">${mine.map((r) => { const l = retoSrc(r.l); return `
               <details class="my-reto" data-code="${r.c}"><summary><b dir="ltr">${r.c}</b> <span>${esc(l.title)}</span> <small class="muted">${r.mine ? "⚔️" : "📥"}</small></summary><div class="my-board"><p class="small muted">…</p></div>
               <button class="btn ghost" data-reto-again="${r.c}">⚔️ ${esc(t("retoShareCode"))}</button>
               <button class="link-btn danger" data-reto-out="${r.c}">${esc(t("retoBoardOut"))}</button></details>`; }).join("")}</div>`
@@ -3236,33 +3268,8 @@
             <p class="small muted">${t("esaerakCount", { n: ESAERAK.length })}</p>
           </div>`;
   }
-  function renderExtraNew() {
-    const cards = [];
-    if (GABONAK.length && gabonSeason()) cards.push(["gabonak", gabonakCard()]);
-    if (STREET.length) cards.push(["street", streetCard()]);
-    cards.push(["esaerak", esaerakCard()]);
-    if (GABONAK.length && !gabonSeason()) cards.push(["gabonak", gabonakCard()]);
-    const full = (k) => (k === "street" || k === "gabonak") && extraSeen(k).p >= 100;
-    const live = cards.filter(([k]) => !full(k)), done = cards.filter(([k]) => full(k));
-    app.innerHTML = `
-      <div class="screen">
-        ${topbar()}
-        <main class="page">
-          <h2 class="x-title">${t("extraTitle")}</h2>
-          ${retoCard(true)}
-          ${gramSection()}
-          <section class="x-sec">
-            <h3 class="x-head">✨ ${esc(t("newsTitle"))}</h3>
-            ${live.map(([, h]) => h).join("")}
-            ${done.length ? `<details class="x-done"><summary>${esc(t("doneList", { n: done.length }))}</summary>${done.map(([, h]) => h).join("")}</details>` : ""}
-          </section>
-        </main>
-        ${nav("extra")}
-      </div>`;
-  }
-
   function renderExtra() {
-    return BETA ? renderExtraHub() : renderExtraNew();
+    return renderExtraHub();
   }
 
   function renderEsaerak() {
@@ -3271,7 +3278,7 @@
       <div class="screen">
         ${topbar()}
         <main class="page">
-          <button class="link-btn back-link" data-go="${BETA ? "extra/kultura" : "extra"}">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
+          <button class="link-btn back-link" data-go="extra/kultura">${document.documentElement.dir === "rtl" ? "→" : "←"} ${t("extraTitle")}</button>
           <div class="card hero">
             <h2>📜 Esaera zaharrak</h2>
             <p>${t("esaerakIntro")}</p>
@@ -3311,10 +3318,10 @@
     if (["repaso", "extra", "esaerak", "perfil", "extra/gramatika", "extra/jaiak", "extra/kultura", "erronkak"].includes(h)) countOncePerDay(`seccion/${h}`);
     if (h === "repaso") renderReview();
     else if (h === "extra") renderExtra();
-    else if (BETA && h === "extra/gramatika") renderExtraGram();
-    else if (BETA && h === "extra/jaiak") renderJaiak();
-    else if (BETA && h === "extra/kultura") renderKultura();
-    else if (BETA && h === "erronkak") renderErronkak();
+    else if (h === "extra/gramatika") renderExtraGram();
+    else if (h === "extra/jaiak") renderJaiak();
+    else if (h === "extra/kultura") renderKultura();
+    else if (h === "erronkak") renderErronkak();
     else if (h === "esaerak") renderEsaerak();
     else if (h.startsWith("gram/")) renderGram(h.slice(5));
     else if (h === "perfil" || h.startsWith("perfil/")) renderProfile();
@@ -3420,7 +3427,7 @@
       case "reto-app": return retoToApp();
       case "reto-make": {
         const id = (app.querySelector(".reto-pick") || {}).value;
-        if (!lessons.some((l) => l.id === id)) return;
+        if (!retoSrc(id)) return;
         count("reto/creado", true);
         return startChallenge({ l: id, p: 1, s: null, n: 0, m: "" });
       }
